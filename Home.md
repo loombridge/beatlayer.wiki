@@ -9,6 +9,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 - [Improvements over Live](Improvements-over-Live)
 - [Progress](Progress)
 - [Command reference](Command-reference)
+- [Security](Security)
 
 ## UI parity reference
 

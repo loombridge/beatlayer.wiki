@@ -9,6 +9,7 @@
 - [Improvements over Live](Improvements-over-Live)
 - [Progress](Progress)
 - [Command reference](Command-reference)
+- [Security](Security)
 
 **UI parity**
 
