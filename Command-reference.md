@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-485 commands in 37 areas.
+486 commands in 37 areas.
 
 ## Permission classes
 
@@ -163,6 +163,7 @@ Each command has:
 | [`clip.move_to_slot`](Command-reference-commands#clipmove_to_slot) | Move Clip to Slot | `edit` |  |  |
 | [`clip.move_transient`](Command-reference-commands#clipmove_transient) | Move Transient | `edit` |  |  |
 | [`clip.move_warp_markers`](Command-reference-commands#clipmove_warp_markers) | Move Warp Markers | `edit` |  |  |
+| [`clip.quantize_audio`](Command-reference-commands#clipquantize_audio) | Quantize | `edit` | `Cmd+U` | `Ctrl+U` |
 | [`clip.rename`](Command-reference-commands#cliprename) | Rename Clip | `edit` | `Cmd+R` | `Ctrl+R` |
 | [`clip.reset_transients`](Command-reference-commands#clipreset_transients) | Reset Transients | `edit` |  |  |
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | Save Default Clip | `external` |  |  |
@@ -198,7 +199,7 @@ Each command has:
 | [`clip.warp_as_loop`](Command-reference-commands#clipwarp_as_loop) | Warp as Loop | `edit` |  |  |
 | [`clip.warp_from_here`](Command-reference-commands#clipwarp_from_here) | Warp From Here | `edit` |  |  |
 | [`clip.warp_selection_as_loop`](Command-reference-commands#clipwarp_selection_as_loop) | Warp Selection as Loop | `edit` |  |  |
-| [`clip_view.quantize_settings`](Command-reference-commands#clip_viewquantize_settings) | Quantize Settings | `read` |  |  |
+| [`clip_view.quantize_settings`](Command-reference-commands#clip_viewquantize_settings) | Quantize Settings | `read` | `Cmd+Shift+U` | `Ctrl+Shift+U` |
 | [`clip_view.sample_editor`](Command-reference-commands#clip_viewsample_editor) | Sample Editor State | `read` |  |  |
 | [`clip_view.sample_view`](Command-reference-commands#clip_viewsample_view) | Zoom Sample Editor | `read` | `Z`; `X`; `W`; `H` | `Z`; `X`; `W`; `H` |
 | [`clip_view.select_notes`](Command-reference-commands#clip_viewselect_notes) | Select Notes | `read` |  |  |
@@ -597,6 +598,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.move_to_slot`](Command-reference-commands#clipmove_to_slot) | the query tool's `track` | `slots` |
 | [`clip.move_transient`](Command-reference-commands#clipmove_transient) | `clip.transients` | `transients` |
 | [`clip.move_warp_markers`](Command-reference-commands#clipmove_warp_markers) | the query tool's `clip` | `data.audio.warp_markers` |
+| [`clip.quantize_audio`](Command-reference-commands#clipquantize_audio) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.rename`](Command-reference-commands#cliprename) | the query tool's `clip` | `name` |
 | [`clip.reset_transients`](Command-reference-commands#clipreset_transients) | `clip.transients` | `transients` |
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | `clip.defaults` | `defaults` |

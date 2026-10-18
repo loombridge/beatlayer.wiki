@@ -2422,6 +2422,31 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `clip.quantize_audio`
+
+**Quantize**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Quantises a warped audio clip: for each line of the quantise grid inside the time selection (`from` to `to` in ticks from 1.1.1, or the whole clip with none), the clip's transient nearest that line, if one lies within half a grid step of it, gets a warp marker at its time in the file (made if there is none) and moves `amount` percent of the way to the line, keeping its time in the file. Transients nearest no line get no marker. `grid` is the spacing between grid lines in ticks; left out, it uses the Clip View's Quantize settings (`clip_view.quantize_settings`), which follow the editing grid until a grid is set. `amount` is from 0 to 100 percent (left out, the settings' amount). 100 percent lands each on its line; 0 changes nothing and is no undo step; otherwise it is one undo step. Refuses an unwarped clip.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SAMPLE-001 | `Cmd+U` | `Ctrl+U` | `sample-editor` | Quantise the selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `amount` | integer or null | no | How far each warp marker moves toward its grid line, from 0 to 100 percent. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Clip View shows. |
+| `from` | [`Ticks`](Command-reference-types#ticks) or null | no | The start of the time selection, in ticks from the clip's 1.1.1. Left out, the clip's start. |
+| `grid` | [`Ticks`](Command-reference-types#ticks) or null | no | The grid line spacing in ticks, over the Quantize settings. |
+| `to` | [`Ticks`](Command-reference-types#ticks) or null | no | The end of the time selection, in ticks from the clip's 1.1.1. Left out, the clip's end. |
+| `transients` | array or null | no | The transient times in the file in seconds to use over the clip's analysis. |
+
+Result: nothing (`null`).
+
 #### `clip.rename`
 
 **Rename Clip**. Permission: `edit`. Contexts: `arrangement`.
@@ -3062,11 +3087,15 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 #### `clip_view.quantize_settings`
 
-**Quantize Settings**. Permission: `read`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+**Quantize Settings**. Permission: `read`. Contexts: `clip-view`, `note-editor`, `note-selection`, `sample-editor`.
 
-Reads or changes the Clip View's Quantize settings, the values `note.quantize and Cmd-U use when their arguments leave them out: `grid`, the spacing between the quantise grid's lines in ticks (positive; left unset, it follows the note editor's editing grid), `target`, whether quantise moves note starts or note ends, and `amount`, how far each note moves toward its grid line as a percentage from 0 to 100. Fields left out keep their values, and the result reports all of them. The settings belong to the view, like Draw Mode: changing them changes nothing in the set and is no undo step.
+Reads or changes the Clip View's Quantize settings, the values `note.quantize`, `clip.quantize_audio` and Cmd-U use when their arguments leave them out: `grid`, the spacing between the quantise grid's lines in ticks (positive; left unset, it follows the note or sample editor's editing grid), `target`, whether quantise moves note starts or note ends, and `amount`, how far each note moves toward its grid line as a percentage from 0 to 100. Fields left out keep their values, and the result reports all of them. The settings belong to the view, like Draw Mode: changing them changes nothing in the set and is no undo step.
 
-Default keys: none.
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SAMPLE-002 | `Cmd+Shift+U` | `Ctrl+Shift+U` | `sample-editor` | Open the quantise settings | runs it |
 
 Arguments:
 
