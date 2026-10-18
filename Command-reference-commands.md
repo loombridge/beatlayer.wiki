@@ -1,0 +1,8542 @@
+## Commands
+
+### Area `agent`
+
+#### `agent.approve_client`
+
+**Allow Agent**. Permission: `external`. Contexts: `settings`.
+
+Allows the agent called `client` to connect to the agent server, as answering Allow when it first connects does, and makes it its own token. Its approval and its autonomous mode belong to that token, not to its name: a client that connects with the agent's token isn't asked about again, and one that connects with the server's token is asked each time and is never autonomous, whatever name it gives. The approval is kept for the next start. It changes what agents may do, so only a person can run it, in the Settings window: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `client` | string | yes | The agent's name, as it gives it when it connects. |
+
+Result: [`AgentServerState`](Command-reference-types#agentserverstate).
+
+#### `agent.forget_client`
+
+**Forget Agent**. Permission: `edit`. Contexts: `settings`.
+
+Withdraws the approval of the agent called `client`, so the person is asked again the next time it connects. Its sessions end. It changes what agents may do, so only a person can run it, in the Settings window: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `client` | string | yes | The agent's name, as it gives it when it connects. |
+
+Result: [`AgentServerState`](Command-reference-types#agentserverstate).
+
+#### `agent.new_client_token`
+
+**New Agent Token**. Permission: `external`. Contexts: `settings`.
+
+Replaces the own token of the allowed agent called `client` with a new random one, so a client configured with the old one can no longer speak for that agent until it's given the new one: requests carrying the old one are refused. Use it if the agent's token may have leaked. It changes what agents may do, so only a person can run it, in the Settings window: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `client` | string | yes | The agent's name, as it gives it when it connects. |
+
+Result: [`AgentServerState`](Command-reference-types#agentserverstate).
+
+#### `agent.new_token`
+
+**New Token**. Permission: `external`. Contexts: `settings`.
+
+Replaces the agent server's token with a new random one, so agents configured with the old token can no longer connect until they're given the new one, which the Settings window shows. Use it if the token may have leaked. It changes what agents may do, so only a person can run it, in the Settings window: the agent API refuses it.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AgentServerState`](Command-reference-types#agentserverstate).
+
+#### `agent.set_autonomous`
+
+**Autonomous**. Permission: `external`. Contexts: `settings`.
+
+Switches autonomous mode for the allowed agent called `client`. With it on, the agent runs destructive commands (deleting, discarding, overwriting, or placing clips over others) and external ones (files outside the project, devices, other applications) without asking the person first; with it off, as it starts, each one waits for the person's confirmation. It applies only to requests that carry the agent's own token. It changes what agents may do, so only a person can run it, in the Settings window: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `client` | string | yes | The agent's name, as it gives it when it connects. |
+| `on` | boolean | yes | Whether it runs destructive and external commands without asking. |
+
+Result: [`AgentServerState`](Command-reference-types#agentserverstate).
+
+#### `agent.set_server`
+
+**Agent Server**. Permission: `external`. Contexts: `settings`.
+
+Switches the agent server on or off, or moves it to another port. While it's on, agent clients on this computer reach the agent API over Streamable HTTP at `http://127.0.0.1:<port>/mcp`, each request carrying a token as a bearer token: an allowed agent's own token, or the server's token, with which a client is asked about each time it connects. Requests from web pages are refused. Switching it on the first time makes the server's token. The setting is kept for the next start. It changes what agents may do, so only a person can run it, in the Settings window: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Whether the server runs. |
+| `port` | integer or null | no | The port to listen on, from 1024 to 65535. |
+
+Result: [`AgentServerState`](Command-reference-types#agentserverstate).
+
+### Area `app`
+
+#### `app.about`
+
+**About Beatlayer**. Permission: `read`. Contexts: `global`.
+
+Shows Beatlayer's version, licence, and credits in a window. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `app.hide`
+
+**Hide Beatlayer**. Permission: `read`. Contexts: `global`.
+
+Hides Beatlayer's windows on macOS, as the application menu's Hide item does. Nothing else changes, and audio keeps running.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-006 | `Cmd+H` | none | `global` | Hide the application | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `app.quit`
+
+**Quit Beatlayer**. Permission: `destructive`. Contexts: `global`.
+
+Quits Beatlayer. Unsaved changes are lost unless the person saves them when asked.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-005 | `Cmd+Q` | `Ctrl+Q` | `global` | Quit the application | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `app.settings`
+
+**Settings...**. Permission: `read`. Contexts: `global`.
+
+Opens the Settings window on `page`, or on the page shown last. Changes no setting.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-019 | `Cmd+Comma` | `Ctrl+Comma` | `global` | Open the Settings window | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `page` | [`SettingsPage`](Command-reference-types#settingspage) or null | no | The page to show, or nothing for the page shown last. |
+
+Result: nothing (`null`).
+
+### Area `arrangement`
+
+#### `arrangement.automation_arm`
+
+**Automation Arm**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Switches Automation Arm, the Control Bar's button beside Arrangement Record: while it's on and the transport records, moving a control (a track's volume, pan, mute, or send, or a device's parameter) writes its values into that parameter's envelope at the playback position, replacing what was there over the range written, and the envelope resumes where the control is released. The whole recording is one undo step, made when recording stops. Changes only the view until then.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.automation_mode`
+
+**Automation Mode**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Switches Automation Mode: while it's on, every track shows an automation lane under its lane, with the device and parameter choosers that pick the parameter it shows, and its envelope is drawn and edited there. A (the View menu item and the button above the track headers) does the same. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ENV-001 | `A` | `A` | `arrangement` | Show or hide automation lanes (Automation Mode) | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.copy`
+
+**Copy**. Permission: `read`. Contexts: `arrangement`.
+
+Copies clips (`clips`, or the selected clips), or the material in a span of time on tracks, to the Arrangement's clipboard with the tracks they're on, for `arrangement.paste`. Cmd-C (Ctrl-C) runs this on the selection. The clipboard isn't part of the set, and copying changes nothing in it.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-002 | `Cmd+C` | `Ctrl+C` | `global` | Copy | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | Whole clips to act on. Give either `clips` or a span of time, not both. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`ClipboardState`](Command-reference-types#clipboardstate).
+
+#### `arrangement.cut`
+
+**Cut**. Permission: `destructive`. Contexts: `arrangement`.
+
+Copies clips or the material in a span of time to the clipboard, as `arrangement.copy` does, then deletes it, as `arrangement.delete` does. Cmd-X (Ctrl-X) runs this on the selection. Because it removes the person's work, an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-001 | `Cmd+X` | `Ctrl+X` | `global` | Cut | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | Whole clips to act on. Give either `clips` or a span of time, not both. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.delete`
+
+**Delete**. Permission: `destructive`. Contexts: `arrangement`.
+
+Deletes clips (`clips`, or the selected clips), or the material in a span of time on tracks (`tracks`, `start`, `end`, or the time selection on the selected tracks): clips inside the span are deleted and clips that cross its edges are shortened or split, leaving the time empty. Nothing after the span moves. Delete runs this on the Arrangement's selection. Undo restores what it deleted, but because it removes the person's work an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-005 | `Delete` | `Delete` | `global` | Delete | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | Whole clips to act on. Give either `clips` or a span of time, not both. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.duplicate`
+
+**Duplicate**. Permission: `edit`. Contexts: `arrangement`.
+
+Places a copy of clips (`clips`, or the selected clips) right after the span they cover, on the same tracks, or a copy of the material in a span of time on tracks right after the span, and selects the copy, so running it again repeats the material. The copy replaces whatever it covers; when that's part of another clip, it's destructive, so an agent asks first. Cmd-D (Ctrl-D) runs this on the Arrangement's selection.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-004 | `Cmd+D` | `Ctrl+D` | `global` | Duplicate | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | Whole clips to act on. Give either `clips` or a span of time, not both. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.fixed_grid`
+
+**Fixed Grid**. Permission: `read`. Contexts: `arrangement`.
+
+Switches the Arrangement's editing grid between fixed, which keeps its spacing (such as 1/16) at any zoom, and zoom-adaptive, which keeps its lines a set distance apart on screen as the view zooms. Each keeps its own setting. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-GRID-006 | `Cmd+5` | `Ctrl+5` | `global` | Switch between a fixed and a zoom-adaptive grid | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.focus_title_bar`
+
+**Go to Track Title Bar**. Permission: `read`. Contexts: `arrangement`.
+
+Selects the title bar of the highlighted track (the first selected track, or the top track), as Esc does from a track's controls, so the track-header keys apply. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-034 | `Esc` | `Esc` | `arrangement` | Jump to the highlighted track's title bar | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.fold_groups`
+
+**Show Grouped Tracks**. Permission: `read`. Contexts: `track-headers`.
+
+Shows (`fold` false) or hides (`fold` true) the tracks inside the selected group tracks, as + and - do with a group's title bar selected. Can't run unless a group track is selected. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-008 | `Plus` | `Plus` | `track-headers` | Show the tracks inside a group | fixes `fold` = `false` |
+| S-TRACK-009 | `Minus` | `Minus` | `track-headers` | Hide the tracks inside a group | fixes `fold` = `true` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `fold` | boolean | yes | Hide the grouped tracks (true) or show them (false). |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.fold_tracks`
+
+**Fold Track**. Permission: `read`. Contexts: `arrangement`, `track-headers`.
+
+Folds tracks, so each shows only its title row, or unfolds them to their own height; a folded group track also hides the tracks inside it. Acts on `tracks` or the selected tracks; left without `fold`, it toggles. The fold button beside a track's name does the same, and U toggles the selected tracks. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-010 | `U` | `U` | `track-headers` | Collapse or expand a group track | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `fold` | boolean or null | no | Fold (true) or unfold (false). Left out, each track toggles, taking the first track's new state. |
+| `tracks` | array or null | no | The tracks. Left out, the selected tracks. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.follow`
+
+**Follow**. Permission: `read`. Contexts: `global`, `arrangement`, `sample-editor`.
+
+Switches Follow, the Control Bar's switch: while it's on and the song plays, the Arrangement View turns the page whenever the playhead leaves the view, so the playhead stays in sight. Scrolling sideways by hand, or clicking the beat-time ruler, pauses it until playback starts or stops, or a click lands in the track lanes or the scrub area; `paused` does the same directly. The Sample Editor follows playback on the same switch (Option-Shift-F there too). With no arguments it toggles Follow, which also resumes it. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ZOOM-005 | `Option+Shift+F` | `Alt+Shift+F` | `global` | Scroll the display to follow playback | runs it |
+| S-ARR-023 | `Option+Shift+F` | `Ctrl+Shift+F` | `arrangement` | Scroll the display to follow playback | runs it |
+| S-SAMPLE-005 | `Option+Shift+F` | `Ctrl+Shift+F` | `sample-editor` | Scroll the display to follow playback | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Switch Follow on or off. |
+| `paused` | boolean or null | no | Pause following (true), as clicking the beat-time ruler does while the song plays, or resume it (false), as clicking the scrub area does, without switching Follow. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.loop_selection`
+
+**Loop Selection**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets the Arrangement's loop brace to span from `start` to `end`, or the time selection (or the selected clips) when they're left out, and switches the loop on, as one undo step, as Cmd-L (Ctrl-L) does. With nothing selected and no span given, it switches the loop on or off instead. Playback that reaches the brace's end then goes on from its start.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-011 | `Cmd+L` | `Ctrl+L` | `arrangement` | Loop the selection, or toggle the Arrangement loop | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where it ends, after `start`. Left out with `start`, the selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the loop brace starts. Left out with `end`, the selection's start. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.move_clips`
+
+**Move Clips**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves clips (`clips`, or the selected clips) in time by `by` ticks, or so that `anchor` starts at `to`, and to other tracks: `anchor` goes to `track` and each other clip keeps its distance from it in the track list. With `copy`, copies go there and the originals stay. A clip placed over another clip on its new track replaces the part it covers: a clip covered entirely is deleted, one covered at an end is shortened, and one covered in the middle is split around it. Audio clips go only to audio tracks and MIDI clips to MIDI tracks, and no clip can start before 1.1.1; if any would, nothing moves. The moved clips (or the copies) are selected afterwards. Dragging a clip's title bar runs this, with Option (Ctrl on Windows) held to copy; the whole drag is one undo step. A move or copy that would replace part of another clip is destructive, so an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `anchor` | [`ClipId`](Command-reference-types#clipid) or null | no | The clip that `to` and `track` place. Left out, the earliest clip (the topmost of those that start together). |
+| `by` | [`Ticks`](Command-reference-types#ticks) or null | no | How far to move them in time, in ticks; negative is earlier. Give `by` or `to`, or neither to move them only between tracks. |
+| `clips` | array or null | no | The clips. Left out, the selected clips. |
+| `copy` | boolean | no | Copy the clips instead, leaving the originals where they are. |
+| `to` | [`Position`](Command-reference-types#position) or null | no | Where `anchor` starts after the move; the other clips keep their distance from it. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track `anchor` moves to; the other clips keep their distance from it in the track list. Left out, every clip stays on its track. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.narrow_grid`
+
+**Narrow Grid**. Permission: `read`. Contexts: `arrangement`.
+
+Makes the Arrangement's editing grid twice as dense: the next narrower adaptive setting, or the next finer fixed spacing. Can't run at the narrowest. The grid decides where the insert marker and selections snap. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-GRID-002 | `Cmd+1` | `Ctrl+1` | `global` | Narrow the grid | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.nudge`
+
+**Nudge**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves clips (`clips`, or the selected clips) one step of the editing grid earlier (`left`) or later (`right`), as Left and Right do in the Arrangement; with no clips selected it moves the insert marker one grid step instead, which changes nothing in the set. A clip can't move before 1.1.1. A clip nudged over part of another replaces it, which is destructive, so an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `direction` | [`Direction`](Command-reference-types#direction) | yes | Which way. |
+| `clips` | array or null | no | The clips. Left out, the selected clips; with none selected, the insert marker moves instead. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.optimize_height`
+
+**Optimize Height**. Permission: `read`. Contexts: `arrangement`.
+
+Switches Optimize Height: while it's on, every track shares the lanes' height so all of them are in view, and they keep fitting as tracks come and go. Turning it off gives the tracks back their own heights. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-025 | `H` | `H` | `arrangement` | Fit all tracks to the Arrangement's height | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.optimize_width`
+
+**Optimize Width**. Permission: `read`. Contexts: `arrangement`.
+
+Switches Optimize Width: while it's on, the whole arrangement, from 1.1.1 to the end of its last clip, fits across the lanes. Turning it off returns to the view before; zooming or scrolling sideways turns it off where the view is. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-026 | `W` | `W` | `arrangement` | Fit the Arrangement to the window's width | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.overview`
+
+**Overview**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Shows or hides the Arrangement View's Overview, the strip above the rulers that shows the whole arrangement with the part in view outlined. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-011 | `Cmd+Option+O` | `Ctrl+Alt+O` | `global` | Show or hide the Arrangement Overview | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.paste`
+
+**Paste**. Permission: `edit`. Contexts: `arrangement`.
+
+Places the clipboard's material starting at `at` (left out, the time selection's start or the insert marker), its first track's clips on `track` (left out, the first selected track) and its other tracks' clips on the tracks after it, keeping their spacing. The material replaces what it covers (destructive, so an agent asks first, when that's part of another clip) and is selected afterwards. It fails, changing nothing, if a clip would land on a track of another kind or there's nothing on the clipboard. Cmd-V (Ctrl-V) runs this.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-003 | `Cmd+V` | `Ctrl+V` | `global` | Paste | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Position`](Command-reference-types#position) or null | no | Where the material starts. Left out, the time selection's start, or the insert marker. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track the clipboard's first track goes to; its other tracks go to the tracks after it, keeping their spacing. Left out, the first selected track, or the track the material was copied from. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.resize_clips`
+
+**Resize Clips**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves the `start` or `end` edge of clips (`clips`, or the selected clips) by `by` ticks, or so that `anchor`'s edge lands at `to`, every clip's edge moving as far. Moving the start edge keeps the clip's contents where they play, so the clip shows more or less of them; it can't go before where the contents begin or before 1.1.1, and a clip can't become shorter than a tick. Lengthening a clip over its neighbour replaces the part it covers. Dragging a clip's edge runs this, and so does Enter, then Left or Right, then Enter, from the keyboard; each is one undo step. Lengthening a clip over another is destructive, so an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-004 | `Enter then Left`, `Right` | `Enter then Left`, `Right` | `arrangement` | Resize a clip from its edge: Enter, then arrows, then Enter (Esc cancels) | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `edge` | [`Edge`](Command-reference-types#edge) | yes | Which edge moves. |
+| `anchor` | [`ClipId`](Command-reference-types#clipid) or null | no | The clip whose edge `to` places. Left out, the earliest clip. |
+| `by` | [`Ticks`](Command-reference-types#ticks) or null | no | How far each clip's edge moves, in ticks; negative is earlier. Give `by` or `to`. |
+| `clips` | array or null | no | The clips. Left out, the selected clips. |
+| `to` | [`Position`](Command-reference-types#position) or null | no | Where `anchor`'s edge goes; the other clips' edges move as far. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.scroll`
+
+**Scroll Arrangement**. Permission: `read`. Contexts: `arrangement`.
+
+Scrolls the Arrangement View by `x` points sideways (positive goes later in the song) and `y` points down the track list, as the scroll wheel, Shift with the wheel, and dragging with Cmd-Option (Ctrl-Alt) held do. It can't scroll before 1.1.1 or past the last track. Scrolling sideways while the song plays pauses Follow. Changes only the view; turns Optimize Width off when it scrolls sideways.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ZOOM-006 | `Shift+scroll` | `Shift+scroll` | `global` | Scroll left or right | runs it |
+| S-ZOOM-007 | `Cmd+Option+drag` | `Ctrl+Alt+drag` | `global` | Pan the display around the selection | runs it |
+| S-ARR-024 | `Cmd+Option+drag` | `Ctrl+Alt+drag` | `arrangement` | Pan the display around the selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `x` | number | no | How far to scroll sideways, in points: positive moves later in the song. |
+| `y` | number | no | How far to scroll the tracks, in points: positive moves down the track list. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.select_all`
+
+**Select All**. Permission: `read`. Contexts: `arrangement`.
+
+Selects every clip in the Arrangement, and the time from 1.1.1 to the end of the last clip on every track that holds clips, as Cmd-A (Ctrl-A) does. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-009 | `Cmd+A` | `Ctrl+A` | `global` | Select everything in the focused view | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.select_clips`
+
+**Select Clips**. Permission: `read`. Contexts: `arrangement`.
+
+Selects clips in the Arrangement, as clicking a clip's title bar does: `replace` selects only these, `toggle` adds or removes each (Cmd-click, Ctrl-click on Windows), `add` adds them, and `extend` adds them and every clip between them and the first selected clip (Shift-click). Their tracks become the selected tracks and the time they span the time selection, which Z zooms to. Selecting is never an undo step and changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-010 | `Cmd+click` | `Ctrl+click` | `global` | Add or remove one item from the selection | fixes `mode` = `"toggle"` |
+| S-ZOOM-010 | `Cmd+click` | `Ctrl+click` | `global` | Add non-adjacent clips, tracks or scenes to the selection | fixes `mode` = `"toggle"` |
+| S-EDIT-011 | `Shift+click` | `Shift+click` | `global` | Select a range from the first to the last clicked item | fixes `mode` = `"extend"` |
+| S-ZOOM-009 | `Shift+click` | `Shift+click` | `global` | Add adjacent clips, tracks or scenes to the selection | fixes `mode` = `"extend"` |
+| S-ZOOM-008 | `Shift+click`, `Shift+drag` | `Shift+click`, `Shift+drag` | `global` | Add items to the selection | fixes `mode` = `"add"` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The clips. Empty with `replace` clears the clip selection. |
+| `mode` | [`SelectMode`](Command-reference-types#selectmode) | no | How to change the selection; `replace` if left out. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.select_loop`
+
+**Select Loop**. Permission: `read`. Contexts: `arrangement`, `loop-brace`.
+
+Selects the time inside the Arrangement's loop brace on every track, as Cmd-Shift-L (Ctrl-Shift-L) and clicking the brace do, so the editing commands act on the looped material. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-013 | `Cmd+Shift+L` | `Ctrl+Shift+L` | `arrangement` | Select the loop brace's contents | runs it |
+| S-LOOP-011 | `Cmd+Shift+L` | `Ctrl+Shift+L` | `loop-brace` | Select the material inside the loop | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.select_time`
+
+**Select Time**. Permission: `read`. Contexts: `arrangement`.
+
+Selects the span from `start` to `end` on `tracks` (or the selected tracks), as dragging across track lanes does. `arrangement.zoom_to_selection` zooms to it. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the selection starts. |
+| `end` | [`Ticks`](Command-reference-types#ticks) | yes | Where it ends. Before `start` is fine: the two are swapped. |
+| `tracks` | array or null | no | The tracks it covers. Left out, the selected tracks. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.select_tracks`
+
+**Select Tracks**. Permission: `read`. Contexts: `arrangement`.
+
+Selects tracks in the Arrangement, replacing the selection or, with `add`, adding to it; with `title_bars`, their title bars, as clicking a title bar does, so the fold and grouped-track keys apply. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array of [`TrackId`](Command-reference-types#trackid) | yes | The tracks to select. Empty clears the track selection. |
+| `add` | boolean | no | Add them to the tracks already selected instead of replacing them. |
+| `title_bars` | boolean | no | Select their title bars, so the track-header shortcuts (fold, show and hide grouped tracks) apply, as clicking a title bar does. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.set_grid`
+
+**Grid**. Permission: `read`. Contexts: `arrangement`.
+
+Chooses the Arrangement's editing grid directly, as its context menu does: an adaptive setting (`widest` to `narrowest`) or a fixed spacing (`eight_bars` to `thirty_second`), and the triplet and snap switches. Fields left out keep their values. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `adaptive` | [`AdaptiveGrid`](Command-reference-types#adaptivegrid) or null | no | Choose this zoom-adaptive setting and make the grid adaptive. |
+| `fixed` | [`FixedGrid`](Command-reference-types#fixedgrid) or null | no | Choose this fixed spacing and make the grid fixed. Give `adaptive` or `fixed`, not both. |
+| `snap` | boolean or null | no | Whether to snap to the grid. |
+| `triplet` | boolean or null | no | Whether note values divide into triplets. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.set_insert_marker`
+
+**Set Insert Marker**. Permission: `read`. Contexts: `arrangement`.
+
+Places the Arrangement's insert marker at `at` and, with `track`, selects that track, as clicking in a track's lane does; a click also snaps to the grid when Snap to Grid is on, and resumes Follow. Clears the time selection. Not an undo step; changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where to put it. It isn't snapped: snap first if you want the grid. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track to select with it, as clicking a track's lane does. Left out, the selected tracks stay selected. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.set_track_height`
+
+**Set Track Height**. Permission: `read`. Contexts: `arrangement`.
+
+Sets the height of unfolded tracks (`tracks`, or the selected ones) to `height` points, or changes it by `delta`, from 18 to 800, as dragging a track's lower edge and Option with + or - (Alt on Windows) do. Turns Optimize Height off. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `delta` | number or null | no | Points to add to each track's height (negative makes it shorter). |
+| `height` | number or null | no | The new height of each unfolded track, in points, from 18 to 800. |
+| `tracks` | array or null | no | The tracks. Left out, the selected tracks. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.show_automation`
+
+**Show Automation**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Picks the parameter `track`'s automation lane shows, as its device chooser (the track mixer, one of its devices, or `null` for None) and parameter chooser do. A track's lane shows its volume until the choosers pick another parameter; with `target` `null` it draws no envelope, while the lane and its choosers stay. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose automation lane to show. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) or null | no | The parameter the lane shows: a mixer control, a send, or a device parameter. `null` (or nothing) hides the track's automation lane. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.show_range`
+
+**Show Time Range**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Zooms and scrolls the Arrangement View so the track lanes show exactly the span from `start` to `end`, and remembers the previous view for `arrangement.zoom_back`. Use it to look at a section of the song. Changes only the view; pauses Follow while the song plays.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | The position at the lanes' left edge. |
+| `end` | [`Ticks`](Command-reference-types#ticks) | yes | The position at the lanes' right edge, after `start`. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.show_track`
+
+**Show Track**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Scrolls the track lanes the least distance that brings `track` fully into view. The return tracks and Main are always in view. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track to bring into view. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.snap_to_grid`
+
+**Snap to Grid**. Permission: `read`. Contexts: `arrangement`.
+
+Switches snapping to the Arrangement's editing grid: while it's on, clicks place the insert marker and selections on the nearest grid line. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-GRID-005 | `Cmd+4` | `Ctrl+4` | `global` | Toggle snapping to the grid | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.split`
+
+**Split**. Permission: `edit`. Contexts: `arrangement`.
+
+Splits clips at positions: `clips`, or every clip on `tracks`, at each of `at` that falls inside them. Left out, it splits at the time selection's start and end, or at the insert marker, the selected clips or the clips on the selected tracks, as Cmd-E (Ctrl-E) does. Each part plays exactly what it played before, so the song sounds the same; the parts can then be moved, deleted, or copied on their own. The parts split off are listed in `created`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-001 | `Cmd+E` | `Ctrl+E` | `arrangement` | Split the clip at the selection or insert marker | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | array or null | no | Where to split. Left out, the time selection's start and end, or the insert marker. |
+| `clips` | array or null | no | The clips to split. Left out, the clips on `tracks`. |
+| `tracks` | array or null | no | The tracks whose clips are split. Left out, the selected clips, or the clips on the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.state`
+
+**Arrangement View State**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Reports what the Arrangement View shows: the span of time across the track lanes, the tracks in view, the zoom, Follow, the editing grid, the insert marker, and the selection. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.triplet_grid`
+
+**Triplet Grid**. Permission: `read`. Contexts: `arrangement`.
+
+Switches the Arrangement's triplet grid, which divides note values in three instead of two (1/8T instead of 1/8). Can't switch on while the grid is a bar or more apart. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-GRID-004 | `Cmd+3` | `Ctrl+3` | `global` | Toggle a triplet grid | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.unfold_all`
+
+**Unfold All Tracks**. Permission: `read`. Contexts: `arrangement`.
+
+Unfolds every track in the Arrangement, showing every grouped track too. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-021 | `Option+U` | `Alt+U` | `arrangement` | Unfold every track | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.widen_grid`
+
+**Widen Grid**. Permission: `read`. Contexts: `arrangement`.
+
+Makes the Arrangement's editing grid half as dense: the next wider adaptive setting, or the next coarser fixed spacing. Can't run at the widest. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-GRID-003 | `Cmd+2` | `Ctrl+2` | `global` | Widen the grid | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.zoom`
+
+**Zoom Arrangement**. Permission: `read`. Contexts: `arrangement`.
+
+Zooms the Arrangement View's time axis by `factor` around `anchor`: 2 shows half as much time, 0.5 twice as much. The + and - keys zoom by 2 around the selection, the insert marker, or the middle of the view. Changes only the view, never the set; turns Optimize Width off.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ZOOM-003 | `Plus` | `Plus` | `arrangement` | Zoom the time ruler in | fixes `factor` = `2.0` |
+| S-ZOOM-004 | `Minus` | `Minus` | `arrangement` | Zoom the time ruler out | fixes `factor` = `0.5` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `factor` | number | yes | How much closer to look: 2 shows half as much time, 0.5 twice as much. From 1/64 to 64. |
+| `anchor` | [`Ticks`](Command-reference-types#ticks) or null | no | The position that stays put on screen. Left out, it's the middle of the time selection if it's in view, otherwise the insert marker if that's in view, otherwise the middle of the view. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.zoom_back`
+
+**Zoom Back from Time Selection**. Permission: `read`. Contexts: `arrangement`.
+
+Returns the Arrangement View to the view before the last zoom to a selection, range, or the whole arrangement, stepping further back each time. Can't run when there's nothing to go back to. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-031 | `X` | `X` | `arrangement` | Zoom back from the time selection | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.zoom_to_selection`
+
+**Zoom to Time Selection**. Permission: `read`. Contexts: `arrangement`.
+
+Zooms the Arrangement View so the time selection fills the lanes, or to the whole arrangement if nothing is selected, and remembers the previous view; `arrangement.zoom_back` returns to it. Run again straight after, it goes back, so holding Z zooms only while it's held. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-030 | `Z` | `Z` | `arrangement` | Zoom to the time selection | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+### Area `assistant`
+
+#### `assistant.forget_key`
+
+**Forget Assistant API Key**. Permission: `external`. Contexts: `settings`.
+
+Removes the built-in assistant's API key for its current provider from the OS keychain, so turns are refused until a key is stored again. It changes how the assistant works, so only a person can run it, in the Settings window's Agents page: the agent API refuses it.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AssistantState`](Command-reference-types#assistantstate).
+
+#### `assistant.send`
+
+**Send to Assistant**. Permission: `read`. Contexts: `global`.
+
+Sends the person's message to the built-in assistant: it joins the conversation in the panel, and the assistant answers it as one turn, whose changes to the set are one undo step. Refused while a turn is running or when the message is empty. It belongs to the person using the app, so the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `text` | string | yes | The message. |
+
+Result: [`AssistantPanelState`](Command-reference-types#assistantpanelstate).
+
+#### `assistant.set_base_url`
+
+**Assistant Base URL**. Permission: `edit`. Contexts: `settings`.
+
+Sets the base URL the assistant's OpenAI-compatible provider is reached at, such as `http://localhost:11434/v1` for a local Ollama server, or `https://openrouter.ai/api/v1` for OpenRouter. Empty uses the provider's own address. The setting is kept for the next start. It changes how the assistant works, so only a person can run it, in the Settings window's Agents page: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `base_url` | string | yes | The base URL, or empty for the provider's own. |
+
+Result: [`AssistantState`](Command-reference-types#assistantstate).
+
+#### `assistant.set_key`
+
+**Assistant API Key**. Permission: `external`. Contexts: `settings`.
+
+Stores the built-in assistant's API key for its current provider in the OS keychain (macOS Keychain, Windows Credential Manager, the Secret Service on Linux), replacing any key already there. The key is never written to the preferences or a set, never returned in a result, and never shown again: the Settings window only reports whether one is stored. It changes how the assistant works, so only a person can run it, in the Settings window's Agents page: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes | The API key. |
+
+Result: [`AssistantState`](Command-reference-types#assistantstate).
+
+#### `assistant.set_model`
+
+**Assistant Model**. Permission: `edit`. Contexts: `settings`.
+
+Sets the model the assistant asks its provider for, such as `gpt-4o-mini` for an OpenAI-compatible API or `claude-sonnet-4-5` for Anthropic. The setting is kept for the next start. It changes how the assistant works, so only a person can run it, in the Settings window's Agents page: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `model` | string | yes | The model. |
+
+Result: [`AssistantState`](Command-reference-types#assistantstate).
+
+#### `assistant.set_panel_width`
+
+**Assistant Panel Width**. Permission: `read`. Contexts: `global`.
+
+Sets the width in points of the assistant's panel while it is docked, as dragging its left edge does. A width outside 240 to 640 points is brought within them. The width is kept for the next start. Changes nothing in the set and isn't an undo step. It belongs to the person using the app, so the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `width` | number | yes | The width in points. A width outside the limits is brought within them. |
+
+Result: [`AssistantPanelState`](Command-reference-types#assistantpanelstate).
+
+#### `assistant.set_provider`
+
+**Assistant Provider**. Permission: `edit`. Contexts: `settings`.
+
+Chooses the model provider the built-in assistant talks to: an OpenAI-compatible API (OpenAI itself, OpenRouter, or a local server such as Ollama, LM Studio, llama.cpp, or vLLM), Anthropic's Messages API, or Google's Gemini API. The setting is kept for the next start. Its API key is stored separately, in the OS keychain. It changes how the assistant works, so only a person can run it, in the Settings window's Agents page: the agent API refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `provider` | [`AssistantProvider`](Command-reference-types#assistantprovider) | yes | The provider. |
+
+Result: [`AssistantState`](Command-reference-types#assistantstate).
+
+#### `assistant.stop`
+
+**Stop Assistant**. Permission: `read`. Contexts: `global`.
+
+Stops the assistant's turn that is running, between two of its commands. What it already did stays done, and is the turn's one undo step. Does nothing while no turn is running. It belongs to the person using the app, so the agent API refuses it.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AssistantPanelState`](Command-reference-types#assistantpanelstate).
+
+#### `assistant.toggle_activity_log`
+
+**Assistant Activity Log**. Permission: `read`. Contexts: `settings`.
+
+Opens or closes the built-in assistant's activity log, which lists every command the assistant ran with the time and the result. It changes how the assistant works, so only a person can run it, in the Settings window's Agents page: the agent API refuses it.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AssistantState`](Command-reference-types#assistantstate).
+
+#### `assistant.toggle_floating`
+
+**Float Assistant**. Permission: `read`. Contexts: `global`.
+
+Floats the assistant's panel into a window of its own, or docks it back at the main window's right edge. The choice is kept for the next start. Changes nothing in the set and isn't an undo step. It belongs to the person using the app, so the agent API refuses it.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AssistantPanelState`](Command-reference-types#assistantpanelstate).
+
+### Area `audio`
+
+#### `audio.configure`
+
+**Configure Audio Device**. Permission: `external`. Contexts: `settings`.
+
+Changes any of the audio driver type, input and output devices, sample rate, buffer size, and output channels, and applies them straight away without a restart. Fields left out keep their values. If the device refuses the new settings, the previous ones are restored and the error is returned. Changing the sample rate can change the device's own setting for other apps too. The settings are kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `buffer_size` | integer or null | no | The buffer size in frames, or 0 for the device's default. |
+| `driver` | string or null | no | The driver type: an ID from `audio.devices`, such as `coreaudio`, `wasapi`, `asio`, `jack`, `alsa`, or `null`. Changing it resets the devices to the driver's defaults unless they're given too. |
+| `driver_error_compensation_ms` | number or null | no | Driver Error Compensation in milliseconds: kept to two decimals and within -1000 to 1000. A positive value moves new recordings earlier. Changing it doesn't restart the audio stream. |
+| `input_device` | string or null | no | The input device: an ID from `audio.devices`, or `none` for no input. |
+| `output_channels` | integer or null | no | Output channels to open, or 0 for all the device has. |
+| `output_device` | string or null | no | The output device: an ID from `audio.devices`, or `default` for the system's default output device. |
+| `sample_rate` | integer or null | no | The sample rate in hertz, or 0 for the device's current rate. |
+
+Result: [`AudioStatus`](#audiostatus).
+
+#### `audio.devices`
+
+**List Audio Devices**. Permission: `read`. Contexts: `settings`.
+
+Lists the driver types this computer offers and, for the chosen one, its input and output devices with the sample rates, buffer sizes, and channels each accepts. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AudioDevices`](#audiodevices).
+
+#### `audio.set_test_tone`
+
+**Test Tone**. Permission: `external`. Contexts: `settings`.
+
+Plays or stops the Audio settings' test tone, a sine wave on every output channel for checking that the device works, and sets its level (Tone Volume, -60 to 0 dBFS; -36 on a new install) and frequency (Tone Frequency, 20 Hz to 20 kHz; 440 Hz on a new install). Fields left out keep their values; the level and frequency are kept for the next start. The tone stops when the Settings window closes. Set a low level before switching it on: a loud tone can hurt ears and speakers.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `frequency_hz` | number or null | no | The tone's frequency in hertz, from 20 to 20,000 (Tone Frequency). Values outside the range are brought within it. |
+| `on` | boolean or null | no | Whether the test tone plays. |
+| `volume_db` | number or null | no | The tone's level in dBFS, from -60 to 0 (Tone Volume). Values outside the range are brought within it. |
+
+Result: [`TestToneState`](Command-reference-types#testtonestate).
+
+#### `audio.status`
+
+**Audio Status**. Permission: `read`. Contexts: `global`.
+
+Reports whether the audio engine is on, the driver and devices in use, the sample rate and buffer size the device actually runs at, the CPU load of audio processing, and any device error. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AudioStatus`](#audiostatus).
+
+#### `audio.toggle_engine`
+
+**Audio Engine On**. Permission: `external`. Contexts: `global`.
+
+Switches the audio engine off, closing the audio device, or on again, reopening it with the current settings. While it's off, nothing plays and the CPU meter reads OFF.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ENGINE-001 | `Cmd+Option+Shift+E` | `Ctrl+Alt+Shift+E` | `global` | Turn the audio engine on or off | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+### Area `automation`
+
+#### `automation.delete`
+
+**Delete Automation**. Permission: `destructive`. Contexts: `global`.
+
+Deletes all of one of a track's parameters' automation: its envelope and every breakpoint on it, as Delete Automation in the control's context menu does. The control's value stays where it is and the parameter follows it again. Nothing changes if the parameter has no automation.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.delete_breakpoint`
+
+**Delete Automation Breakpoint**. Permission: `edit`. Contexts: `global`.
+
+Deletes one of a track's automation breakpoints, so the segments either side of it become the one starting at the breakpoint before it, as clicking a breakpoint on an automation lane does. Deleting the last one takes the parameter's envelope with it, so the parameter follows its control again. A position with no breakpoint is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.move_breakpoint`
+
+**Move Automation Breakpoint**. Permission: `edit`. Contexts: `global`.
+
+Moves one of a track's automation breakpoints from `at` to `to` and, with `value`, to that value, as dragging it on an automation lane does. `to` is 0 (1.1.1) or later and mustn't land on another breakpoint of the same envelope, and `value` is in the parameter's own units. Without `value` the breakpoint keeps its value. A position with no breakpoint is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint is now. |
+| `to` | [`Ticks`](Command-reference-types#ticks) | yes | Where it goes: 0 (1.1.1) or later, and not where another breakpoint of the same envelope already is. |
+| `value` | number or null | no | The value it takes there, in the parameter's own units, or `null` (or nothing) to keep the value it has. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.re_enable`
+
+**Re-Enable Automation**. Permission: `edit`. Contexts: `global`.
+
+Turns every overridden envelope in the song back on, as the Control Bar's Re-Enable Automation button does: every automated control that a hand move turned off follows its envelope again. It's one undo step, and nothing changes when no envelope is overridden. Use `automation.re_enable_for` for one parameter.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.re_enable_for`
+
+**Re-Enable Automation for a Parameter**. Permission: `edit`. Contexts: `global`.
+
+Turns one parameter's overridden envelope back on, as Re-Enable Automation in that control's context menu does. `track` and `target` name the parameter the same way `automation.set_breakpoint` does. Nothing changes if the parameter's envelope isn't overridden.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.set_breakpoint`
+
+**Set Automation Breakpoint**. Permission: `edit`. Contexts: `global`.
+
+Sets one of a track's automatable parameters at `at` on its envelope, adding a breakpoint there or replacing the value of the one that's there, as clicking or dragging a breakpoint on an automation lane does. `target` names the parameter: `{"type": "mixer", "param": "volume"}`, `{"type": "send", "to": <return track>}`, or `{"type": "device", "device": <device>, "param": <parameter>}`. A parameter with no envelope yet gets its first breakpoint and its envelope drives it from then on. Values are in the parameter's own units: volume as linear gain, pan from -1 to 1, the Track Activator 1 for muted, and a device parameter as the device's own value. `at` is 0 (1.1.1) or later. The value between two breakpoints follows the segment's shape: the straight line unless `automation.set_curve` bent it; before the first and after the last the nearest one's value holds.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter: a mixer control, a send, or a device parameter. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint sits: 0 (1.1.1) or later. |
+| `value` | number | yes | The value there, in the parameter's own units. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.set_curve`
+
+**Curve Automation Segment**. Permission: `edit`. Contexts: `global`.
+
+Curves one of a track's automation segments, as holding Alt (Windows) or Option (macOS) while dragging a line segment on an automation lane does. `track` and `target` name the parameter as `automation.set_breakpoint` does, and `at` is the position of the breakpoint the segment starts at. `bend` is a signed number from -1 to 1: 0 is the straight line, the sign chooses which side the segment bows to, and its size how far. Between the two breakpoints the value is `from + (to - from) * t^(2^bend)`, `t` running from 0 at the segment's start to 1 at its end, so the value stays between the two breakpoints' values. A bend of 0 straightens the segment again, as the same drag with a double-click does. Refused when no breakpoint is at `at`, or when `at` is the last breakpoint, with no segment after it. Beatlayer's own law: Live's curved shape isn't measured yet.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the segment starts: the breakpoint there. |
+| `bend` | number | yes | The bend, from −1 to 1: 0 is the straight line, and the sign chooses which side the segment bows to. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `browser`
+
+#### `browser.add_folder`
+
+**Add Folder to Browser...**. Permission: `external`. Contexts: `global`, `browser-sidebar`.
+
+Adds the folder at `path` to the browser's Places, after Current Project, without moving or changing it, and indexes its files in the background so search finds them. Added folders are kept between launches; adding one twice changes nothing. A person choosing the menu item or the sidebar's Add Folder... picks the folder in a dialog.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The folder's path. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.add_to_arrangement`
+
+**Add Files to Arrangement**. Permission: `external`. Contexts: `arrangement`, `browser`.
+
+Puts audio files into the Arrangement as clips, as dragging them from the browser does: onto the audio track `track` starting at `at` (or the insert marker), one after another; or, with no `track`, onto a new audio track below the last track (the drop area), named after the first file. With `spread`, each file goes on a track of its own, new tracks below the target. Each clip is named after its file and lasts as long as the file plays at the song's tempo. A clip placed over part of another replaces that part: the other is shortened, split around it, or removed, so a track never plays two clips at once; when a clip on `track` ends after `at`, it's destructive as well as external. One undo step. Reads the files, outside the project, and registers them so the set keeps them.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `paths` | array of string | yes | The audio files, in the order they go down. |
+| `at` | [`Ticks`](Command-reference-types#ticks) or null | no | Where the first clip starts. Left out, the insert marker. It isn't snapped: snap first if you want the grid. |
+| `spread` | boolean | no | Put each file on a track of its own (as dropping with Cmd or Ctrl held does), new tracks going below the target, instead of one after another on one track. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The audio track to put them on. Left out (or `null`), a new audio track below the last track, as dropping in the drop area does. |
+
+Result: [`AddResult`](Command-reference-types#addresult).
+
+#### `browser.focus_search`
+
+**Search in Browser**. Permission: `read`. Contexts: `global`.
+
+Shows the browser, chooses the All label, and puts the keyboard focus in the search field, as Cmd-F (Ctrl-F) does, so typing searches. Changes nothing.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BRW-006 | `Cmd+F` | `Ctrl+F` | `global` | Search the browser | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `browser.load_selected`
+
+**Load Selected Item**. Permission: `external`. Contexts: `browser`.
+
+Loads the browser's selected audio files into the Arrangement, as Enter or a double-click does: onto the selected track at the insert marker if it's an audio track, otherwise onto a new audio track below the last one, one after another, as one undo step. A clip placed over part of another replaces that part, so when a clip on that track ends after the insert marker it's destructive as well as external. A selected preset file, or a device or rack listed under a label (Drums, Instruments, Audio Effects, MIDI Effects or Modulators), is added to the shown track as `device.add_preset` and `device.add` add it, and a chain preset to the chain list's rack (`chain.load_preset`). While a device is being hot-swapped (`device.hot_swap`), a selected preset or device replaces it instead (`device.replace`), as does a chain preset the chain armed by its Hot-Swap button (`chain.load_preset`); a selected audio file loads into it if the device plays samples (the sampler, or the eight-slot drum sampler, into its selected slot: `device.load_sample`). With one plug-in selected it loads that plug-in instead, as `plugin.load` does: onto the selected track (a new track when none is), an instrument onto a new MIDI track when the selected track holds audio, or in place of the device being hot-swapped. Reads the files, outside the project.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BRW-004 | `Enter` | `Enter` | `browser` | Load the selected item | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`AddResult`](Command-reference-types#addresult).
+
+#### `browser.open_folder`
+
+**Open Folder**. Permission: `external`. Contexts: `browser`.
+
+Opens or closes a folder in the browser's content pane, listing its folders and audio files indented under it (in the Plug-Ins label, a vendor's folder and its plug-ins). Opening a folder closes the other open folders it isn't inside, unless `keep_others` (Cmd or Ctrl held). Right and Left do this on the selected folder. Changes nothing, but reads folders outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The folder, as a row of the content pane gives it. |
+| `keep_others` | boolean | no | Keep the other open folders open, as holding Cmd (Ctrl) does. Otherwise opening a folder closes every open folder it isn't inside. |
+| `open` | boolean or null | no | Open (true) or close (false). Left out, it toggles. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.open_place`
+
+**Open Browser Label**. Permission: `external`. Contexts: `browser`, `browser-sidebar`.
+
+Chooses a label in the browser's sidebar and shows its contents: a place's folders and audio files, the places themselves under `all`, every audio file under `samples`. Ends any search. Up and Down in the sidebar do this. Changes nothing, but reads folders outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `label` | [`Label`](Command-reference-types#label) | yes | The label to choose. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.preview`
+
+**Preview**. Permission: `external`. Contexts: `browser`.
+
+Previews an audio file (`path`, or the selected file): plays it once from its start through the main output, at the preview volume, on a voice of its own, replacing any preview, whether or not the Preview switch is on, as Shift-Enter and Right do. The file is decoded in the background, so it starts a moment later; `browser.state` reports it loading, then playing. Never changes the set. Plays through the audio device.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string or null | no | The audio file to preview. Left out, the selected file. |
+
+Result: [`PreviewState`](Command-reference-types#previewstate).
+
+#### `browser.remove_folder`
+
+**Remove from Sidebar**. Permission: `edit`. Contexts: `browser-sidebar`.
+
+Takes a folder the person added out of the browser's Places, as its context menu's Remove from Sidebar does. The folder and its files stay on disk. The User Library and Current Project can't be removed.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The folder's path. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.search`
+
+**Browser Search**. Permission: `external`. Contexts: `global`, `browser`, `browser-search`.
+
+Searches the browser by file name, as typing in its search field does: an item matches when every word in `query` appears in its name, ignoring case. Under `all` and `samples` it searches every place (User Library, Current Project, added folders; `samples` only audio files), under a place that place. Returns the browser's state with the results as its rows, in name order; an empty query ends the search. Changes nothing, but lists files outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | yes | The words to find. Empty ends the search. |
+| `label` | [`Label`](Command-reference-types#label) or null | no | Search under this label instead of the chosen one: `all` searches every place. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.select`
+
+**Select in Browser**. Permission: `external`. Contexts: `browser`.
+
+Selects items in the browser's content pane by path (or, in the Plug-Ins label, by the row's key), replacing the selection or, with `add`, adding to it, as clicking, Shift-clicking, and Up and Down do. While the Preview switch is on, selecting one audio file previews it through the audio device; selecting anything else stops the preview. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `paths` | array of string | yes | The items to select, by path, as rows of the content pane give them. Empty clears the selection. |
+| `add` | boolean | no | Add them to the selection instead of replacing it. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.set_preview`
+
+**Browser File Preview**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Sets the browser's Preview switch (`on`): while it's on, selecting an audio file previews it. Also sets the preview volume (`volume`, a linear gain from 0, silence, to 2, about +6 dB; 1 is unity), which is the Main track's Preview/Cue volume. With no arguments it toggles the switch. Switching it off stops a preview. Both are kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | The Preview switch. Left out with `volume` left out too, it toggles. |
+| `volume` | number or null | no | The preview volume as a linear gain, from 0 (silence) to 2 (about +6 dB); values outside are brought within it. |
+
+Result: [`PreviewState`](Command-reference-types#previewstate).
+
+#### `browser.show_file`
+
+**Show in Browser**. Permission: `external`. Contexts: `browser`, `clip-view`, `sample-editor`.
+
+Shows an audio file in the browser, as Show in Browser does in the Sample Editor: shows the browser, chooses the place the file lies in, opens the folders down to it and selects it. Name the file by `path`, or by the `clip` that plays it. Refused if the file lies in none of the browser's places; `browser.add_folder` adds one. Changes nothing in the set, but reads folders outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | An audio clip whose file to show. Give this or `path`. |
+| `path` | string or null | no | The file to show, by path. Give this or `clip`. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.state`
+
+**Browser State**. Permission: `external`. Contexts: `global`, `browser`, `browser-sidebar`.
+
+Reports what the browser shows: the sidebar's labels and places, the chosen label, the search text, the content pane's rows (folders and audio files, with open folders' contents under them, or the search results; `offset` and `limit` page through them, 100 at a time by default), the selection, the preview, and how far indexing has got. Changes nothing, but lists files outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `limit` | integer or null | no | How many rows to return, at most. Left out, 100. |
+| `offset` | integer or null | no | The first row to return. Left out, 0. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.stop_preview`
+
+**Stop Preview**. Permission: `read`. Contexts: `global`, `browser`.
+
+Stops the browser's preview, fading it out. Changes nothing else.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`PreviewState`](Command-reference-types#previewstate).
+
+### Area `chain`
+
+#### `chain.add`
+
+**Add Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Adds a chain to a rack at `index` in the rack's list of chains, where 0 is first. The chain has a new ID from the project, a `name` (left empty, a chain made with a device in it is named after the device's title and an empty one `Chain`), an optional `colour` (0 to 69), `info` text, a `mixer` (leave it out for a new chain's: `volume` 1, `pan` 0, `enabled` true, `solo` false) and its `devices`, each with a new ID, in the order for the kind of rack. A drum rack's chain also takes `receive`, `play`, `choke` and `sends`, and `is_return` makes it one of the rack's return chains (up to six, after the drum chains, audio effects only; a new one has `audio_to` null, which is the rack's own output); any other rack's chain keeps none of these. An empty chain passes its input straight to its mixer, which makes a dry path. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `index` | integer, at least 0 | yes | Where the chain goes in the rack's list, from 0 to its length. |
+| `chain` | [`Chain`](Command-reference-types#chain) | yes | The chain, with a new ID, and new IDs for its devices. An empty `name` becomes its first device's title, or `Chain` with none. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.copy`
+
+**Copy Chain**. Permission: `read`. Contexts: `rack-chains`.
+
+Copies a rack's chain, or the chains selected in the chain list if `chain` is left out, with their devices, names, colours, info texts and mixers, to the chain clipboard for `chain.paste`. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-002 | `Cmd+C` | `Ctrl+C` | `global` | Copy | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | The chain; the selected chains if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `chain.create`
+
+**Create Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Makes a chain in a rack at `index` (the end if left out), as the chain list's drop area does, named after what it holds, and selects it: holding a new `device`, a device made from a `preset` file, or the existing device `move_device` moved out of where it is; with none of them it is empty. A `preset` that holds a rack makes a chain holding the rack, and one that holds a chain is loaded as `chain.load_preset` loads it. The chain must fit the rack's kind. In a drum rack a chain made without `index` receives the first pad from the view's first that holds no chain, and with `returns` it is a return chain, after the others. One undo step (Insert Chain).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `device` | [`NewDevice`](Command-reference-types#newdevice) or null | no | A new device to put in it, as `device.add` describes one. |
+| `index` | integer or null | no | Where the chain goes in the rack's list; the end if left out. |
+| `move_device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | A device to move into it from where it is. |
+| `preset` | string or null | no | A preset file: the chain holds a new device with its values. |
+| `returns` | boolean | no | Make a return chain of a drum rack (the drop area of its return section): it goes after the drum chains and the rack's other return chains, holds audio effects only, and sends to the rack's own output. A drum rack holds six at most. |
+
+Result: [`ChainAdded`](Command-reference-types#chainadded).
+
+#### `chain.cut`
+
+**Cut Chain**. Permission: `destructive`. Contexts: `rack-chains`.
+
+Copies a rack's chain, or the selected chains if `chain` is left out, to the chain clipboard and deletes them: one undo step (Delete Chain). Because it removes the person's work an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-001 | `Cmd+X` | `Ctrl+X` | `global` | Cut | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | The chain; the selected chains if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `chain.delete`
+
+**Delete Chain**. Permission: `destructive`. Contexts: `rack-chains`.
+
+Deletes the chains selected in the chain list, or `chains`, with their devices and automation: one undo step (Delete Chain). Undo restores them, but because it removes the person's work an agent asks first. `chain.remove` deletes one chain by its ID.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-005 | `Delete` | `Delete` | `global` | Delete | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chains` | array or null | no | The chains; the selected ones if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `chain.drop_on_track`
+
+**Drop Chain on Track**. Permission: `edit`. Contexts: `device-view`.
+
+Moves a chain's devices, in order and keeping their settings and running state, into a track's own chain at `index`, and deletes the chain, as dropping a chain on a track's Device View outside any rack does: the chain's mixer and zones stay behind. The devices must fit the track and Live's order. One undo step (Move Chain).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain whose devices move. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose own chain takes them. |
+| `index` | integer or null | no | Where the first goes in the track's chain; after the track's chain's devices of the same place in Live's order if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `chain.duplicate`
+
+**Duplicate Chain**. Permission: `edit`. Contexts: `rack-chains`.
+
+Puts a copy of a rack's chain, or of each selected chain if `chain` is left out, with new IDs, straight after it: one undo step (Insert Chain).
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-004 | `Cmd+D` | `Ctrl+D` | `global` | Duplicate | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | The chain; the selected chains if left out. |
+
+Result: [`ChainAdded`](Command-reference-types#chainadded).
+
+#### `chain.extract`
+
+**Extract Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Pulls a drum chain out of its rack onto a new MIDI track, as dragging it from the Session mixer onto the drop area right of the tracks does: the track holds the chain's devices, and the notes the chain received leave the clips of the rack's track (Arrangement and Session) for clips on the new track at the same places and in the same slots, moved to the chain's Play note so its devices hear what they heard in the rack. The chain leaves the rack. One undo step (Move Chain). Dragged from the chain list onto another track or rack it takes only its devices: `chain.drop_on_track`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The drum chain. |
+
+Result: [`Extracted`](Command-reference-types#extracted).
+
+#### `chain.extract_return`
+
+**Extract Return Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Pulls a return chain out of its drum rack onto a new return track after the last one, as dragging it onto the Session mixer's returns does: the track holds the chain's audio effects, and the drum chains' sends to it leave the rack with it. One undo step (Move Chain).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The drum chain. |
+
+Result: [`Extracted`](Command-reference-types#extracted).
+
+#### `chain.hot_swap`
+
+**Hot-Swap Chain**. Permission: `read`. Contexts: `device-view`.
+
+Arms a chain for hot-swap, as its Hot-Swap button does, or disarms it; arming it ends the hot-swap of a device, and the other way round. It shows on the chain's row in `device_view.state`. While it is armed, loading a chain preset from the browser replaces the chain (`chain.load_preset`), and loading a device or a preset gives the chain that device as its only one (`device.replace`). It changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `on` | boolean or null | no | Arm (true) or disarm (false); switches if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `chain.load_preset`
+
+**Load Chain Preset**. Permission: `external`. Contexts: `device-view`.
+
+Loads a chain preset file (.blpreset) into a rack as a new chain at `index` (the end if left out), as dropping it on the rack's chain list does, with new IDs for it and its devices, and selects it. With `chain` (or, with no `rack`, the chain armed by its Hot-Swap button) it replaces that chain in its place instead, and the new chain stays armed. The chain must fit the rack's kind. One undo step, named Insert Chain, or Load Preset when it replaces a chain. Reads a file outside the project; the samples the preset carries are written to the User Library's Samples/Preset Samples folder if the set's media store lacks them.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The chain preset file. |
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | A chain to replace in its place, instead of adding one; the chain armed by its Hot-Swap button, if there is one and no `rack` is given. |
+| `index` | integer or null | no | Where the new chain goes in the rack's list; the end if left out. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack that takes it as a new chain; the chain list's rack, or the rack being hot-swapped, if left out. |
+
+Result: [`ChainAdded`](Command-reference-types#chainadded).
+
+#### `chain.move`
+
+**Move Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Moves a chain to `index` in a rack's list of chains, within its rack or into another rack, on the same track or another, keeping its devices' settings and running state. The index counts positions after the chain is taken out of its current place. The chain must fit the other rack's kind, and a chain can't go into a rack it holds.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack it moves to. |
+| `index` | integer, at least 0 | yes | Where it goes in the rack's list of chains. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.paste`
+
+**Paste Chain**. Permission: `edit`. Contexts: `rack-chains`.
+
+Pastes the chain clipboard's chains into a rack at `index` (the end if left out), as new chains with new IDs and everything else copied: one undo step (Insert Chain). A chain must fit the rack's kind.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-003 | `Cmd+V` | `Ctrl+V` | `global` | Paste | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `index` | integer or null | no | Where it goes in the rack's list of chains; the end if left out. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack to paste into; the rack in focus if left out. |
+
+Result: [`ChainAdded`](Command-reference-types#chainadded).
+
+#### `chain.preview`
+
+**Preview Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Holds a drum chain's Preview button, or lets it go: while it is held the chain plays its Receive note into itself alone, as `pad.preview` does for a pad. It changes nothing in the set and isn't an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The drum chain. |
+| `on` | boolean | yes | Press (true) or release (false) the Preview button. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `chain.remove`
+
+**Delete Chain**. Permission: `destructive`. Contexts: `device-view`.
+
+Deletes a chain from its rack, with its devices and its automation. Undo restores it, but because it removes the person's work an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.rename`
+
+**Rename Chain**. Permission: `edit`. Contexts: `rack-chains`.
+
+Renames a rack's chain: the name the chain list shows. An empty name gives it the name a chain has without one: its first device's title, or `Chain` while it holds none.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-008 | `Cmd+R` | `Ctrl+R` | `global` | Rename the selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `name` | string | yes | The new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.save_preset`
+
+**Save Chain Preset**. Permission: `external`. Contexts: `device-view`.
+
+Saves a chain as a Beatlayer chain preset file (.blpreset), as dragging its row into the browser's User Library or a folder in Places does: to `path`, or to a new file named after the chain in `folder`, or, with neither, in the User Library, under Presets/<its rack's category>/<its rack's name>/, numbered if the name is taken. The preset holds the chain's name, colour, info text and mixer, every device in it with its state (nested racks whole, plug-ins' own state included) and the samples they play. The file is written whole or not at all. Writes a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | The chain; the selected one if left out. |
+| `folder` | string or null | no | Instead of `path`, a folder to put a new file named after the chain in, numbered if the name is taken: where dragging the row onto a folder in the browser drops it. |
+| `path` | string or null | no | The file to write, ending `.blpreset`; a new file named after the chain in the User Library's folder for its rack's presets if left out. |
+
+Result: [`ChainPresetResult`](Command-reference-types#chainpresetresult).
+
+#### `chain.select`
+
+**Select Chain**. Permission: `read`. Contexts: `device-view`.
+
+Selects chains in a rack's chain list, as clicking a row does, and gives the chain list the keyboard focus: `replace` selects only `chain`, `toggle` adds or removes it (Cmd-click, Ctrl-click), `range` selects every chain from the selected one to it (Shift-click), and `previous` and `next` step the selection up and down the list (Up and Down). The rack's devices view shows the selected chain's devices, or says how many chains are selected. It changes only the view: it isn't an undo step and isn't saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | The chain to click; left out for `previous` and `next`, which step from the chains selected now. |
+| `mode` | [`ChainSelect`](#chainselect) | no | How the selection changes; a click if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `chain.set_audio_to`
+
+**Change Audio To**. Permission: `edit`. Contexts: `device-view`.
+
+Sets where a drum rack's return chain sends its output: `track` is one of the set's return tracks, whose input it then adds to as a send does (that return runs after the drum rack's track), or null for the rack's own output, which is a new return chain's. Deleting the return track sends the chain back to the rack's output. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The return chain. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The return track, or `null`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_choke`
+
+**Change Choke**. Permission: `edit`. Contexts: `device-view`.
+
+Puts a drum rack's chain in a choke group from 1 to 16, or in none with null: a note that reaches a chain in a group silences every other chain in that group by fading their output over 5 ms, and a chain doesn't choke itself. Unused while the chain's Receive is all notes. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The drum chain. |
+| `choke` | integer or null | no | The group, or `null` for none. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_colour`
+
+**Set Chain Colour**. Permission: `edit`. Contexts: `device-view`.
+
+Colours a chain with swatch `colour` of the palette of 5 rows of 14 (0 to 69), or clears its colour with null.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `colour` | integer or null | no | The swatch, or `null` for none. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_enabled`
+
+**Chain Activator**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a chain's Chain Activator: a chain that's off adds nothing to its rack's output, and its level glides down over 20 ms. Its devices keep running, and its latency still counts.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `enabled` | boolean | yes | Whether it's on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_gain`
+
+**Set Chain Gain**. Permission: `edit`. Contexts: `device-view`.
+
+Sets a chain's Volume as linear gain with the track fader's range: 1 is 0 dB (a new chain's), 2 about +6 dB, 0 silence. The chain's level glides to the new value over 20 ms with no new program. Chains of a MIDI effect rack have no volume. Moving it by hand turns off its automation envelope.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `volume` | number | yes | The gain. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_info`
+
+**Edit Chain Info Text**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the info text of a chain, Edit Info Text in its context menu. Empty clears it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `info` | string | yes | The text. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_pan`
+
+**Set Chain Pan**. Permission: `edit`. Contexts: `device-view`.
+
+Sets a chain's Pan from -1 (left) to 1 (right), 0 centre (a new chain's), by the track mixer's constant-power law. Chains of a MIDI effect rack have no pan.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `pan` | number | yes | The position. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_play`
+
+**Change Play**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the note a drum rack's chain passes on to its devices, from 0 to 127 (60 is C3, which plays a sampler's sample at its own pitch and is a new chain's), at the velocity it came with. Unused while the chain's Receive is all notes. Only a drum rack's drum chains have a Play. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The drum chain. |
+| `play` | integer from 0 to 255 | yes | The note. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_receive`
+
+**Change Receive**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the note a drum rack's chain answers: `receive` is `{"note": n}` for one MIDI note from 0 to 127 (Live's octave numbering: C3 is 60, and a pad's chain answers its pad's note, 36 for C1 on the first pad) or `"all_notes"`, which passes every note as it came and leaves the chain's Play and Choke unused. A note-on reaches every chain that answers it; a note no chain answers sounds nothing, and a note-off follows its note-on to the chains it reached whatever Receive says by then. The chain moves to its new note's pad at once. Only a drum rack's drum chains have a Receive. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The drum chain. |
+| `receive` | [`Receive`](Command-reference-types#receive) | yes | What it answers. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_send`
+
+**Set Chain Send**. Permission: `edit`. Contexts: `device-view`.
+
+Sets a drum rack's drum chain's send to one of the rack's return chains (`to`) as linear gain: 0 is -inf dB and a new send's level, 1 is 0 dB. The send is taken after the chain's Volume, Pan and activator, and glides to a new value over 20 ms. Moving it by hand turns off its automation envelope. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The drum chain. |
+| `to` | [`ChainId`](Command-reference-types#chainid) | yes | The return chain. |
+| `level` | number | yes | The gain. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_solo`
+
+**Solo Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Solos or unsolos a chain: while any chain of a rack is soloed, the rack's unsoloed chains add nothing. It leaves every other rack and every track as it is.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `solo` | boolean | yes | Whether it's soloed. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.set_zone`
+
+**Change Chain Zone**. Permission: `edit`. Contexts: `device-view`.
+
+Sets one of a chain's zones: `kind` key (notes 0 to 127), velocity (1 to 127) or select (the chain select zone, 0 to 127), with `low`, `high` and the values each fade spans (`fade_low`, `fade_high`). A zone holds at least one value of its scale and its fades stay inside it. A note in a key or velocity fade reaches the chain with its velocity scaled linearly, silent at the zone's edge and full at the fade's inner edge, as a multisampler's linear fades are; a chain select fade scales the chain's output the same way. A new chain's zones pass everything: every note, every velocity, and chain select 0 alone. An audio effect rack's chains have only a chain select zone, and a drum rack's none. One undo step, as one drag in the zone editor is. What it sets reads back in the `zones` of the query tool's `device` object.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `kind` | [`ZoneKind`](Command-reference-types#zonekind) | yes | Which zone. |
+| `zone` | [`Zone`](Command-reference-types#zone) | yes | The new zone. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `chain.solo`
+
+**Solo Chain**. Permission: `edit`. Contexts: `rack-chains`.
+
+Solos the selected chains, or `chain`, as a chain's Solo button does: it is the rack's only soloed chain, and soloing it again unsolos it; with `add` it adds or removes the chain and leaves the others as they are (Cmd-click, Ctrl-click). Other racks and the tracks are not touched. One undo step. `chain.set_solo` sets one chain's solo by its ID.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-023 | `S` | `S` | `rack-chains` | Solo the selected rack chain | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `add` | boolean | no | Add or remove the chain without touching the others' solo, as Cmd-click (Ctrl-click) does; otherwise it's the only one soloed. |
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | The chain; the selected chains if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+### Area `clip`
+
+#### `clip.create`
+
+**Create Clip**. Permission: `edit`. Contexts: `arrangement`.
+
+Puts a new clip on an audio or MIDI track's arrangement lane, at `clip.start` for `clip.length` ticks (705,600 to the quarter note). An audio clip names its audio file by content hash and plays it unwarped, at the file's own speed, from the moment the song reaches the clip; its optional settings (Start and End markers, loop, gain, fades) default to playing the whole file once at 0 dB with no fades. A MIDI clip carries its notes, placed from the clip's start. Audio clips go only on audio tracks and MIDI clips only on MIDI tracks. `clip.id` must be a new ID the project has issued for it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `clip` | [`Clip`](Command-reference-types#clip) | yes | The clip, with a new ID. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.create_in_slot`
+
+**Create Clip in Slot**. Permission: `edit`. Contexts: `session`.
+
+Puts a clip in a track's Session slot at `scene`, as Insert Empty MIDI Clip (Cmd+Shift+M) and dropping a clip in a slot do. Only audio and MIDI tracks hold slot clips, the slot must be empty, and the clip's data must match the track. A slot clip is a clip like an Arrangement clip, but it has no position there, so its `start` must be 0. `clip.id` must be a new ID the project has issued for it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it goes in. |
+| `clip` | [`Clip`](Command-reference-types#clip) | yes | The clip, with a new ID. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.defaults`
+
+**Clip Defaults**. Permission: `read`. Contexts: `clip-view`.
+
+Reads the defaults saved for an audio clip's file by `clip.save_default`: its `file`, the `<sample file name>.beatlayer-clip` beside the sample, and the `defaults` in it, or `null` when none are saved or the file does not hold settings for this content. Changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+
+Result: [`SavedDefaults`](Command-reference-types#saveddefaults).
+
+#### `clip.delete`
+
+**Delete Clip**. Permission: `destructive`. Contexts: `arrangement`.
+
+Deletes a clip, from the Arrangement or from a track's Session slot. Undo restores it, but because it removes the person's work an agent asks first. To keep a clip but stop it playing, use `clip.set_mute`. To delete the clips or the time selected in the Arrangement, use `arrangement.delete`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.delete_envelope`
+
+**Clear Envelope**. Permission: `edit`. Contexts: `clip-view`.
+
+Deletes a clip's envelope for a parameter, as Clear Envelope in the Envelopes tab does: the parameter goes back to what it does without the clip envelope. `clip` and `target` name the envelope as `clip.set_envelope_breakpoint` does. Nothing changes if the clip has no envelope for it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter of the clip's track. |
+| `kind` | [`EnvelopeKind`](Command-reference-types#envelopekind) | no | Which of the clip's envelopes for the parameter: `modulation` (the default) or a Session clip's `automation`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.delete_envelope_breakpoint`
+
+**Delete Envelope Breakpoint**. Permission: `edit`. Contexts: `clip-view`.
+
+Deletes one of a clip envelope's breakpoints, so the segments either side of it become the one starting at the breakpoint before it, as clicking a breakpoint in the Envelopes tab does. `clip` and `target` name the envelope as `clip.set_envelope_breakpoint` does, and `at` is where the breakpoint is. Deleting the last one takes the envelope with it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter of the clip's track. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint is. |
+| `kind` | [`EnvelopeKind`](Command-reference-types#envelopekind) | no | Which of the clip's envelopes for the parameter: `modulation` (the default) or a Session clip's `automation`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.delete_transients`
+
+**Delete Transients**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Takes transients out of an audio clip: `times` are their times in the file, in seconds, as `clip.transients` lists them. A transient put in by hand is forgotten; a detected one is noted as taken away and stays away until `clip.reset_transients`. Refused for a time that is none of the clip's transients, once the file's analysis is ready. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SAMPLE-012 | `Cmd+Shift+Delete` | `Ctrl+Shift+Delete` | `sample-editor` | Delete the selected transient | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `times` | array of number | yes | The transients to take out, by their times in the file as `clip.transients` lists them. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.delete_warp_markers`
+
+**Delete Warp Markers**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Deletes the warp markers named in `markers` (their place in the map, the first being 0) of each of the warped audio clips `clips`, which must hold files of the same length: the segments either side of each join into one straight segment. Deleting the last marker leaves the audio after the new last one at the clip's tempo. A warped clip keeps at least one marker: deleting them all is refused.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SAMPLE-010 | `Delete` | `Delete` | `sample-editor` | Delete the selected warp marker | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clips: their files must be as long as each other's. |
+| `markers` | array of integer, at least 0 | yes | The markers to delete, by their place in the map, the first being 0. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.insert_transient`
+
+**Insert Transient**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Puts a transient into an audio clip at `time`, seconds in its file: Insert Transient, at the Sample Editor's insert marker when the app runs it. Putting one where a detected transient was taken away brings that one back. The edit belongs to the clip, is saved with the set, and shows in `clip.transients`. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SAMPLE-011 | `Cmd+Shift+I` | `Ctrl+Shift+I` | `sample-editor` | Insert a transient | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `time` | number, at least 0 | yes | The time in the file, in seconds. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.insert_warp_marker`
+
+**Insert Warp Marker**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Adds a warp marker to each of the warped audio clips `clips`, which must hold files of the same length: at a `beat` of the clip's contents (ticks from its 1.1.1, negative before it), at the time in the file the map already places there, or at a `time` in the file (seconds), on the beat the map already places it. Give one of the two. Nothing moves; the audio either side stays where it is. Inserting where a marker is already changes nothing. Markers are named by their place in the map (`data.audio.warp_markers`), the first being 0. The edit is made to every clip in one undo step, or to none if it's refused for one. With `pin_neighbours` (Cmd or Ctrl held on a pseudo-warp marker) it also puts markers at the transients just before and just after the new one, read from the clip's transients (`clip.transients`) unless `transients` lists them; it works on one clip.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SAMPLE-009 | `Cmd+I` | `Ctrl+I` | `sample-editor` | Insert a warp marker | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clips: their files must be as long as each other's. |
+| `beat` | [`Ticks`](Command-reference-types#ticks) or null | no | The beat, in ticks from the clip's 1.1.1, to put the marker on, at the time in the file the map already places there. Give this or `time`. |
+| `pin_neighbours` | boolean | no | Also put markers at the transients either side of the new one (WP-4.3): Cmd (Ctrl) held on a pseudo-warp marker. Needs one clip. |
+| `time` | number or null | no | The time in the file, in seconds, to put the marker at, on the beat the map already places it. Give this or `beat`. |
+| `transients` | array or null | no | The clip's transients, as times in the file, that `pin_neighbours` looks among. Left out, the app uses the clip's current ones. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.insert_warp_markers`
+
+**Insert Warp Markers**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Puts warp markers in a range of a warped audio clip's contents, `from` to `to` (ticks from the clip's 1.1.1): at every transient of the clip in the range, or, when it holds none, at its start and its end. The transients are the clip's own (`clip.transients`) unless `transients` lists times in the file. Each marker sits on the beat the map already places its time, so nothing moves; a marker already there is left. Refused for a clip that isn't warped, or while the file's analysis is not ready and `transients` is left out. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `from` | [`Ticks`](Command-reference-types#ticks) | yes | The start of the range, in ticks from the clip's 1.1.1. |
+| `to` | [`Ticks`](Command-reference-types#ticks) | yes | The end of the range, in ticks, after `from`. |
+| `transients` | array or null | no | The clip's transients, as times in the file, that the range is searched for. Left out, the app uses the clip's current ones. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.move`
+
+**Move Clip**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves a clip so it starts at `start`, on the same track or another track of the same kind (audio or MIDI). Its length and contents don't change. To move several clips together, use `clip.move_by`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track it moves to. |
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Its new start. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.move_by`
+
+**Move Clips**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves several clips earlier or later by the same number of ticks, keeping them on their tracks and keeping their spacing; a negative `by` moves them earlier. Either every clip moves or, if any would start before 0, none does. List each clip once.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The clips, each listed once. |
+| `by` | [`Ticks`](Command-reference-types#ticks) | yes | How far to move them; negative moves them earlier. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.move_envelope_breakpoint`
+
+**Move Envelope Breakpoint**. Permission: `edit`. Contexts: `clip-view`.
+
+Moves one of a clip envelope's breakpoints from `at` to `to`, as dragging it in the Envelopes tab does. `clip` and `target` name the envelope as `clip.set_envelope_breakpoint` does. `to` is 0 or later, and not where another breakpoint of the same envelope already is. `value` gives the breakpoint a new value in the parameter's own units; left out, it keeps the one it has.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter of the clip's track. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint is now. |
+| `to` | [`Ticks`](Command-reference-types#ticks) | yes | Where it goes: 0 or later, and not where another breakpoint of the same envelope already is. |
+| `kind` | [`EnvelopeKind`](Command-reference-types#envelopekind) | no | Which of the clip's envelopes for the parameter: `modulation` (the default) or a Session clip's `automation`. |
+| `value` | number or null | no | The value it takes there, in the parameter's own units, or `null` (or nothing) to keep the value it has. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.move_to_slot`
+
+**Move Clip to Slot**. Permission: `edit`. Contexts: `session`.
+
+Moves a clip into a track's Session slot at `scene`, out of the slot or the Arrangement lane it sits in, as dragging a clip between slots does. The target slot must be empty, unless it's the clip's own slot, and the clip's data must match the track. A slot clip has no position in the Arrangement: it arrives with its start at 0.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot it goes in. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it goes in. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.move_transient`
+
+**Move Transient**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Moves the transient at `from` (seconds in the file, as `clip.transients` lists it) to `to`, as Shift-dragging a pseudo-warp marker does. It changes no audio and no warp marker. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `from` | number, at least 0 | yes | The transient's time in the file, in seconds, as `clip.transients` lists it. |
+| `to` | number, at least 0 | yes | Where it goes, in seconds. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.move_warp_markers`
+
+**Move Warp Markers**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Moves the warp markers named in `markers` (their place in the map, the first being 0) of each of the warped audio clips `clips`, which must hold files of the same length, by the same number of ticks `by` (negative moves them earlier). Each keeps its time in the file, so the audio either side of it stretches or squeezes to fit. Refused, changing nothing, if a marker would pass or reach a neighbour that isn't moving with it. Moving the last marker sets the clip's tempo to the new last segment's, so the audio after it carries on at that speed.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clips: their files must be as long as each other's. |
+| `markers` | array of integer, at least 0 | yes | The markers to move, by their place in the map, the first being 0. |
+| `by` | [`Ticks`](Command-reference-types#ticks) | yes | How far to move them, in ticks: negative moves them earlier. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.rename`
+
+**Rename Clip**. Permission: `edit`. Contexts: `arrangement`.
+
+Renames a clip. A name may be empty. It changes only the name shown on the clip.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-008 | `Cmd+R` | `Ctrl+R` | `global` | Rename the selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `name` | string | yes | The new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.reset_transients`
+
+**Reset Transients**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Takes away all of an audio clip's transient edits: the transients put in by hand go, and the detected ones that were taken away come back. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.save_default`
+
+**Save Default Clip**. Permission: `external`. Contexts: `clip-view`.
+
+Saves an audio clip's Warp switch, warp markers and tempo, warp mode and mode controls (which hold its Transpose and Detune), and gain as its file's defaults, as the Save button in the clip's title bar does: into a small file of Beatlayer's own, `<sample file name>.beatlayer-clip`, beside the sample, so the defaults travel with it, replacing any saved before. A clip made from the file afterwards (dropped from the browser, loaded with Enter or imported) starts with them and is not auto-warped; clips already in the set don't change. Fails with the reason, and writes nothing, if the folder can't be written or the clip's file isn't known. Changes nothing in the set and is no undo step; writes a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+
+Result: [`SavedDefaults`](Command-reference-types#saveddefaults).
+
+#### `clip.scale_tempo`
+
+**Scale Clip Tempo**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Multiplies every segment's tempo and the clip's own tempo of a warped audio clip by `factor`: 2 is Live's ×2 and 0.5 its ÷2, which correct a tempo found at half or double. Each marker's distance in ticks from the first marker is multiplied by it, and the Start and End markers and loop brace move with them about the first marker, so each keeps its place in the audio. The clip's place and length in the arrangement don't change. Refused if the clip's tempo would leave 1 to 1,000 BPM.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `factor` | number | yes | What to multiply by: 2 for ×2, 0.5 for ÷2. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_1_1_1_here`
+
+**Set 1.1.1 Here**. Permission: `edit`. Contexts: `clip-view`.
+
+Makes a point of a warped audio clip's file its 1.1.1, the downbeat of its first bar: at the selected warp marker (`marker`, its place in the map, the first being 0) or at the Sample Editor's insert marker (`beat`, ticks from the clip's current 1.1.1, or `time`, seconds in the file); give one of the three. A warp marker is made there if there was none. Every marker, the End marker and the loop brace then move by the same ticks, so no segment changes tempo and each keeps its place in the audio, and the Start marker goes to 1.1.1. Refused for a clip that isn't warped, or if the End marker or the loop brace would end up before 1.1.1. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `beat` | [`Ticks`](Command-reference-types#ticks) or null | no | The Sample Editor's insert marker as a beat, in ticks from the clip's 1.1.1: a warp marker is made there, at the time the map already places it. |
+| `marker` | integer or null | no | The selected warp marker, by its place in the map, the first being 0. |
+| `time` | number or null | no | The insert marker as a time in the file, in seconds: a warp marker is made there, on the beat the map already places it. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_data`
+
+**Replace Clip Contents**. Permission: `edit`. Contexts: `clip-view`.
+
+Replaces what a clip plays: for an audio clip, the audio file it names by content hash with all its settings at once; for a MIDI clip, its whole list of notes. Use it to write or change a MIDI clip's notes, sending every note the clip should hold; for one setting of an audio clip, the `clip.set_region`, `clip.set_loop`, `clip.set_gain`, and `clip.set_fades` commands are simpler. The data must match the clip's track: audio on audio tracks, MIDI on MIDI tracks. Sending fewer notes than a MIDI clip has deletes notes, which is destructive, so an agent asks first; adding notes or keeping their count isn't.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `data` | [`ClipData`](Command-reference-types#clipdata) | yes | The new data. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_envelope_breakpoint`
+
+**Add Envelope Breakpoint**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets the value of one of a clip's envelopes at a position, adding a breakpoint there or replacing the one that's there, as clicking or dragging a breakpoint in the Envelopes tab does. `clip` is the clip, `target` the parameter of the clip's track the envelope modulates (a control of its mixer, one of its sends, or a parameter of a device in its chain), `at` the position in ticks from the beginning of the clip's contents, and `value` the value there, in the parameter's own units. A MIDI clip's `target` can instead be a MIDI controller (MIDI Ctrl in the Envelopes tab): `{"type": "midi.cc", "number": 1}` (a controller from 1 to 31 or 33 to 119, value 0 to 127), `{"type": "midi.pitch_bend"}` (-8192 to 8191, 0 at rest) or `{"type": "midi.channel_pressure"}` (0 to 127); the value is the message the clip sends to its track's devices while it plays, on any channel. A parameter with no clip envelope gets one, linked to the clip, with this breakpoint as its first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter of the clip's track the envelope modulates: a control of its mixer, one of its sends, or a parameter of a device in its chain; or, in a MIDI clip, a MIDI controller (`midi.cc`, `midi.pitch_bend` or `midi.channel_pressure`). |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint sits, in ticks from the beginning of the clip's contents, as a note's start is: 0 or later. |
+| `value` | number | yes | The value there, in the parameter's own units; a MIDI controller's own range (0 to 127, pitch bend -8192 to 8191). |
+| `kind` | [`EnvelopeKind`](Command-reference-types#envelopekind) | no | Which of the clip's envelopes for the parameter: `modulation` (the default) or a Session clip's `automation`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_envelope_curve`
+
+**Curve Envelope Segment**. Permission: `edit`. Contexts: `clip-view`.
+
+Curves the segment starting at one of a clip envelope's breakpoints, as holding Alt (Windows) or Option (macOS) while dragging a segment in the Envelopes tab does. `clip` and `target` name the envelope as `clip.set_envelope_breakpoint` does, `at` is the breakpoint the segment starts at, and `bend` is from -1 to 1: 0 makes the segment a straight line again, and the sign chooses which side it bows to.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter of the clip's track. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the segment starts: the breakpoint there. |
+| `bend` | number | yes | The bend, from −1 to 1: 0 is the straight line, and the sign chooses which side the segment bows to. |
+| `kind` | [`EnvelopeKind`](Command-reference-types#envelopekind) | no | Which of the clip's envelopes for the parameter: `modulation` (the default) or a Session clip's `automation`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_envelope_linked`
+
+**Link Envelope**. Permission: `edit`. Contexts: `clip-view`.
+
+Switches a clip envelope's Linked switch: linked (`true`, the default), it follows the clip's region and loop, playing what the clip's contents play; unlinked, it plays once from the clip's start, one tick per tick, for as long as the clip lasts. `clip` and `target` name the envelope as `clip.set_envelope_breakpoint` does; a target with no envelope gets an empty linked one, so a switch thrown before anything is drawn sets what drawing will use.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter of the clip's track. |
+| `linked` | boolean | yes | Whether the envelope follows the clip's timeline. |
+| `kind` | [`EnvelopeKind`](Command-reference-types#envelopekind) | no | Which of the clip's envelopes for the parameter: `modulation` (the default) or a Session clip's `automation`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_fades`
+
+**Set Clip Fades**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets the lengths, in seconds, of an audio clip's fade-in, from silence at the clip's start in the arrangement, and its fade-out, to silence at its end; 0 is no fade. Each fade is a straight line in amplitude. Short fades stop a clip that starts or ends mid-waveform from clicking: 0.004 (4 ms) is the length that Create Fades on Clip Edges gives new clips. Lengths must be finite and at least 0.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `fade_in` | number, at least 0 | yes | The fade-in's length in seconds from the clip's start: 0 for none. |
+| `fade_out` | number, at least 0 | yes | The fade-out's length in seconds up to the clip's end: 0 for none. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_follow_actions`
+
+**Set Clip Follow Actions**. Permission: `edit`. Contexts: `clip-view`.
+
+Changes a Session clip's follow actions, as the Launch Properties panel does (`clip` is the ID of a clip that sits in a slot). `enabled` is the Follow Action switch; `action_a` and `action_b` are one of `no_action`, `stop`, `play_again`, `previous`, `next`, `first`, `last`, `any`, `other` and `jump`; `chance_a` is action A's chance in whole percent, 0 to 100, and action B has the rest; `jump_a` and `jump_b` are the slot (scene) numbers Jump goes to, 1 up to the number of scenes, and 0 for none, where Jump stops the clip; `linked` is Linked: the follow time is the multiplier times the clip's loop, or the clip's end when its Loop switch is off; Unlinked: `time`; `multiplier` is the Linked multiplier, a whole number from 1; and `time` is the Unlinked follow time in ticks, from a sixteenth (a bar is 2822400 ticks in 4/4). Fields left out stay as they are, and a number past its limit is held at the limit. One undo step. The defaults are off, A Next, B No Action, 100 %, Linked, 1x, one bar. While the song plays the action runs when the follow time has passed after the clip started, and the global switch (`session.set_follow_actions_enabled`) must be on.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip, which sits in a Session slot. |
+| `action_a` | [`FollowAction`](Command-reference-types#followaction) or null | no | Action A. |
+| `action_b` | [`FollowAction`](Command-reference-types#followaction) or null | no | Action B. |
+| `chance_a` | integer or null | no | The chance of action A in whole percent, 0 to 100; B has the rest. |
+| `enabled` | boolean or null | no | The Follow Action switch. |
+| `jump_a` | integer or null | no | The slot (scene) number action A's Jump goes to: 1 up to the number of scenes, and 0 for none. |
+| `jump_b` | integer or null | no | The slot (scene) number action B's Jump goes to. |
+| `linked` | boolean or null | no | Linked (on a scene, Longest) or Unlinked. |
+| `multiplier` | integer or null | no | The Linked multiplier, a whole number from 1. |
+| `time` | [`Ticks`](Command-reference-types#ticks) or null | no | The Unlinked follow time in ticks, from a sixteenth. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_gain`
+
+**Set Clip Gain**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets an audio clip's gain as a linear gain: 1 is 0 dB (where every clip starts), 0.5 is about -6 dB (10^(dB/20) converts decibels), 2 is about +6 dB, and 0 is silence (-inf dB). Use it to balance one clip against others on its track; to change the whole track, use `mixer.set_volume`. The value must be finite and at least 0.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `gain` | number, at least 0 | yes | The gain: 1 is 0 dB, 0.5 about −6 dB, and 0 silence. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_high_quality`
+
+**Set Clip High Quality**. Permission: `edit`. Contexts: `clip-view`.
+
+Switches an audio clip's high-quality interpolation (`data.audio.high_quality`, on for a new clip). On, the clip is resampled by a band-limited interpolator wherever it is read at a rate other than 1, as Re-Pitch does at any speed but 1, at more CPU and with less distortion; off, by a cheaper one. Where no resampling happens it changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `high_quality` | boolean | yes | Whether the clip is resampled by the band-limited interpolator. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_launch_mode`
+
+**Set Clip Launch Mode**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets what a press and a release of a Session clip's launch button do (a clip that sits in a slot; `clip` is its ID): `trigger` (the default) starts the clip on the launch grid and it plays on, a second press restarts it; `gate` starts it on a press and stops it on the grid after the release; `toggle` starts it on a press and the next press stops it on the grid; `repeat` starts it on a press and restarts it every launch quantisation step while the press lasts, then stops it on the grid after the release. A new clip starts with the Default Launch Mode setting. The mode is read at each press and release, so changing it doesn't touch a clip that is playing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `mode` | [`LaunchMode`](Command-reference-types#launchmode) | yes | What a press and a release of its launch button do. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_launch_quantization`
+
+**Set Clip Launch Quantization**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets a Session clip's own launch quantisation, the grid its launches wait for: one of the global quantisation's steps (`none`, `8_bars`, `4_bars`, `2_bars`, `1_bar`, `half`, `half_triplet`, `quarter`, `quarter_triplet`, `eighth`, `eighth_triplet`, `sixteenth`, `sixteenth_triplet`, `thirty_second`), or `null` (the default, Live's "Global") to follow the global quantisation. `clip` is the ID of a clip that sits in a slot. The setting is saved with the clip and is one undo step; launching doesn't read it yet.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip, which sits in a Session slot. |
+| `quantization` | [`LaunchQuantization`](Command-reference-types#launchquantization) or null | no | The step the clip's launches wait for; `null` (or nothing) follows the global quantisation, Live's "Global". |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_legato`
+
+**Set Clip Legato**. Permission: `edit`. Contexts: `clip-view`.
+
+Switches Legato on or off for a Session clip, one that sits in a slot (`clip` is its ID). A Legato clip takes over the play position of the clip playing on its track when it launches, so the two stay in sync. Off is the default. The setting is saved with the clip and is one undo step; launching doesn't read it yet.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip, which sits in a Session slot. |
+| `legato` | boolean | yes | Whether Legato is on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_length`
+
+**Resize Clip**. Permission: `edit`. Contexts: `arrangement`.
+
+Changes how long a clip is, in ticks, keeping its start and its contents. The length must be positive.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `length` | [`Ticks`](Command-reference-types#ticks) | yes | The new length. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_loop`
+
+**Set Clip Loop**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Moves an audio clip's loop brace, in seconds into its audio file for an unwarped clip or in ticks of its contents (`ticks` true) for a warped one (a command in the other form is refused; `end` `null` for the end of the file), as the Clip View's loop Position and Length fields do. It doesn't switch the loop on or off: use `clip.set_loop_enabled`. While the loop is on, the clip plays from its Start marker into the brace, then repeats the brace until the clip ends in the arrangement; make the clip longer with `clip.set_length` to hear more repeats. A new clip's brace is the whole file.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `start` | number | yes | Where the brace starts, in seconds into the file: 0 or more. A warped clip's is whole ticks of its contents (`ticks` true). |
+| `end` | number or null | no | Where it ends, in seconds into the file, after `start`; `null` (or nothing) for the end of the file. |
+| `ticks` | boolean | no | Whether `start` and `end` are ticks of a warped clip's contents instead of seconds in the file of an unwarped one: they must be the form the clip shows. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_loop_enabled`
+
+**Clip Loop On/Off**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Switches an audio or MIDI clip's Loop switch on or off, leaving its loop brace where it is. On, the clip repeats its brace (`clip.set_loop` or `clip.set_midi_loop`) for as long as it lasts in the arrangement; off, it plays from its Start marker to its End marker once. The Start marker must be before the brace's end to switch it on. An audio clip can only loop while Warp is on (`clip.set_warp`): switching the loop on for an unwarped audio clip is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `enabled` | boolean | yes | Whether the clip repeats its loop brace. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_midi_loop`
+
+**Set MIDI Clip Loop**. Permission: `edit`. Contexts: `clip-view`.
+
+Moves a MIDI clip's loop brace, in ticks from the clip's beginning (`end` `null` for the end of the clip), as the Clip View's loop Position and Length fields do. It doesn't switch the loop on or off: use `clip.set_loop_enabled`. While the loop is on, the clip plays from its Start marker into the brace, then repeats the brace until the clip ends in the arrangement; make the clip longer with `clip.set_length` to hear more repeats.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The MIDI clip. |
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the brace starts, in ticks from the clip's beginning. |
+| `end` | [`Ticks`](Command-reference-types#ticks) or null | no | Where it ends, in ticks, after `start`; `null` (or nothing) for the end of the clip. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_midi_region`
+
+**Set MIDI Clip Start and End**. Permission: `edit`. Contexts: `clip-view`.
+
+Moves a MIDI clip's Start and End markers, in ticks from the clip's beginning: the clip starts playing at `start` when the song reaches the clip, and, while its loop is off, plays until `end` (`null` for the end of the clip) or the clip's own end in the arrangement, whichever comes first, then is silent. While the loop is on, `start` must be before the loop's end. Use `clip.set_length` to change how long the clip lasts in the arrangement.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The MIDI clip. |
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | The Start marker, in ticks from the clip's beginning. |
+| `end` | [`Ticks`](Command-reference-types#ticks) or null | no | The End marker, in ticks from the clip's beginning, after `start`; `null` (or nothing) for the end of the clip. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_mute`
+
+**Activate/Deactivate Clip**. Permission: `edit`. Contexts: `arrangement`.
+
+Switches a clip's activator: `mute` true deactivates the clip, so it stays in place but doesn't play, and false activates it again.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-027 | `0` | `0` | `arrangement` | Deactivate the selection | toggles `mute` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `mute` | boolean | yes | Whether it's muted. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_ram_mode`
+
+**Set Clip RAM Mode**. Permission: `edit`. Contexts: `clip-view`.
+
+Switches an audio clip's RAM mode (`data.audio.ram`, off for a new clip). On, the clip's whole file is held in memory instead of streamed from disk, so it never underruns; the audio it plays is the same. Switching it while the clip plays leaves no gap.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `ram` | boolean | yes | Whether the clip's whole file is held in memory. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_region`
+
+**Set Clip Start and End**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Moves an audio clip's Start and End markers: the clip starts playing at `start` when the song reaches the clip, and, while its loop is off, plays until `end` (`null` for the end of the file) or the clip's own end in the arrangement, whichever comes first, then is silent. An unwarped clip plays at its file's own speed and its positions are seconds into the file (`ticks` false, the default). A warped clip (`clip.set_warp`) follows the set's tempo and its positions are ticks of its contents, from the clip's 1.1.1, with `ticks` true; a command in the other form is refused. While the loop is on, `start` must be before the loop's end. Use `clip.set_length` to change how long the clip lasts in the arrangement.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `start` | number | yes | The Start marker, in seconds into the file: 0 or more. While the loop is on, it must be before the loop brace's end. A warped clip's is whole ticks of its contents (`ticks` true). |
+| `end` | number or null | no | The End marker, in seconds into the file, after `start`; `null` (or nothing) for the end of the file. |
+| `ticks` | boolean | no | Whether `start` and `end` are ticks of a warped clip's contents instead of seconds in the file of an unwarped one: they must be the form the clip shows. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_segment_bpm`
+
+**Set Warp Segment BPM**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Sets a warped audio clip's BPM field. With `marker` (its place in the map, the first being 0), `bpm` is the tempo of the segment that starts at that marker: every later marker moves by the same number of ticks, so that segment alone changes and each later one keeps its tempo; for the last marker it is the clip's own tempo, from 1 to 1,000. Without `marker`, `bpm` is the first segment's tempo (the clip's when there's one marker) and every tempo of the clip scales by the same factor, as `clip.scale_tempo` does.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `bpm` | number | yes | The tempo in BPM: positive, and from 1 to 1,000 for the clip's. |
+| `marker` | integer or null | no | The marker whose segment to set, by its place in the map, the first being 0: `null` (or nothing) for the first segment's tempo, which scales every segment. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_velocity_amount`
+
+**Set Clip Velocity Amount**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets how much the velocity of the MIDI note that launches a Session clip changes the clip's volume: `amount` is from 0 (no influence, the default) to 1 (100 %, where the softest note plays the clip silently). `clip` is the ID of a clip that sits in a slot. The setting is saved with the clip and is one undo step; launching doesn't read it yet.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip, which sits in a Session slot. |
+| `amount` | number from 0 to 1 | yes | 0 for no influence, up to 1 for 100 %. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_warp`
+
+**Clip Warp On/Off**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Switches an audio clip's Warp on or off. Off, the clip plays at its file's own speed whatever the set's tempo, and its Start and End markers and loop brace are seconds into the file. On, it follows the set's tempo through its warp map (`data.audio.warp_markers`: each pairs a time in the file with a beat, in ticks from the clip's 1.1.1, and `data.audio.tempo` is the speed of the file after the last marker), and its markers and brace are ticks of its contents. Switching on a clip that has no map gives it one marker at its Start marker on 1.1.1, at the set's tempo there, so it goes on playing at the speed it did; switching off keeps the map. Either way the markers and brace convert, so each keeps its place in the audio, and the clip keeps its place and length in the arrangement. A warped clip plays through its warp map at the set's tempo, in its warp mode (`clip.set_warp_mode`); only a warped clip can loop, so switching Warp off also switches the clip's loop off in the same undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `warp` | boolean | yes | Whether the clip follows the set's tempo through its warp map. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_warp_mode`
+
+**Set Warp Mode**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets how a warped audio clip's audio is fitted to the speed its warp map sets: `beats`, `tones`, `texture`, `re_pitch`, `complex` or `complex_pro` (`data.audio.warp_mode`; a new clip is `beats`). `re_pitch` plays the file faster or slower, so its pitch moves with the speed. An unwarped clip keeps its mode for when Warp goes back on, and every mode's controls stay with the clip. Until the other modes are built, they play as `re_pitch` does.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `mode` | [`WarpMode`](Command-reference-types#warpmode) | yes | The mode: Beats, Tones, Texture, Re-Pitch, Complex or Complex Pro. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_warp_settings`
+
+**Set Warp Settings**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets controls of an audio clip's warp modes, named by mode, any of them in one undo step (`data.audio.warp_settings`; a control at its default isn't listed there). `beats`: `preserve` (`transients`, `1_bar`, `half`, `quarter`, `eighth`, `sixteenth`, `thirty_second`), `transient_loop_mode` (`loop_off`, `loop_forward`, `loop_back_and_forth`), `transient_envelope` (0 to 100, default 100). `tones`: `grain_size` (10 to 100 ms, default 30). `texture`: `grain_size` (10 to 500 ms, default 65), `flux` (0 to 100 %, default 25). `complex_pro`: `formants` (0 to 100 %, default 100), `envelope` (8 to 512, default 128). Give at least one control; a value out of range refuses the whole command.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `beats` | [`BeatsUpdate`](Command-reference-types#beatsupdate) or null | no | Beats' controls to change. |
+| `complex_pro` | [`ComplexProUpdate`](Command-reference-types#complexproupdate) or null | no | Complex Pro's controls to change. |
+| `texture` | [`TextureUpdate`](Command-reference-types#textureupdate) or null | no | Texture's controls to change. |
+| `tones` | [`TonesUpdate`](Command-reference-types#tonesupdate) or null | no | Tones' controls to change. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.shift_warp_marker`
+
+**Shift Warp Marker**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
+
+Moves the time in the file of warp marker `marker` (its place in the map, the first being 0) of each of the warped audio clips `clips`, which must hold files of the same length, by `by` seconds (negative moves it earlier), keeping its beat: the waveform moves under the marker. Refused, changing nothing, if the marker would pass a neighbour or leave the file.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clips: their files must be as long as each other's. |
+| `marker` | integer, at least 0 | yes | The marker, by its place in the map, the first being 0. |
+| `by` | number | yes | How far to move its time in the file, in seconds: negative moves it earlier. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.transients`
+
+**Clip Transients**. Permission: `read`. Contexts: `clip-view`.
+
+Lists an audio clip's transients: where its file starts notes and hits, found once in the background and kept by the file's content hash, with the clip's own edits applied (`clip.insert_transient`, `clip.delete_transients`, `clip.move_transient`, `clip.reset_transients`). Each has its `time` in the file in seconds, its `beat` in ticks from the clip's 1.1.1 when the clip is warped, and whether it was put in `by_hand`. `analysis_ready` says whether the file's analysis is done; until it is, only the transients put in by hand are listed, and asking starts the analysis. Changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+
+Result: [`ClipTransients`](#cliptransients).
+
+#### `clip.trim_start`
+
+**Trim Clip Start**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves a clip's left edge to `start`, keeping its end and keeping its contents where they play, as dragging the clip's left edge does: a later `start` hides the beginning of the clip, an earlier one shows more of it. An audio clip's Start marker moves by the time the edge moved (seconds under the tempo map), as Live's does, so it can't go before the start of the file; a MIDI clip's offset moves by as many ticks and stays at 0 or more. The clip can't start before 0, or at or after its end. To move a clip with its contents, use `clip.move`; to change where it ends, use `clip.set_length`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where its left edge goes, before its end. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.warp_as_loop`
+
+**Warp as Loop**. Permission: `edit`. Contexts: `clip-view`.
+
+Warps a warped audio clip's whole file as a loop of 1, 2, 4, 8, 16 or 32 bars of 4/4, the number whose tempo is nearest the set's tempo at the clip's start: a warp marker at the start of the file on 1.1.1 and one at its end on the last bar's end, the Start and End markers and the loop brace on the whole file, the loop on, and that tempo as the clip's. The clip keeps its place and length in the arrangement. Refused for a clip that isn't warped, or while the file's analysis is not ready. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `analysis` | [`FileBeats`](Command-reference-types#filebeats) or null | no | The file's length. Left out, the app reads it from the file, and refuses while the file's analysis is not ready. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.warp_from_here`
+
+**Warp From Here**. Permission: `edit`. Contexts: `clip-view`.
+
+Warps a warped audio clip from a point on: at the selected warp marker (`marker`) or at a new one at the insert marker (`beat` or `time`, as for `clip.set_1_1_1_here`). The markers before it stay and those after it are replaced. `method` is `auto`, a marker on the first beat of every bar after the point from the tempo found there; `start_at`, the same starting from the tempo `bpm`, the set's tempo at the point unless given, which settles whether a beat is counted at double or half the speed; `straight`, which deletes the markers after the point and sets the clip's tempo to the tempo found after it; or `bpm`, which deletes them and sets the clip's tempo to `bpm`, the set's tempo at the point unless given. The file's tempo and beats come from its analysis (`analysis` gives them), so every method but `bpm` is refused while it is not ready. Refused for a clip that isn't warped. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `method` | [`WarpFrom`](Command-reference-types#warpfrom) | yes | How the audio after the point is warped. |
+| `analysis` | [`FileBeats`](Command-reference-types#filebeats) or null | no | The file's tempo and beats. Left out, the app uses the file's analysis, and refuses while it is not ready. |
+| `beat` | [`Ticks`](Command-reference-types#ticks) or null | no | The Sample Editor's insert marker as a beat, in ticks from the clip's 1.1.1: a warp marker is made there, at the time the map already places it. |
+| `bpm` | number or null | no | The tempo for `start_at` and `bpm`: the set's tempo at the point unless given. |
+| `marker` | integer or null | no | The selected warp marker, by its place in the map, the first being 0. |
+| `time` | number or null | no | The insert marker as a time in the file, in seconds: a warp marker is made there, on the beat the map already places it. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.warp_selection_as_loop`
+
+**Warp Selection as Loop**. Permission: `edit`. Contexts: `clip-view`.
+
+Warps the part of a warped audio clip's file from `from` to `to` (seconds in the file) as a loop of 1, 2, 4, 8, 16 or 32 bars of 4/4, the number whose tempo is nearest the set's tempo at the clip's start: a warp marker at each end of the part, the Start and End markers and the loop brace on it, the loop on. The clip keeps its place and length in the arrangement. Refused for a clip that isn't warped. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `from` | number, at least 0 | yes | The start of the part, in seconds in the file. |
+| `to` | number, at least 0 | yes | The end of the part, in seconds, after `from`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `clip_view`
+
+#### `clip_view.quantize_settings`
+
+**Quantize Settings**. Permission: `read`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Reads or changes the Clip View's Quantize settings, the values `note.quantize and Cmd-U use when their arguments leave them out: `grid`, the spacing between the quantise grid's lines in ticks (positive; left unset, it follows the note editor's editing grid), `target`, whether quantise moves note starts or note ends, and `amount`, how far each note moves toward its grid line as a percentage from 0 to 100. Fields left out keep their values, and the result reports all of them. The settings belong to the view, like Draw Mode: changing them changes nothing in the set and is no undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `amount` | integer or null | no | How far each note moves toward its grid line, from 0 to 100 percent. |
+| `grid` | [`Ticks`](Command-reference-types#ticks) or null | no | The quantise grid's line spacing in ticks; must be positive. A new view follows the Clip View's editing grid until one is set. |
+| `target` | [`QuantizeTarget`](Command-reference-types#quantizetarget) or null | no | What quantise moves toward the grid. |
+
+Result: [`QuantizeSettings`](Command-reference-types#quantizesettings).
+
+#### `clip_view.sample_editor`
+
+**Sample Editor State**. Permission: `read`. Contexts: `clip-view`, `sample-editor`.
+
+Reports what the Clip View's Sample Editor shows for the audio clip it shows: whether the clip is warped, the selected warp markers (by their place in the clip's warp map), whether the Start marker is selected, the selected transients (by their times in the file), the insert marker, the time selection, and the span shown. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
+
+#### `clip_view.sample_view`
+
+**Zoom Sample Editor**. Permission: `read`. Contexts: `clip-view`, `sample-editor`.
+
+Changes the part of the file the Sample Editor shows: `selection` zooms to the time selection (Z, remembering the view before), `back` goes back to the view before the last zoom (X, a step at a time), `whole` fits the whole file across the editor (W), `height` switches fitting the waveform to the editor's height (H), and `span` shows `start` to `end`, in seconds in the file or, with `ticks`, in ticks of a warped clip's contents, and `scroll` does the same without remembering the view before, as dragging the ruler or the wheel does (scrolling pauses Follow until playback starts or stops); `page` is Follow turning the page, which doesn't pause it. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SAMPLE-007 | `Z` | `Z` | `sample-editor` | Zoom to the clip selection | fixes `show` = `"selection"` |
+| S-SAMPLE-008 | `X` | `X` | `sample-editor` | Zoom back from the clip selection | fixes `show` = `"back"` |
+| S-SAMPLE-013 | `W` | `W` | `sample-editor` | Fit the content to the editor's width | fixes `show` = `"whole"` |
+| S-SAMPLE-014 | `H` | `H` | `sample-editor` | Fit the content to the editor's height | fixes `show` = `"height"` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Sample Editor shows. |
+| `end` | number or null | no | With `span`, where the view ends, after `start`. |
+| `show` | [`SampleViewChange`](Command-reference-types#sampleviewchange) or null | no | What to change. |
+| `start` | number or null | no | With `span`, where the view starts: seconds in the file, or ticks of a warped clip's contents with `ticks`. |
+| `ticks` | boolean | no | Whether `start` and `end` are ticks of a warped clip's contents instead of seconds in the file. |
+
+Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
+
+#### `clip_view.select_notes`
+
+**Select Notes**. Permission: `read`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Selects notes in the Clip View's MIDI Note Editor, as clicking a note or dragging a marquee over them does: `replace` selects only these, `toggle` adds or removes each (Cmd-click, Ctrl-click on Windows). Notes are named by their place in the clip's notes in order, by start and then pitch, so place 0 has the earliest start, and of notes that start together the lowest pitch. Selecting is never an undo step and changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `notes` | array of integer, at least 0 | yes | The notes, by their place in the clip's notes in order (by start, then pitch). Empty with `replace` clears the selection. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `mode` | [`NoteSelectMode`](Command-reference-types#noteselectmode) | no | How to change the selection; `replace` if left out. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `clip_view.select_time`
+
+**Select Sample Editor Time**. Permission: `read`. Contexts: `clip-view`, `sample-editor`.
+
+Makes a time selection in the Sample Editor from `start` to `end`, in seconds in the file or, with `ticks`, in ticks of a warped clip's contents; with neither the selection is cleared. Dragging across the waveform runs this. Insert Warp Marker and Delete Warp Marker with a time selection act on the transients in it, and Z zooms to it. Never an undo step, and changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Sample Editor shows. |
+| `end` | number or null | no | Where the selection ends, after `start`. |
+| `start` | number or null | no | Where the selection starts. Give neither `start` nor `end` to clear the selection. |
+| `ticks` | boolean | no | Whether `start` and `end` are ticks of a warped clip's contents instead of seconds in the file. |
+
+Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
+
+#### `clip_view.select_transients`
+
+**Select Transients**. Permission: `read`. Contexts: `clip-view`, `sample-editor`.
+
+Selects transients of an audio clip in the Sample Editor, as clicking a transient's pseudo-warp marker does: `replace` selects only these, `toggle` adds or removes each. A transient is named by its time in the file in seconds, as `clip.transients` lists it. Delete Transient acts on the selected transients. Selecting is never an undo step and changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `times` | array of number | yes | The transients, by their times in the file in seconds, as `clip.transients` lists them. Empty with `replace` clears the selection. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Sample Editor shows. |
+| `mode` | [`NoteSelectMode`](Command-reference-types#noteselectmode) | no | How to change the selection; `replace` if left out. |
+
+Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
+
+#### `clip_view.select_warp_markers`
+
+**Select Warp Markers**. Permission: `read`. Contexts: `clip-view`, `sample-editor`.
+
+Selects warp markers of an audio clip in the Sample Editor, as clicking one does: `replace` selects only these, `toggle` adds or removes each (Cmd-click, Ctrl-click on Windows). A marker is named by its place in the clip's warp map (`data.audio.warp_markers`), the first being 0. With `start_marker` the clip's Start marker is selected too. The marker edits (`clip.move_warp_markers`, `clip.delete_warp_markers`) take their markers by place and act on these when the app runs them from a key. Selecting is never an undo step and changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `markers` | array of integer, at least 0 | yes | The markers, by their place in the clip's warp map, the first being 0. Empty with `replace` clears the selection. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Sample Editor shows. |
+| `mode` | [`NoteSelectMode`](Command-reference-types#noteselectmode) | no | How to change the selection; `replace` if left out. |
+| `start_marker` | boolean | no | Whether the clip's Start marker is selected too, as clicking it in the marker strip does; Shift with the arrow keys then moves the clip's region with it. With `toggle` it switches the Start marker's selection. Not selected if left out. |
+
+Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
+
+#### `clip_view.set_insert_marker`
+
+**Set Sample Editor Insert Marker**. Permission: `read`. Contexts: `clip-view`, `sample-editor`.
+
+Puts the Sample Editor's insert marker, the point Insert Warp Marker (Cmd+I) and Insert Transient (Cmd+Shift+I) act at, at a `time` in the file in seconds or at a `beat` of a warped clip's contents in ticks from its 1.1.1; with neither it is taken away. Clicking the waveform runs this, on the nearest grid line while snapping is on. Never an undo step, and changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `beat` | [`Ticks`](Command-reference-types#ticks) or null | no | Where to put the marker, as a beat of a warped clip's contents in ticks from its 1.1.1. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Sample Editor shows. |
+| `time` | number or null | no | Where to put the marker, as a time in the file in seconds. Give this or `beat`; give neither to take the marker away. |
+
+Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
+
+### Area `device`
+
+#### `device.add`
+
+**Add Device**. Permission: `edit`. Contexts: `device-view`, `browser`.
+
+Adds a device as a person does from the browser: to the selected track (or `track`), after the selected device or at the end of its role's place in the chain (or at `index`), switched on, with its type's default preset if one was saved, and selects it. The chain keeps Live's order: MIDI effects, the instrument, then audio effects. An instrument or MIDI effect added while an audio, group, or return track is selected goes on a new MIDI track at the end of the track list, which becomes the selected track, as one undo step (Insert Device and Track). With `chain` it goes into that rack chain instead. A chain holds one instrument; a rack holds more.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`NewDevice`](Command-reference-types#newdevice) | yes | The device to add. |
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | A rack's chain to add it to, at any depth, in place of the track's own chain (WP-5.1). |
+| `index` | integer or null | no | Where it goes in the chain; after the selected device, or at the end of its role's place in the chain, if left out. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track; the selected track if left out. |
+
+Result: [`DeviceAdded`](Command-reference-types#deviceadded).
+
+#### `device.add_layers`
+
+**Add Samples**. Permission: `external`. Contexts: `device-view`.
+
+Adds audio files to a multisampler as layers, as dropping them on the zone editor's layer list does: each file is imported into the set's media, and gets one layer after the selected layers (or at the end), or at `index`, or straight after the layer `after`, with every zone whole and unfaded (or copied from the layer `like`, so the new layers sound together with it), its Root Key from the file's sampler metadata (C3 where it has none), Sample Start and End at the file's ends, and its loop points from the file's first loop with Sustain Mode left off. The new layers become the selected ones. A file that isn't audio is skipped and named in `skipped`. One undo step. It reads files outside the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `paths` | array of string | yes | The audio files, one layer each. |
+| `after` | [`LayerId`](Command-reference-types#layerid) or null | no | Puts the first straight after this layer, instead of at `index` or after the selected ones (R61). |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `index` | integer or null | no | Where in the layer list the first goes; after the selected layers (or at the end with none selected) if left out. |
+| `like` | [`LayerId`](Command-reference-types#layerid) or null | no | Gives each new layer this layer's key, velocity and sample select zones with their fades, so the two sound together (R61). |
+
+Result: [`LayersAdded`](Command-reference-types#layersadded).
+
+#### `device.add_preset`
+
+**Add Preset**. Permission: `external`. Contexts: `device-view`.
+
+Adds the device or rack a preset file (.blpreset) holds, as choosing it in the browser (Enter, a double-click or a drag) does: where `device.add` puts a device of its role, on `track` (the shown track if left out) or in the rack chain `chain`, after the selected device if that keeps the chain's order. A device takes the preset's values and name; a rack comes whole, with new IDs for its chains and devices. One undo step, named Insert Device (Insert Device and Track when it goes on a new MIDI track). The new device is selected. A chain preset is refused: `chain.load_preset` loads it. Reads a file outside the project; the samples a rack preset carries are written to the User Library's Samples/Preset Samples folder if the set's media store lacks them.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The preset file: a device's or a rack's. |
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | The rack chain that takes it, instead of a track's own chain. |
+| `index` | integer or null | no | Where it goes in the chain; after the selected device, or at the end of its role's place, if left out. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track, as `device.add` takes it; the shown track if left out. |
+
+Result: [`DeviceAdded`](Command-reference-types#deviceadded).
+
+#### `device.add_sample_edit`
+
+**Edit Sample**. Permission: `edit`. Contexts: `device-view`.
+
+Adds one edit to the end of a sample's edit list without looking at the audio: `edit.kind` is `trim`, `cut`, `reverse`, `fade_in`, `fade_out` or `normalize`, and `edit.range` (`from` to `to`, in frames of the sample as the earlier edits left it) is its selection, left out for the whole sample (Trim and Cut need one). With a `layer` the edit joins that layer's list and its length and markers follow the audio; with none it joins the sample of the device itself, which this command doesn't check against the sample's length. The source file is never written. One undo step named for the edit. `device.edit_sample` checks the selection against the sample.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `edit` | [`SampleEdit`](Command-reference-types#sampleedit) | yes | The edit. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | The layer, or `null` for the device's own sample. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.audition_sample`
+
+**Audition Sample**. Permission: `read`. Contexts: `device-view`.
+
+Plays a sampler's sample from a point through the device, as a click in its display does: `from` is the start as a share of the sample from 0 to 1, `layer` a multisampler's layer (its first selected layer if left out). The voice plays at the sample's root pitch (C3 for Simpler, the layer's root key for the multisampler) through the device's settings, and goes on until the same command comes with `down: false`, as the button's release. It needs the audio engine on; `sent` says whether it was. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The sampler device; the selected device if left out. |
+| `down` | boolean | no | Whether the button goes down (`true`, the default) or comes up. |
+| `from` | number | no | Where in the sample to start, as a share of its length from 0 to 1. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | A multisampler's layer; its first selected layer if left out. |
+
+Result: [`Auditioned`](Command-reference-types#auditioned).
+
+#### `device.clear_sample_edits`
+
+**Revert Edits**. Permission: `edit`. Contexts: `device-view`.
+
+Empties a sample's edit list, a layer's (`layer`) or the device's own (none given). A layer's sample is `length` frames long again, the unedited sample's length at its own rate, and its markers keep their share of it. One undo step. `device.edit_sample` with `revert` reads the length itself.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `length` | integer, at least 0 | yes | The unedited sample's length in frames at its own rate. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | The layer, or `null` for the device's own sample. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.compare_copy`
+
+**Compare: Copy**. Permission: `edit`. Contexts: `device-view`.
+
+Copies every value of a native device's active state, A or B, over the other, as the Edit menu's and the device menu's Compare: Copy A to B (Copy B to A while B is active) do. What the device plays doesn't change, and no envelope is overridden. One undo step, named as the item that ran it. Racks and plug-ins have no states, so a command for one is refused. From the menus it copies the selected device's state.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.compare_switch`
+
+**Compare: Switch**. Permission: `edit`. Contexts: `device-view`.
+
+Makes the other of a native device's two states, A and B, the active one, as the Edit menu's and the device menu's Compare: Switch to B/A and the P key do. Every parameter whose value differs between the states moves to the newly active state's value, a continuous one gliding as any change does, and every parameter of the device that has an envelope is overridden until Re-Enable Automation. One undo step, named as the item that ran it. A change to a parameter goes to the active state only. Racks and plug-ins have no states, so a command for one is refused. `device.parameters` says which state is active and each parameter's value in the other; the query tool's `device` has both in `compare`. From the keyboard and the menus it switches the selected device.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-011 | `P` | `P` | `device-view` | Switch the device between its A and B states | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.convert`
+
+**Convert Sampler**. Permission: `edit`. Contexts: `device-view`.
+
+Converts Simpler to a multisampler (`to: multisampler`) or a multisampler to Simpler (`to: snapshot`), keeping the device's place in its chain, its name, its on or off state and its sample, as one undo step. Simpler becomes one layer with every zone whole, its region as Sample Start and Sample End, its loop as a sustain loop and its edits, with its envelope, volume and pan as the multisampler's; a multisampler becomes Simpler in Classic mode playing its first layer. Slicing and One-Shot, and layers past the first, don't carry over, and the result's `dropped` names what didn't. The new device has a new ID, which the result gives.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `to` | [`ConvertTo`](Command-reference-types#convertto) | yes | What to convert it to. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The sampler device; the selected device if left out. |
+
+Result: [`Converted`](Command-reference-types#converted).
+
+#### `device.copy`
+
+**Copy Device**. Permission: `read`. Contexts: `device-view`.
+
+Copies a device to the clipboard, with its settings, for `device.paste`. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-002 | `Cmd+C` | `Ctrl+C` | `global` | Copy | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.crop_sample`
+
+**Crop Sample**. Permission: `edit`. Contexts: `device-view`.
+
+Removes the sample outside Simpler's region, or outside a multisampler layer's Sample Start and Sample End, by writing a processed copy: a WAV with the sample's edits applied, at its rate and channels, in the project's `Samples/Processed/Crop/` folder. The device or layer then plays the copy, with its edit list empty and the region the whole of it, as one undo step; the original file stays as it was. A set that has never been saved has no project folder, and the command is refused with a message in the Status Bar. The copy is the sample's new media, which reads back in the device's `media` or the layer's `media`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The sampler device; the selected device if left out. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | A multisampler's layer; its first selected layer if left out. |
+
+Result: [`SampleProcessed`](Command-reference-types#sampleprocessed).
+
+#### `device.cut`
+
+**Cut Device**. Permission: `destructive`. Contexts: `device-view`.
+
+Copies a device to the clipboard, with its settings, and deletes it from its chain: one undo step, named Delete Device(s). Because it removes the person's work an agent asks first. `device.paste` puts it back, anywhere.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-001 | `Cmd+X` | `Ctrl+X` | `global` | Cut | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.delete_layers`
+
+**Delete Samples**. Permission: `edit`. Contexts: `device-view`.
+
+Removes the listed layers from a multisampler, as the layer list's Delete does. A layer that isn't there refuses the whole command. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layers` | array of [`LayerId`](Command-reference-types#layerid) | yes | The layers to remove. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.display`
+
+**Device Display**. Permission: `read`. Contexts: `device-view`.
+
+Reports what a device's display shows now, read from the display data its node publishes after each block and from its parameters: curves and spectra (an EQ's spectrum, its bands' responses and their sum per curve; a compressor's transfer curve), the markers on them (an EQ's band dots, a compressor's threshold and level), and single readings (a compressor's gain reduction and levels), each with its unit and how it reads; the view the display shows, if it has views; and whether an engine is publishing (`live`). Empty for a device whose type draws no display. Changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceDisplay`](#devicedisplay).
+
+#### `device.distribute_layers`
+
+**Distribute Ranges**. Permission: `edit`. Contexts: `device-view`.
+
+Spreads the listed layers' ranges, in list order and without fades: `equally` gives each an equal share of the range of the zone named by `kind` (keys from 0 to 127, velocities 1 to 127, select 0 to 127), and `around_root_key` splits the keyboard between the layers' root keys, layers that share a root dividing its zone. With one layer or none listed, every layer. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layers` | array of [`LayerId`](Command-reference-types#layerid) | yes | The layers to spread. |
+| `how` | [`Distribution`](Command-reference-types#distribution) | yes | How to spread them. |
+| `kind` | [`ZoneKind`](Command-reference-types#zonekind) | yes | The zone editor in view: which zone `equally` spreads. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.duplicate`
+
+**Duplicate Device**. Permission: `edit`. Contexts: `device-view`.
+
+Puts a copy of a device, with its settings, straight after it, and selects the copy: one undo step, named Duplicate Device. A chain holds one instrument, so an instrument can't be duplicated; a rack is copied whole, with new IDs for its chains and devices.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-004 | `Cmd+D` | `Ctrl+D` | `global` | Duplicate | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceAdded`](Command-reference-types#deviceadded).
+
+#### `device.duplicate_layers`
+
+**Duplicate Samples**. Permission: `edit`. Contexts: `device-view`.
+
+Copies the listed layers, each copy straight after its original with the next layer ID, as the layer list's Duplicate does. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layers` | array of [`LayerId`](Command-reference-types#layerid) | yes | The layers to copy. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.edit_sample`
+
+**Edit Sample**. Permission: `edit`. Contexts: `device-view`.
+
+Edits a sampler's sample without writing a file, as the sample display's context menu does: `kind` is `trim` (keep the selection), `cut` (remove it and close the gap), `reverse`, `fade_in`, `fade_out` (a straight line in gain over the selection) or `normalize` (scale the selection so its largest magnitude reaches 0 dBFS). `range` is the selection, `from` to `to` in frames of the sample as the earlier edits left it, at its own rate; left out it is the whole sample, except for trim and cut, which need one. The edit joins the sample's list, kept with the set and applied to the file's audio in order; the file is never written. A multisampler's `layer` (its first selected layer if left out) keeps its markers on the audio they marked: those after a cut move earlier by its length, those inside it to its start, and those outside a trim to its nearer end; Simpler's Start, Length and Loop are shares of the sample and stay. `revert: true` clears the list instead. One undo step named for the edit. The list reads back as `sample_edits` in the query tool's `device` result for Simpler and as `edits` in each layer of `layers` for the multisampler.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The sampler device; the selected device if left out. |
+| `kind` | [`SampleEditKind`](Command-reference-types#sampleeditkind) or null | no | What the edit does. Leave it out with `revert`. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | A multisampler's layer; its first selected layer if left out. Simpler has one sample and no layers. |
+| `range` | [`SampleRange`](Command-reference-types#samplerange) or null | no | The selection it acts on, in frames of the sample as the earlier edits left it, at its own rate. Left out it acts on the whole sample; Trim and Cut need one. |
+| `revert` | boolean | no | Clears the sample's edit list instead of adding to it. |
+
+Result: [`SampleEdited`](Command-reference-types#sampleedited).
+
+#### `device.expand`
+
+**Expand Device**. Permission: `read`. Contexts: `device-view`.
+
+Shows or hides a device's expanded part, as the toggle in its title bar does: the extra controls (a modulation section, say) some devices keep out of sight until asked; switches unless `expanded` says which. Only devices with an expanded part (`expandable` in `device_view.state`) have one. Like folding, it changes only the view: it isn't an undo step, and isn't saved with the set. The device's width in the chain follows it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `expanded` | boolean or null | no | Show (true) or hide (false) the expanded part; switches if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.fold`
+
+**Fold Device**. Permission: `read`. Contexts: `device-view`.
+
+Folds a device to a narrow strip showing only its title bar on its side, or unfolds it, as double-clicking its title bar or the context menu's Fold does; switches unless `folded` says which. It changes only the view: it isn't an undo step, and isn't saved with the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-014 | `Minus` | `Minus` | `device-view` | Fold or unfold the selected device | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `folded` | boolean or null | no | Fold (true) or unfold (false); switches if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.group`
+
+**Group**. Permission: `edit`. Contexts: `device-view`, `rack-chains`.
+
+Wraps the selected devices (or `devices`, all in one chain) in a new rack, as Group does: the rack takes the first device's place and holds one chain, named after the first device, that holds the devices in their order, each keeping its settings and running state; the rack is selected. The rack is the kind that can hold them: an audio effect rack for audio effects alone, a MIDI effect rack for MIDI effects alone, and an instrument rack for any other mix. A selection that grouping would put out of the chain's order is refused. With `chains` (several chains of one rack) they become the chains of a new rack of the same kind, inside a new chain in the first one's place. One undo step (Group).
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-001 | `Cmd+G` | `Ctrl+G` | `device-view` | Group the selected devices into a rack | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chains` | array or null | no | Several chains of one rack to group instead: they become the chains of a new rack of the same kind, in a new chain in the first one's place. |
+| `devices` | array or null | no | The devices to wrap in a new rack, all in one chain; the selected device if both lists are left out. |
+
+Result: [`Grouped`](Command-reference-types#grouped).
+
+#### `device.group_to_drum_rack`
+
+**Group to Drum Rack**. Permission: `edit`. Contexts: `device-view`.
+
+Wraps the selected devices (or `devices`, all in one chain of a MIDI track) in a new drum rack, which takes the first device's place: the rack holds one chain, named after the first device, that receives note 36 (C1, the first pad a new drum rack shows) and plays C3, and holds the devices in their order, each keeping its settings and running state. They must fit one chain of an instrument rack: MIDI effects, then at most one instrument, then audio effects. One undo step (Group).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `devices` | array or null | no | The devices, all in one chain of a track; the selected device if left out. |
+
+Result: [`Grouped`](Command-reference-types#grouped).
+
+#### `device.hot_swap`
+
+**Hot-Swap Presets**. Permission: `read`. Contexts: `device-view`, `browser`.
+
+Starts or ends hot-swapping a device's presets, as the title bar's Hot-Swap Presets button does; switches unless `on` says which. While it lasts, the browser shows a bar (Swapping Audio Effect) and opens the User Library's folder of the device's presets, and loading a preset from the browser (Enter or a double-click) loads it into the device. Any device, preset or rack preset of the same role replaces it (`device.replace`), and hot-swap stays on after each load. With no `device` and none selected, it arms the first audio effect of the shown track, or its instrument on a MIDI track. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-008 | `Q` | `Q` | `device-view` | Hot-swap the selected device | runs it |
+| S-VIEW-006 | `Q` | `Q` | `global` | Toggle hot-swap mode for the selected device or item | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `on` | boolean or null | no | Start (true) or end (false) hot-swapping; switches if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.hot_swap_layer`
+
+**Hot-Swap Sample**. Permission: `read`. Contexts: `device-view`.
+
+Starts hot-swapping a layer's sample (`layer`, or the first selected layer), as the zone editor's Hot-Swap Sample button does: the sample the browser then loads (Enter or a double-click on a file) replaces the layer's, keeping its zones and settings, as one undo step. `on: false` ends it. It changes nothing in the set by itself.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | The layer; the first selected layer if left out. |
+| `on` | boolean or null | no | Start (true) or end (false) hot-swapping; starts if left out. |
+
+Result: [`MultisamplerState`](Command-reference-types#multisamplerstate).
+
+#### `device.import_sfz`
+
+**Import SFZ**. Permission: `external`. Contexts: `device-view`.
+
+Imports an SFZ multisample instrument, the open text format, as a multisampler: each region becomes a layer (its sample, key and velocity zones with their crossfades as fades, Root Key, tuning, Volume, Pan, start and end points, loop and loop mode), and the device-wide settings most regions agree on (the volume, filter, filter and pitch envelopes, Vel > Vol, Pitch Bend Range, reverse, the fade law) set the new device's controls. Sequences (`seq_length`) turn Round Robin on in Forward mode, random windows (`lorand`) in Random mode. With `device`, a multisampler, only the layers are added, at the end of its list; otherwise a multisampler is made on `track`, or on a new MIDI track below the last. The samples join the set's media where they lie. Regions whose sample is missing or isn't audio, or whose `trigger` isn't `attack`, are left out and named in `left_out`; opcodes the import doesn't read are listed in `unread`. A file with no region left changes nothing. One undo step. It reads files outside the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The `.sfz` file. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | A multisampler to add the regions to as layers, at the end of its list. Left out, the import makes a multisampler: on `track`, or on a new MIDI track below the last track. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The MIDI track to put a new multisampler on, after its other devices. Ignored with `device`. |
+
+Result: [`SfzImported`](Command-reference-types#sfzimported).
+
+#### `device.insert`
+
+**Insert Device**. Permission: `edit`. Contexts: `device-view`, `browser`.
+
+Inserts a device into a track's device chain at `index`, where 0 is first in the signal flow. The device is a native Beatlayer device named by its type ID, or a plug-in named by its format and plug-in ID, with its `name` (the device's own, such as the title bar shows), its `role` (`midi_effect`, `instrument`, or `audio_effect`, the default), and any parameter values to set. A chain keeps Live's order: MIDI effects first, then at most one instrument, then audio effects, and only MIDI tracks hold MIDI effects and instruments; an index that breaks the order is refused. `device.id` must be a new ID the project has issued for it. To add a device as a person does, after the selected device and with its default preset, use `device.add`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `index` | integer, at least 0 | yes | Where it goes in the chain, from 0 to the chain's length. |
+| `device` | [`Device`](Command-reference-types#device) | yes | The device, with a new ID. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.insert_in_chain`
+
+**Insert Device in Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Inserts a device into a rack's chain at `index`, where 0 is first in the chain's signal flow, as `device.insert` does for a track's chain. The chain may belong to a rack at any depth. The device is described as for `device.insert`, with a new ID. A chain keeps the order for its kind of rack: an audio effect rack's chains hold only audio effects, a MIDI effect rack's only MIDI effects, and an instrument or drum rack's chains hold MIDI effects, then at most one instrument, then audio effects; an index or device that breaks it is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain. |
+| `index` | integer, at least 0 | yes | Where it goes in the chain, from 0 to the chain's length. |
+| `device` | [`Device`](Command-reference-types#device) | yes | The device, with a new ID. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.insert_layers`
+
+**Add Samples**. Permission: `edit`. Contexts: `device-view`.
+
+Adds layers to a multisampler at `index` (`null` for the end), each a sample named by content hash with its zones (every zone whole and unfaded in a new layer), Root Key, loop points and levels. The multisampler gives each layer the next of its own layer IDs, in order, ignoring the `id` you send; read them back from the device's `layers` in the query tool's `device` result. A sample must be in the media store to play; to add files from disk as a person does, use `device.add_layers`. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layers` | array of [`Layer`](Command-reference-types#layer) | yes | The layers. |
+| `index` | integer or null | no | Where in the layer list the first goes, or `null` for the end. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.load_preset`
+
+**Load Preset**. Permission: `external`. Contexts: `device-view`.
+
+Loads a Beatlayer preset file (.blpreset) into a device of the kind it was saved from, as choosing it while hot-swapping does: every parameter takes the preset's value (or its default, if the preset doesn't set it), and the device's title shows the preset's name. One undo step. A preset for another kind of device is refused. A rack preset loads into a rack of the kind it was saved from and replaces the rack with the preset's, as one undo step (the rack's ID changes; `device.replace` loads a preset into a device of another kind). A chain preset loads with `chain.load_preset`. Reads a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The preset file. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`PresetResult`](Command-reference-types#presetresult).
+
+#### `device.load_sample`
+
+**Load Sample**. Permission: `external`. Contexts: `device-view`.
+
+Loads an audio file into a device that plays samples (the sampler, or the eight-slot drum sampler), as dropping the file on the device does: the file goes into the set's media store, named by its content hash, and the device keeps that reference, so the set reopens playing it. `slot` says which of a device's sample slots takes it (counted from 0); left out, it is the slot selected in the panel, or the only one. One undo step, named Load Sample. Reads a file outside the project. A device whose type doesn't play a sample, or a slot it doesn't have, is refused. `device.set_sample` with a null `media` clears a slot.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The audio file to load into the device. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `slot` | integer or null | no | The sample slot to load it into, counted from 0; the slot the panel has selected for a device with several, and 0 for one with one. |
+
+Result: [`LoadSampleResult`](Command-reference-types#loadsampleresult).
+
+#### `device.move`
+
+**Move Device**. Permission: `edit`. Contexts: `device-view`.
+
+Moves a device to `index` in a track's chain, on the same track or another, with its settings. The index counts positions after the device is taken out of its current place. The chain must stay in Live's order (MIDI effects, the instrument, then audio effects), so an audio effect can't go before an instrument, and MIDI effects and instruments only go on MIDI tracks.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track it moves to. |
+| `index` | integer, at least 0 | yes | Where it goes in that chain. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.move_layers`
+
+**Move Samples**. Permission: `edit`. Contexts: `device-view`.
+
+Moves the listed layers, keeping their order, so the first sits at `index` among the layers that stay; the list's order decides Round Robin's turns and which layer a sort leaves first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layers` | array of [`LayerId`](Command-reference-types#layerid) | yes | The layers to move. |
+| `index` | integer, at least 0 | yes | Where the first goes among the layers left. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.move_to_chain`
+
+**Move Device to Chain**. Permission: `edit`. Contexts: `device-view`.
+
+Moves a device to `index` in a rack's chain, from a track's chain or another chain, on the same track or another, keeping its settings and running state. The index counts positions after the device is taken out of its current place. The chain must stay in order for its kind of rack. A rack can't be moved into one of its own chains. To move a device out of a rack, use `device.move`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `chain` | [`ChainId`](Command-reference-types#chainid) | yes | The chain it moves to. |
+| `index` | integer, at least 0 | yes | Where it goes in that chain. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.normalize_layers`
+
+**Normalize**. Permission: `edit`. Contexts: `device-view`.
+
+Normalize Volume sets each layer's Volume (`layers`, or the selected ones) so its sample's largest magnitude between Sample Start and Sample End reaches 0 dBFS; Normalize Pan sets each layer's Pan so its left and right channels play at equal RMS level after the pan. A silent layer, and a mono one for Normalize Pan, keep their value. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `what` | [`Normalize`](Command-reference-types#normalize) | yes | What to normalise. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `layers` | array or null | no | The layers; the selected layers if left out. |
+
+Result: [`LayersChanged`](Command-reference-types#layerschanged).
+
+#### `device.parameters`
+
+**Device Parameters**. Permission: `read`. Contexts: `device-view`.
+
+Reports a device's parameters, in the order its type lists them: each one's number (what `device.set_param` takes), name, what it does, its kind (a continuous value with its range, unit, and taper; a gain, whose value is a linear factor from 0, which is -inf dB, up to its top; a switch; a choice with its names; or a whole number), its default, whether it can be automated (every parameter can), its value now, and how that value reads. Empty for a device whose type doesn't describe its parameters, such as a plug-in that couldn't be loaded. Changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceParameters`](#deviceparameters).
+
+#### `device.paste`
+
+**Paste Device**. Permission: `edit`. Contexts: `device-view`.
+
+Pastes the clipboard's device, as a new device with its settings, before the selected device (or `before`), or at the end of the chain with none selected, on the selected track (or `track`), and selects it: one undo step, named Copy Device. The chain keeps Live's order, so an audio effect can't go before an instrument, and instruments and MIDI effects only go on MIDI tracks. With `chain` it pastes into that rack chain, or before a device that is in one.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-003 | `Cmd+V` | `Ctrl+V` | `global` | Paste | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `before` | [`DeviceId`](Command-reference-types#deviceid) or null | no | Paste before this device, which may be in a rack's chain; before the selected device, or at the end of the chain with none selected, if left out. |
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | A rack's chain to paste into, at any depth, in place of the track's own chain (WP-5.1). |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track; the selected track if left out. |
+
+Result: [`DeviceAdded`](Command-reference-types#deviceadded).
+
+#### `device.remove`
+
+**Delete Device**. Permission: `destructive`. Contexts: `device-view`.
+
+Deletes a device from its track's chain, with its settings. Undo restores it, but because it removes the person's work an agent asks first. To bypass a device but keep it, use `device.set_enabled`. From the keyboard it deletes the device selected in the Device View.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-005 | `Delete` | `Delete` | `global` | Delete | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.rename`
+
+**Rename Device**. Permission: `edit`. Contexts: `device-view`.
+
+Renames a device: the name its title bar shows while Show Preset Name is on (`device.set_show_preset_name`). An empty name gives the device back its own name, such as `Auto Filter`. It changes nothing in the sound.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-008 | `Cmd+R` | `Ctrl+R` | `global` | Rename the selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `name` | string | yes | The new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.rename_layer`
+
+**Rename Sample**. Permission: `edit`. Contexts: `device-view`.
+
+Renames a layer, as the layer list's Rename does. The name is what the title bar shows for the first layer while Show Preset Name is on.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) | yes | The layer. |
+| `name` | string | yes | Its new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.replace`
+
+**Replace Device**. Permission: `external`. Contexts: `device-view`.
+
+Replaces a device or rack with another of the same role, in its place, as loading from the browser does while the device is hot-swapped (an audio effect or audio effect rack for an audio effect; an instrument, an instrument rack or a drum rack for an instrument; a MIDI effect or MIDI effect rack for a MIDI effect). Give a `preset` file, or a `new_device` as `device.add` describes one. `device` is the one being hot-swapped, else the selected one, if left out. A device preset of the device's own kind loads into it as `device.load_preset` does, keeping its ID and automation; anything else replaces it with a new device with new IDs, without the automation of a device of another kind, and a rack's chains go with it. With `chain`, the new device becomes the only one in that chain, which keeps its name and mixer. One undo step, named Load Preset for a preset and Insert Device for a device. Hot-swap stays on for the replacement. Reads a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chain` | [`ChainId`](Command-reference-types#chainid) or null | no | A chain to give the new device to as its only one, instead of replacing a device: the chain keeps its mixer and name. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device or rack to replace; the device being hot-swapped, or else the selected one, if left out. |
+| `new_device` | [`NewDevice`](Command-reference-types#newdevice) or null | no | A new device, as `device.add` describes one. |
+| `preset` | string or null | no | A preset file: a device's or a rack's. |
+
+Result: [`DeviceAdded`](Command-reference-types#deviceadded).
+
+#### `device.reverse_sample`
+
+**Reverse Sample**. Permission: `edit`. Contexts: `device-view`.
+
+Reverses the whole sample by writing a processed copy: a WAV with the sample's edits applied and then reversed, at its rate and channels, in the project's `Samples/Processed/Reverse/` folder. The device or layer then plays the copy with its edit list empty and its markers where they were, as one undo step; the original file stays as it was. A set that has never been saved is refused with a message in the Status Bar. The copy reads back as the device's or layer's `media`. `device.edit_sample` with `kind: reverse` reverses without a file.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The sampler device; the selected device if left out. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | A multisampler's layer; its first selected layer if left out. |
+
+Result: [`SampleProcessed`](Command-reference-types#sampleprocessed).
+
+#### `device.save_default_preset`
+
+**Save as Default Preset**. Permission: `external`. Contexts: `device-view`.
+
+Saves a device's state as the default preset for its type, as the context menu's Save as Default Preset does: to the User Library's Defaults/<Audio Effects, Instruments, or MIDI Effects>/<the device's own name>.blpreset, replacing any default saved before. Every device of that type added from then on (`device.add`) starts with it; for a rack, every new rack of its kind starts as the saved one is, chains and all. Writes a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`PresetResult`](Command-reference-types#presetresult).
+
+#### `device.save_preset`
+
+**Save Preset**. Permission: `external`. Contexts: `device-view`.
+
+Saves a device's state (its parameter values) as a Beatlayer preset file (.blpreset), as the title bar's Save Preset button does: to `path`, or to a new file named after the device's title in the User Library, under Presets/<Audio Effects, Instruments, or MIDI Effects>/<the device's own name>/, numbered if the name is taken. The device's title then shows the preset's name. A rack is saved whole, as a rack preset: its chains in order with their names, colours and mixers, every device in them (nested racks too) with its state, a plug-in's own state included, and the samples its devices play, so it loads in a set that lacks them. The file is written whole or not at all. Writes a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `path` | string or null | no | The file to write, ending `.blpreset`; a new file in the User Library's folder for the device's presets, named after its title, if left out. |
+
+Result: [`PresetResult`](Command-reference-types#presetresult).
+
+#### `device.select`
+
+**Select Device**. Permission: `read`. Contexts: `device-view`.
+
+Selects a device, as clicking its title bar does, or none with `null`. The Device View's keys (Delete, Cmd-C, Cmd-D, Cmd-R) act on it. Selecting changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device, or `null` to select none. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.select_layers`
+
+**Select Samples**. Permission: `read`. Contexts: `device-view`.
+
+Selects layers in a multisampler's layer list, as clicking does: `replace` makes the listed layers the selection (every layer with none listed), `add` joins them to it, `toggle` flips each, and `same_range` selects every layer whose range in the editor in view equals the first listed layer's. The selection shows in the Sample tab and reads back in `device_view.state`. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `layers` | array of [`LayerId`](Command-reference-types#layerid) | no | The layers; every layer if left out with `replace`. |
+| `mode` | [`LayerSelectMode`](Command-reference-types#layerselectmode) | no | How they change the selection. |
+
+Result: [`MultisamplerState`](Command-reference-types#multisamplerstate).
+
+#### `device.select_slot`
+
+**Select Sample Slot**. Permission: `read`. Contexts: `device-view`.
+
+Selects one of a device's sample slots, as clicking its cell in the panel does: the panel then shows that slot's controls, and a sample loaded without naming a slot goes into it. Only a device with sample slots has any (the eight-slot drum sampler has eight, counted from 0). It changes only the view: it isn't an undo step, and isn't saved with the set. The selected slot is `selected_slot` in the device's panel (`device.state`).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `slot` | integer, at least 0 | yes | The slot, counted from 0. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.set_display_view`
+
+**Set Display View**. Permission: `read`. Contexts: `device-view`.
+
+Chooses the view a device's display shows, as its view buttons do: a compressor's Transfer Curve, Activity, or Collapsed. Only a device whose display has views takes one, and only one of them. It changes only the view: it isn't an undo step, and `device_view.state` and `device.display` report the view chosen.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `view` | string | yes | The view, one of the device's description's `views`. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.set_enabled`
+
+**Activate/Deactivate Device**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a device on or off, as its Device Activator in the title bar does. A device that's off passes its input through unchanged, so you can hear the track with and without it; it keeps its settings and its state.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `enabled` | boolean | yes | Whether it's on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_enabled_all`
+
+**Switch Device and Contents**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a device and every device inside it, at any depth, on or off with `enabled`: Option-click (Alt-click) on a rack's Device Activator. On a device that isn't a rack it is `device.set_enabled`. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-003 | `Option+click a device activator` | `Alt+click a device activator` | `device-view` | Turn every device in a rack on or off | toggles `enabled` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device, usually a rack. |
+| `enabled` | boolean | yes | Whether they're on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_external`
+
+**Set External Device**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the routing of a device that works with hardware outside the computer (the External Instrument), as the choosers in its title bar do; give only the settings to change. `midi_to` is `{ "type": "none" }` (No Output, a new device's) or `{ "type": "port", "name": ... }` with a MIDI output port's name as `midi.ports` lists it, with its Track switch on; `channel` is the MIDI channel to send on, 1 to 16 (1 on a new device); `audio_from` is the audio interface's inputs the hardware's sound comes back on, a channel or a pair (`{ "type": "pair", "channel": 1 }`, the first pair on a new device); `hardware_latency` is the delay the hardware adds that the computer can't detect, in the unit the unit switch is on: `{ "unit": "milliseconds", "value": 12.5 }` (0 to 1000, kept in milliseconds when the sample rate changes) or `{ "unit": "samples", "value": 600 }` (0 to 192000, kept in samples); to switch the unit, send the converted value. Each change recompiles the song's audio, so these are settings, not parameters. Read them back in the query tool's `device` result, under `external`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `audio_from` | [`Channel`](Command-reference-types#channel) or null | no | Audio From: the audio interface's inputs it comes back on. |
+| `channel` | integer or null | no | The MIDI channel, 1 to 16. |
+| `hardware_latency` | [`HardwareLatency`](Command-reference-types#hardwarelatency) or null | no | Hardware Latency with its unit: the unit switch is the unit given, so switching the unit sends the converted value. |
+| `midi_to` | [`ExternalPort`](Command-reference-types#externalport) or null | no | MIDI To: `none` for No Output, or `port` with the MIDI output port's name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_floating`
+
+**Float**. Permission: `edit`. Contexts: `device-view`.
+
+Floats a native device in a window of its own (`floating`: true), or docks it back in the Device View (false), as the device's context menu item Float, its window's Dock button, and closing its window do. While it floats, its place in the chain shows as a narrow strip, so the signal order stays readable, and its window can be made larger: only its displays grow, its controls keeping their size and place. Floating and docking are one undo step each (Float Device, Dock Device); whether a device floats is saved with the set. Moving or resizing the window is `device.set_window`, which isn't an undo step. Plug-ins open their own editor windows instead, so they can't float. It changes nothing in the sound. From the keyboard (Option-F on macOS, Ctrl-Alt-F on Windows and Linux, with the Device View or a floating device's window focused) and the menu it switches the selected device.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-015 | `Option+F` | `Ctrl+Alt+F` | `device-view` | Float the selected device in its own window, or dock it | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `floating` | boolean | yes | Float (true) or dock (false). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_layer`
+
+**Change Sample Settings**. Permission: `edit`. Contexts: `device-view`.
+
+Changes settings of layers (`layers`, or the selected ones) as the Sample tab does: Root Key, Detune, Volume (a linear gain), Pan, Sample Start and End, Link, the sustain and release modes, Loop Start and End, the Release Loop point, the loop's Crossfade and Detune. While the multisampler's Snap is on, every marker set lands on the nearest zero crossing of the layer's left channel. Markers are in frames of the sample at its own rate. The markers must stay ordered; one setting out of range refuses the whole change. One undo step. `device.update_layers` sets them exactly, without snapping.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `settings` | [`LayerSettings`](Command-reference-types#layersettings) | yes | The settings to set; the ones left out stay as they were. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `layers` | array or null | no | The layers; the selected layers if left out. |
+
+Result: [`LayersChanged`](Command-reference-types#layerschanged).
+
+#### `device.set_layer_media`
+
+**Replace Sample**. Permission: `edit`. Contexts: `device-view`.
+
+Replaces one layer's sample with another already in the media store, keeping the layer's zones and settings and its markers at the same share of the new length, as hot-swapping a sample does. `length`, `sample_rate` and `channels` describe the new sample. To pick a file from disk, use `device.set_layer_sample`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) | yes | The layer. |
+| `media` | [`ContentHash`](Command-reference-types#contenthash) | yes | The new sample, by content hash. |
+| `length` | integer, at least 0 | yes | Its length in frames at its own rate. |
+| `sample_rate` | integer, at least 0 | yes | Its own rate in hertz. |
+| `channels` | integer from 0 to 255 | yes | Its channels. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_layer_options`
+
+**Change Sample Options**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the multisampler options that aren't parameters: `ram_mode` (decode every layer whole into memory; off, long layers stream from disk), `snap` (markers set afterwards land on zero crossings of the left channel) and `linear_loop_fades` (the title bar's Use Constant Power Fade for Loops, off when true). Options left out stay as they were.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `linear_loop_fades` | boolean or null | no | Whether loop crossfades are linear rather than constant-power. |
+| `ram_mode` | boolean or null | no | RAM Mode: decode every layer whole into memory. |
+| `snap` | boolean or null | no | Snap: markers land on zero crossings. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_layer_sample`
+
+**Replace Sample**. Permission: `external`. Contexts: `device-view`.
+
+Replaces a layer's sample (`layer`, or the first selected layer) with an audio file, keeping its zones and settings and its markers at the same share of the new length, as hot-swapping a sample does. The file is imported into the set's media. One undo step. It reads a file outside the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The audio file. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) or null | no | The layer; the first selected layer if left out. |
+
+Result: [`LayersChanged`](Command-reference-types#layerschanged).
+
+#### `device.set_layer_zone`
+
+**Change Zones**. Permission: `edit`. Contexts: `device-view`.
+
+Sets one kind of zone (`key` 0 to 127, `velocity` 1 to 127, or `select` 0 to 127) of the listed layers, each with its own `low`, `high` and fades (`fade_low` and `fade_high`, how many values each fade spans). A zone holds at least one value and its fades stay inside it. In a fade the layer is silent at the zone's edge and reaches full level at the fade's inner edge, linearly or constant-power as the device's Fade Mode says. One undo step, as one drag in the zone editor is.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `kind` | [`ZoneKind`](Command-reference-types#zonekind) | yes | Which zone. |
+| `zones` | array of [`LayerZone`](Command-reference-types#layerzone) | yes | Each layer's new zone. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_midi_sidechain_source`
+
+**Set MIDI Sidechain Source**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the MIDI track a device's MIDI sidechain listens to, as the MIDI source chooser in its sidechain parameters does: `track` is a MIDI track (the device's own track too), or left out for No Input, a new device's. The device hears the notes and channel messages that track's clips and input play, before its own devices change them; the track still plays as before. Only devices that declare a MIDI sidechain input have one. Deleting the track leaves No Input.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The MIDI track whose notes and channel messages the device hears (its own track too), or `None` for No Input. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_multisampler_view`
+
+**Set Multisampler View**. Permission: `read`. Contexts: `device-view`.
+
+Sets what a multisampler's views show, as its title bar's tabs and the zone editor's controls do: the `tab` in its body (`sample`, `pitch_osc`, `filter_global`, `modulation` or `midi`), whether the zone editor shows above the Device View (`zone_editor`, the Zone tab), which editor shows (`editor`: `key`, `velocity` or `select`), its row `size`, and Auto Select. The views are saved with the set but are no undo step, and change nothing in the sound. They read back in `device_view.state`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `auto_select` | boolean or null | no | Auto Select: notes select the layers they play. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `editor` | [`ZoneKind`](Command-reference-types#zonekind) or null | no | Which zone editor shows: Key, Vel or Sel. |
+| `size` | [`EditorSize`](Command-reference-types#editorsize) or null | no | The zone editor's row size. |
+| `tab` | [`SamplerTab`](Command-reference-types#samplertab) or null | no | The tab shown in the body. |
+| `zone_editor` | boolean or null | no | Whether the zone editor shows above the Device View (the Zone tab). |
+
+Result: [`MultisamplerState`](Command-reference-types#multisamplerstate).
+
+#### `device.set_param`
+
+**Set Device Parameter**. Permission: `edit`. Contexts: `device-view`.
+
+Sets one of a device's parameters to a value in the parameter's own units. The value must be finite. Parameters that haven't been set keep their defaults.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `param` | [`ParamId`](Command-reference-types#paramid) | yes | The parameter. |
+| `value` | number | yes | The value, in the parameter's own units. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_processed_layer_sample`
+
+**Replace With Processed Copy**. Permission: `edit`. Contexts: `device-view`.
+
+Replaces a layer's sample with a processed copy of its edited sample that is already in the media store (`media`, `length` frames at its own rate): the copy holds the edits, so the layer's list empties. `crop` is the span of the edited sample the copy keeps, which moves the markers as a Trim does; with none the markers stay where they are. One undo step, named Crop with a `crop` and Reverse without. `device.crop_sample` and `device.reverse_sample` write the copy.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layer` | [`LayerId`](Command-reference-types#layerid) | yes | The layer. |
+| `media` | [`ContentHash`](Command-reference-types#contenthash) | yes | The copy, by content hash. |
+| `length` | integer, at least 0 | yes | Its length in frames at its own rate. |
+| `crop` | [`SampleRange`](Command-reference-types#samplerange) or null | no | The edited sample's span the copy keeps, or `null` for all of it. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_sample`
+
+**Set Sample**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the audio a device plays (`media`, a content hash, or null to play none), which the media store holds like a clip's audio, in sample slot `slot` (counted from 0, and 0 unless given: the sampler has the one, the eight-slot drum sampler eight). A device whose type plays samples plays that file; other devices ignore it. The set keeps the reference, so it reopens playing the same file. Null clears the slot, one undo step named Clear Sample. To load a file from disk as a person does, use `device.load_sample`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `media` | [`ContentHash`](Command-reference-types#contenthash) or null | no | The media, by content hash, or `null` to play none. The media store is where the audio comes from; a device given media the store doesn't hold is silent. |
+| `slot` | integer from 0 to 255 | no | The sample slot to set: 0, the only one the sampler has, unless given; the eight-slot drum sampler's are 0 to 7 (WP-5.17). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_show_preset_name`
+
+**Show Preset Name**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a device's Show Preset Name, the context menu item: on (as every new device is), the title bar shows the name of the preset last loaded or saved, or the name Rename gave it; off, the device's own name. It changes nothing in the sound.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `shown` | boolean | yes | Whether the preset's or given name shows. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_sidechain_enabled`
+
+**External Sidechain On/Off**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a device's sidechain on or off, as the External switch in its sidechain section does. On, the device's detector (a compressor's level detector, say) listens to its sidechain input instead of the track's own signal; its output is still the track's signal, processed. Off, as on a new device, it listens to its own input.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `enabled` | boolean | yes | Whether the sidechain is on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_sidechain_gain`
+
+**Set SC Gain**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the gain a device's sidechain signal gets before its detector hears it, as linear gain: 1 is 0 dB (a new device's), 2 about +6 dB, 0 silence. Raise it when the sidechain source is too quiet to trigger the device.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `gain` | number | yes | The gain: 1 is 0 dB. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_sidechain_input`
+
+**Set Sidechain Input**. Permission: `edit`. Contexts: `device-view`.
+
+Sets where a device's sidechain listens, as the Source chooser in its sidechain section does: `none` (No Input, a new device's), or `track` with another audio, group, or return track, Main, or the device's own track, and a `tap`: `pre_fx`, `post_fx` (what choosing a track in the window picks), or `post_mixer`. Only devices that declare a sidechain input have one. The source track still plays as before; the device only listens to it. The detector hears it only while External is on (`device.set_sidechain_enabled`). To make a kick duck a bass, set the bass compressor's source to the kick's track and switch External on.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `input` | [`Input`](Command-reference-types#input) | yes | `none` (No Input), or `track` with an audio, group, or return track or Main (the device's own track too) and a `tap`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_sidechain_listen`
+
+**Sidechain Listen**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a device's Sidechain Listen: on, the device's output is what its detector hears (the sidechain, after its gain and mix) instead of the processed track, so you can check what triggers it. Switch it off to hear the track again.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `listen` | boolean | yes | Whether to listen. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_sidechain_mix`
+
+**Set Sidechain Mix**. Permission: `edit`. Contexts: `device-view`.
+
+Sets how much of what a device's detector hears is its sidechain, from 0 (only the track's own signal) to 1 (only the sidechain, a new device's). Values between blend the two.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `mix` | number | yes | The mix, from 0 to 1. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_state`
+
+**Set Device State**. Permission: `edit`. Contexts: `device-view`.
+
+Replaces a device's whole state at once, as loading a preset does: `params` lists every parameter value to set, as `[parameter, value]` pairs (any parameter not listed goes back to its default), and `name` is what its title bar shows while Show Preset Name is on (empty for the device's own name). One undo step. To load a preset file, use `device.load_preset`; to change one parameter, `device.set_param`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `params` | array of pair of [`ParamId`](Command-reference-types#paramid) and number | yes | The parameter values, as `[parameter, value]` pairs, each finite and each parameter once. |
+| `name` | string | yes | The name the title bar shows while Show Preset Name is on, such as the preset's; empty for the device's own name. |
+| `shape` | array or null | no | A Shaper's breakpoint shape (the modulation spec, R23), which a preset of one holds; `null` for the default shape. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_window`
+
+**Move Device Window**. Permission: `read`. Contexts: `global`.
+
+Moves or resizes a floating device's window, as dragging it does: `frame` is its outer top-left corner and the size of its contents, in points. A size is kept within the window's smallest (the device's docked size) and, for a device that doesn't grow, held at it. The frame is saved with the set but isn't an undo step, so undo never moves a window instead of undoing an edit.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The floating device. |
+| `frame` | [`WindowFrame`](Command-reference-types#windowframe) | yes | Where its window sits and how big its contents are, in points. |
+
+Result: [`FloatingWindows`](Command-reference-types#floatingwindows).
+
+#### `device.show_sidechain`
+
+**Show Sidechain**. Permission: `read`. Contexts: `device-view`.
+
+Shows or hides a device's sidechain section, as the toggle at the top of the device's left strip does; switches unless `shown` says which. Only devices with a sidechain input or a MIDI sidechain input have one. It changes only the view: it isn't an undo step. The section's settings are the set's: `device.set_sidechain_input`, `device.set_sidechain_enabled`, `device.set_sidechain_mix`, `device.set_sidechain_gain`, and `device.set_sidechain_listen`; the MIDI sidechain's, `device.set_midi_sidechain_source`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `shown` | boolean or null | no | Show (true) or hide (false); switches if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `device.snap_layer_markers`
+
+**Snap Markers**. Permission: `edit`. Contexts: `device-view`.
+
+Snaps a loop's two markers (the sustain loop's Loop Start and Loop End, or the release loop's point) to the nearest zero crossings of the layers' left channel once, whatever Snap says, as the loop brace's context menu does. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The multisampler; the selected device if left out. |
+| `layers` | array or null | no | The layers; the selected layers if left out. |
+| `loop` | [`LoopKind`](Command-reference-types#loopkind) | no | Which loop's markers; the sustain loop's if left out. |
+
+Result: [`LayersChanged`](Command-reference-types#layerschanged).
+
+#### `device.sort_layers`
+
+**Sort Samples**. Permission: `edit`. Contexts: `device-view`.
+
+Sorts a multisampler's layers by name, key, velocity or selector (the lowest value of that zone), ascending or `descending`, as the layer list's sorting items do. Layers that tie keep their order.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `by` | [`LayerSort`](Command-reference-types#layersort) | yes | What to sort by. |
+| `descending` | boolean | yes | Whether the largest comes first. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.swap_to_snapshot`
+
+**Swap to Simpler**. Permission: `edit`. Contexts: `device-view`.
+
+Replaces a Drum Sampler with Simpler in One-Shot mode, as Drum Sampler's context menu does: the new device takes the old one's place, sample, and on or off state, and keeps its sample's Start and Length; every other setting is Simpler's default. One undo step, named Swap to Simpler, and the new device is selected. A device that isn't a Drum Sampler is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceAdded`](Command-reference-types#deviceadded).
+
+#### `device.ungroup`
+
+**Ungroup**. Permission: `edit`. Contexts: `device-view`.
+
+Takes the selected rack (or `device`) apart, as Ungroup does: the devices of its one chain take the rack's place in order and the first is selected; the rack, its chain's mixer and its Macro Controls go. A rack with no chains is just removed; a rack of several chains can't be taken apart. One undo step (Ungroup).
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-002 | `Cmd+Shift+G` | `Ctrl+Shift+G` | `device-view` | Ungroup the selected rack | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`Ungrouped`](Command-reference-types#ungrouped).
+
+#### `device.unwrap_rack`
+
+**Take a Rack Apart**. Permission: `edit`. Contexts: `device-view`.
+
+Takes a rack with one chain, or none, apart: the chain's devices take the rack's place in order, keeping their settings and running state; the rack, its chain and its mixer are gone. A rack of several chains can't be taken apart. One undo step. To ungroup the selected rack as a person does, use `device.ungroup`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.update_layers`
+
+**Change Sample Settings**. Permission: `edit`. Contexts: `device-view`.
+
+Changes settings of the listed layers exactly as given, without snapping markers to zero crossings (`device.set_layer` does that while Snap is on): `root_key`, `detune`, `volume` (a linear gain, up to +24 dB), `pan`, `start`, `end`, `link`, `sustain` and `release` modes, `loop_start`, `loop_end`, `release_loop` (frames of the sample at its own rate), `crossfade_ms`, `loop_detune` and `one_shot` (the layer's voices play on to Sample End whatever the note does, as an SFZ `one_shot` region's do). Settings left out stay as they were. The markers must stay ordered: Start, Loop Start, Loop End, Release Loop and End, inside the sample. One setting out of range refuses the whole command.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `layers` | array of [`LayerId`](Command-reference-types#layerid) | yes | The layers to change. |
+| `settings` | [`LayerSettings`](Command-reference-types#layersettings) | yes | The settings to set. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.windows`
+
+**Floating Device Windows**. Permission: `read`. Contexts: `global`.
+
+Reports every floating device's window (IMP-14), on any track: the device and its track, the window's title, where it sits and how big it is (`frame`, in points, `null` until the app has placed it), its smallest size (the device's docked size under its title bar), whether it can grow (only a device with a display that grows can), and the device as its window draws it. `device.set_floating` floats and docks devices. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`FloatingWindows`](Command-reference-types#floatingwindows).
+
+#### `device.wrap_in_rack`
+
+**Wrap Devices in a Rack**. Permission: `edit`. Contexts: `device-view`.
+
+Wraps devices of one chain in a new rack, which takes the first device's place: the rack holds one chain that holds the devices in their order, each keeping its settings and running state. `devices` are in one chain of a track or a rack; `rack` is a new rack device (its kind `rack` of `instrument`, `audio_effect`, `midi_effect` or `drum`, and the role of its kind) with new IDs and exactly one empty chain. The rack's kind must be one that can hold them: an audio effect rack for audio effects alone, a MIDI effect rack for MIDI effects alone, an instrument rack for any other mix. A grouping that would break the chain's order is refused. One undo step. To group the selection as a person does, use `device.group`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `devices` | array of [`DeviceId`](Command-reference-types#deviceid) | yes | The devices, all in one chain of a track or a rack. Not empty. |
+| `rack` | [`Device`](Command-reference-types#device) | yes | The new rack, with a new ID, of a kind that can hold the devices, with exactly one chain, with a new ID and no devices. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `device_view`
+
+#### `device_view.state`
+
+**Device View State**. Permission: `read`. Contexts: `global`.
+
+Reports what the Device View shows: the selected track and its devices in signal order, each with its title, its own name, its kind and role, whether it's on, folded, selected, or being hot-swapped, and whether it has an expanded part (`expandable`) and shows it (`expanded`); the selected device; hot-swapping; and whether there's a device to paste. A native device also lists its parameters' descriptors, its layout, and its values (`panel`); `device.parameters` reports any device's. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+### Area `edit`
+
+#### `edit.redo`
+
+**Redo**. Permission: `edit`. Contexts: `global`.
+
+Redoes the step most recently undone. It fails if nothing has been undone since the last new change, because a new change discards the steps that could have been redone.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-007 | `Cmd+Shift+Z` | `Ctrl+Y` | `global` | Redo | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `edit.undo`
+
+**Undo**. Permission: `edit`. Contexts: `global`.
+
+Undoes the newest step in the undo history: the last command or gesture, however many changes it made. Use it to reverse a mistake; `edit.redo` puts the step back. It fails if there's nothing to undo.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-006 | `Cmd+Z` | `Ctrl+Z` | `global` | Undo | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `export`
+
+#### `export.audio`
+
+**Export Audio**. Permission: `external`. Contexts: `global`.
+
+Renders the set's Main output (what you hear) or individual tracks to audio files, offline and faster than real time, as the File menu's Export Audio/Video does. `path` is the file to write; `bit_depth` (16, 24, or 32) and `sample_rate` are required. `rendered_track` chooses `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. With an individual track, `include_return_and_main_effects` includes return tracks and Main devices (unavailable for `main`). Multi-track exports write one file per track beside `path`. The file type follows the extension (`.wav`, `.aif`/`.aiff`, `.flac`, `.mp3`; FLAC holds 16 or 24 bits only) or `file_type`. MP3 writes 320 kbps CBR at one of MP3's sample rates, and ignores `bit_depth` and `dither`. `render_as_loop` adds the tail the song leaves after the range's end onto the file's start, so the file loops without a cut tail. The range is `start` and `length` if given, otherwise the Arrangement's time selection, otherwise the whole set from 1.1.1 to the end of the last clip; it plays straight through, without the Arrangement loop. Below 32 bits, `dither` adds `triangular` noise unless told `rectangular` or `none`. `normalize` brings the highest peak to 0 dBFS. A rate below the engine's is rendered at the engine's and converted down. Files are written under temporary names and appear only when complete. Existing files are refused unless `replace` is true. Playback stops first, and plug-in devices render through the plug-ins the engine plays, lent to the export and handed back afterwards. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The file to write, absolute or relative to the app's working directory, such as `/Music/Mix.wav`. Its folder must exist. |
+| `bit_depth` | one of `16`, `24`, `32` | yes | Bits per sample: 16 or 24 (integers), or 32 (floating point; WAV and AIFF only). MP3 has no bit depth, so it ignores this. |
+| `sample_rate` | integer from 8000 to 384000 | yes | The file's sample rate in hertz, from 8,000 to 384,000, such as 44100 or 48000. MP3 holds 8,000, 11,025, 12,000, 16,000, 22,050, 24,000, 32,000, 44,100, or 48,000 Hz. |
+| `dither` | [`Dither`](Command-reference-types#dither) or null | no | The dither below 32 bits. Left out, `triangular`. MP3 ignores it. |
+| `file_type` | [`FileType`](Command-reference-types#filetype) or null | no | The file type. Left out, the path's extension decides: `.wav`; `.aif` or `.aiff`; `.flac`; `.mp3`. Given, it must agree with the extension. |
+| `include_return_and_main_effects` | boolean | no | Include return and Main effects when rendering individual tracks. Unavailable (refused) when `rendered_track` is `main`. |
+| `length` | [`Ticks`](Command-reference-types#ticks) or null | no | How long the range is, in ticks (705,600 to the quarter note). Left out, to the end of the time selection, or without one to the end of the set's last clip. |
+| `normalize` | boolean | no | Normalize: raise or lower the whole export so its highest peak is at full scale (0 dBFS). |
+| `render_as_loop` | boolean | no | Render as Loop: the song goes on past the range's end as if Stop were pressed there, until the output has stayed below -120 dBFS for 100 ms or 60 s have passed, and that tail is added onto the file's start, wrapping round if it's longer than the range. The file is still exactly the range long. Off unless given. |
+| `rendered_track` | [`RenderedTrack`](Command-reference-types#renderedtrack) or null | no | Which track(s) to render: `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. |
+| `replace` | boolean | no | Replace a file already at `path`. Without it, an existing file is left alone and the export refused. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the range starts. Left out, the start of the Arrangement's time selection, or 1.1.1 without one. |
+
+Result: [`ExportResult`](Command-reference-types#exportresult).
+
+### Area `focus`
+
+#### `focus.arrangement`
+
+**Arrangement View**. Permission: `read`. Contexts: `global`.
+
+Shows the Arrangement View if the Session View is in front, and moves the keyboard focus to it, so its shortcuts apply. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-003 | `Option+2` | `Alt+2` | `global` | Move focus to the Arrangement View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `focus.browser`
+
+**Browser**. Permission: `read`. Contexts: `global`.
+
+Moves the keyboard focus to the browser (to `part`: the sidebar, the list, or the search field; the list if left out), showing the browser if it's hidden, so its keys apply: Up and Down move through the list, Left and Right open and close folders, Enter loads. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-006 | `Option+5` | `Alt+5` | `global` | Move focus to the browser | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `part` | [`Part`](Command-reference-types#part) or null | no | The part to focus: `sidebar`, `content` (the list), or `search`. Left out, the list. |
+
+Result: nothing (`null`).
+
+#### `focus.control_bar`
+
+**Control Bar**. Permission: `read`. Contexts: `global`.
+
+Moves the keyboard focus to the Control Bar at the top of the main window, onto the control focused there last. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-001 | `Option+0` | `Alt+0` | `global` | Move focus to the Control Bar | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `focus.next`
+
+**Next**. Permission: `read`. Contexts: `tab-focus`, `settings`.
+
+Moves the keyboard focus to the next control in the focused area or window. Tab does this in the Settings window, and in the main window while Use Tab Key to Move Focus is on.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-011 | `Tab` | `Tab` | `tab-focus` | Move to the next focusable control | runs it |
+| S-SET-001 | `Tab` | `Tab` | `settings` | Move to the next option | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `focus.next_neighbor`
+
+**Next Neighbor**. Permission: `read`. Contexts: `global`, `tab-focus`.
+
+Moves the keyboard focus from a track's control to the same control on the next track, such as from one track's volume to the next track's volume, in the mixers and the Arrangement's track headers, without changing the selected track. Navigate > Next Neighbor runs it whenever there's a next track; Option-Tab (Ctrl-Tab) does while Use Tab Key to Move Focus is on. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-013 | `Option+Tab` | `Ctrl+Tab` | `tab-focus` | Move to the same control on the next track (next neighbour) | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `focus.previous`
+
+**Previous**. Permission: `read`. Contexts: `tab-focus`, `settings`.
+
+Moves the keyboard focus to the previous control in the focused area or window, the reverse of `focus.next`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-012 | `Shift+Tab` | `Shift+Tab` | `tab-focus` | Move to the previous focusable control | runs it |
+| S-SET-002 | `Shift+Tab` | `Shift+Tab` | `settings` | Move to the previous option, or back to the page list from the first option | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `focus.previous_neighbor`
+
+**Previous Neighbor**. Permission: `read`. Contexts: `global`, `tab-focus`.
+
+Moves the keyboard focus from a track's control to the same control on the previous track, the reverse of `focus.next_neighbor`. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-014 | `Option+Shift+Tab` | `Ctrl+Shift+Tab` | `tab-focus` | Move to the same control on the previous track (previous neighbour) | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `focus.toggle_tab_navigation`
+
+**Use Tab Key to Move Focus**. Permission: `read`. Contexts: `global`.
+
+Switches whether Tab and Shift-Tab move the keyboard focus between controls in the main window. While it's off, as it is by default, Tab switches between the Session and Arrangement Views. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `focus.toggle_wrap_navigation`
+
+**Wrap Keyboard Navigation**. Permission: `read`. Contexts: `global`.
+
+Switches whether Tab and Shift-Tab wrap round at the ends of the focused area or track: from its last control to its first, and from its first to its last. It's on in a new install, as Live's is; while it's off, they stop at the ends. The Settings window calls it Wrap Tab Navigation. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+### Area `midi`
+
+#### `midi.capture`
+
+**Capture MIDI**. Permission: `edit`. Contexts: `global`.
+
+Capture MIDI (Create ▸ Capture MIDI; the Control Bar's button). Brings back the notes played on the MIDI tracks that monitor their input, since the last capture or recording, as one clip on each track that was played, with their velocities and timing. A track with a clip playing while the transport runs gets the notes added to that clip: it grows to the loop pass the last note falls in and its loop moves there, keeping its length. Any other track gets a new clip in the selected scene's slot if it is empty, else the next empty slot below, else a scene added at the end; the clip's loop is the whole bars that cover its last phrase, from the first note-on to the last. With the transport stopped the first note is on 1.1.1 and the song's tempo may change to the played tempo; with it running the tempo stays. Control changes, pitch bend and pressure are not captured yet. Refused when no note was played; `transport.state` shows `capture_midi_ready`. One undo step.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`Captured`](Command-reference-types#captured).
+
+#### `midi.computer_keyboard_key`
+
+**Computer Keyboard Key**. Permission: `read`. Contexts: `global`.
+
+Presses or releases one of the computer MIDI keyboard's note keys, as typing it does: a press sends a note-on at the keyboard's velocity on MIDI channel 1, a release the note-off of the note that key started, even if the octave moved meanwhile. The notes reach the tracks whose MIDI From is Computer Keyboard or All Ins. A press fails while the keyboard is off. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes | The note key's letter: A W S E D F T G Y H U J K O L P, from the lowest note up. |
+| `pressed` | boolean | yes | Whether the key goes down (the note starts) or comes up (it ends). |
+
+Result: [`KeyboardKeyResult`](Command-reference-types#keyboardkeyresult).
+
+#### `midi.computer_keyboard_octave`
+
+**Computer Keyboard Octave**. Permission: `read`. Contexts: `global`.
+
+Moves the computer MIDI keyboard's octave by `steps`, as Z (down) and X (up) do: 12 semitones a step, from C-2 to C8 for the A key, stopping at the ends. Notes already held keep sounding until their keys come up. Works whether or not the keyboard is on. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `steps` | integer from -16 to 16 | yes | The steps to move: -1 for down (Z, C), 1 for up (X, V). Any number of steps is allowed; it stops at the ends of the range. |
+
+Result: [`KeyboardInfo`](Command-reference-types#keyboardinfo).
+
+#### `midi.computer_keyboard_velocity`
+
+**Computer Keyboard Velocity**. Permission: `read`. Contexts: `global`.
+
+Steps the computer MIDI keyboard's velocity by `steps` through 1, 20, 40, 60, 80, 100, 120, and 127, as C (lower) and V (raise) do, stopping at the ends. It starts at 100. Works whether or not the keyboard is on. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `steps` | integer from -16 to 16 | yes | The steps to move: -1 for down (Z, C), 1 for up (X, V). Any number of steps is allowed; it stops at the ends of the range. |
+
+Result: [`KeyboardInfo`](Command-reference-types#keyboardinfo).
+
+#### `midi.export_clip`
+
+**Export MIDI Clip**. Permission: `external`. Contexts: `global`.
+
+Writes a MIDI clip's notes as a type 1 Standard MIDI File at `path`, as the File menu's Export MIDI Clip does: its notes' pitches, starts, lengths and velocities, its tempo (the song's tempo where the clip starts) and its time signature. Fails for an audio clip, or for a file already at `path` unless `replace` is true. Writes a file outside the project; changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The MIDI clip to write. |
+| `path` | string | yes | The file to write, absolute or relative to the app's working directory. Its folder must exist. `.mid` or `.midi` by convention. |
+| `replace` | boolean | no | Replace a file already at `path`. Without it, an existing file is left alone and the export refused. |
+
+Result: [`MidiExportResult`](Command-reference-types#midiexportresult).
+
+#### `midi.import_file`
+
+**Import MIDI File**. Permission: `external`. Contexts: `global`.
+
+Reads a Standard MIDI File (type 0 or type 1) into the Arrangement, as dragging it in or the Create menu's Import MIDI File does: each of the file's tracks that has notes becomes a MIDI clip. With no `track`, each becomes a new MIDI track below the last one, named as a new track is; with a `track`, the file's one track with notes goes on that MIDI track. Clips start at `at`, or the insert marker. Each clip keeps the file's leading silence, is named after its track's name (or `Track N`), carries the file's time signature, loops its whole length, and lasts from its first note to its last note-off rounded up to a whole bar. With `import_tempo`, the file's tempo and time signature come into the song as Live's "Import tempo and time signature data into Arrangement?" answer Yes does: a single-tempo file sets the song's tempo, a file whose tempo changes writes Song Tempo automation over the clip and restores the tempo at its end, and a time-signature marker is written at the clip's start and one restoring the previous signature at its end. Off (the default), the song's tempo, automation and markers are left alone. A clip placed over part of another replaces that part, so a track never plays two clips at once; when a clip on `track` ends after `at`, it's destructive as well as external. One undo step. Reads a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The Standard MIDI File to read, absolute or relative to the app's working directory. Its type 0 or type 1 tracks become clips. |
+| `at` | [`Ticks`](Command-reference-types#ticks) or null | no | Where the first clip starts, in ticks (705,600 to the quarter note). Left out, the Arrangement's insert marker. |
+| `import_tempo` | boolean | no | Whether to bring the file's tempo and time signature into the song, as Live's "Import tempo and time signature data into Arrangement?" asks. Off unless given, so an agent never changes the song's tempo by accident. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The MIDI track to put the file's clips on. Left out, each track of the file with notes gets a new MIDI track below the last one. |
+
+Result: [`MidiImportResult`](Command-reference-types#midiimportresult).
+
+#### `midi.ports`
+
+**MIDI Ports**. Permission: `read`. Contexts: `global`.
+
+Lists every MIDI input and output port the computer offers, each with its Track, Sync, and Remote switches as the Settings window's Tempo & MIDI page shows them, and the computer MIDI keyboard's state. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`MidiPortsResult`](Command-reference-types#midiportsresult).
+
+#### `midi.set_port`
+
+**Set MIDI Port**. Permission: `external`. Contexts: `global`.
+
+Changes a MIDI port's Track, Sync, and Remote switches, as the Settings window's MIDI ports table does; switches left out stay as they are. A port is open while any of its switches is on and closed when all are off. An input's notes and controllers reach tracks only while its Track switch is on; Sync and Remote are kept and act when sync and MIDI mapping are built. The port's switches are kept for the next start, and aren't part of the set or an undo step. Opens or closes a device outside Beatlayer. Fails if the computer doesn't offer the port now.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `direction` | [`PortDirection`](Command-reference-types#portdirection) | yes | Input or output. |
+| `name` | string | yes | The port's name, as `midi.ports` lists it. |
+| `remote` | boolean or null | no | Remote on or off. Left out, it stays as it is. |
+| `sync` | boolean or null | no | Sync on or off. Left out, it stays as it is. |
+| `track` | boolean or null | no | Track on or off. Left out, it stays as it is. |
+
+Result: [`PortInfo`](Command-reference-types#portinfo).
+
+#### `midi.toggle_computer_keyboard`
+
+**Computer MIDI Keyboard**. Permission: `edit`. Contexts: `global`.
+
+Switches the computer MIDI keyboard, as the Control Bar's switch and M do, to `on`, or to the other state if it's left out. While it's on, the letter keys play notes (A W S E D F T G Y H U J K O L P) to the tracks whose MIDI From is Computer Keyboard or All Ins; Z and X move its octave, C and V its velocity, and the letters it uses don't run their shortcuts unless Shift is held. Switching it off ends every note it holds. Whether it's on is kept for the next start, and isn't part of the set or an undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-MAP-003 | `M` | `M` | `global` | Turn the computer MIDI keyboard on or off | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Switch it on or off. Left out, it switches to the other state. |
+
+Result: [`KeyboardInfo`](Command-reference-types#keyboardinfo).
+
+### Area `mixer`
+
+#### `mixer.arm_exclusive`
+
+**Arm Track Exclusively**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Arms one track and disarms every other track, in one undo step, as a click on an Arm switch does while Exclusive Arm is on (Live's default). Only audio and MIDI tracks can be armed.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_arm`
+
+**Arm Track**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Arms or disarms one track for recording, leaving other tracks' arm switches as they are, so it records its input when recording starts (recording arrives in Phase 2; until then the switch is only saved). Only audio and MIDI tracks can be armed.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-013 | `C` | `C` | `track-headers` | Arm the selected tracks for recording | toggles `arm` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `arm` | boolean | yes | Whether it's armed. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_crossfade_assign`
+
+**Assign Crossfade**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Assigns a track to a side of the crossfader, as its A and B buttons under the mixer's Crossfader section do: `a`, `b`, or `none` (neither, where every track starts). A track's sides are exclusive, so assigning one releases the other; a track assigned to neither plays through at every crossfader position. Every track but Main can be assigned, and Main carries the crossfader itself (`mixer.set_crossfader`). The assignment is saved with the set, and undo releases it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track; every track but Main. |
+| `assign` | [`CrossfadeAssign`](Command-reference-types#crossfadeassign) | yes | `a`, `b`, or `none`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_crossfader`
+
+**Set Crossfader**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets the Main track's crossfader, as the Crossfader section's fader does. `position` runs from 0 (the A end) through 0.5 (the centre, where a new set starts) to 1 (the B end). Tracks assigned to A and B fade between the two ends on the default Constant Power curve: at the centre each side plays at -3 dB, at either end the near side plays at 0 dB, the far side is silent, and a track assigned to neither plays through at every position. The engine glides to the new position over 20 ms, so a move never clicks. The position is saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `position` | number from 0 to 1 | yes | The position: 0 is the A end, 0.5 the centre, 1 the B end. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_cue_mode`
+
+**Cue Switches**. Permission: `edit`. Contexts: `global`.
+
+Switches Cue mode, as the Main strip's Solo/Cue button and the Options menu's Solo Switches and Cue Switches do: with `enabled` true, every track's Solo switch becomes a Cue switch (`mixer.set_solo` sets it) that feeds the Cue Out at the Cue Volume (`mixer.set_cue_volume`) instead of silencing the other tracks, and Main plays what the activators leave. A cue-switched track is heard on the Cue Out after its devices and before its volume, pan and activator. It needs a Cue Out that shares no output channel with Main Out (`routing.set_cue_out`, `routing.set_main_out`): turning it on with an overlap is refused, and an overlap made later switches it off in effect. A new set is in Solo mode. The mode is saved with the set and is no undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether the Solo switches are Cue switches. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_cue_volume`
+
+**Set Cue Volume**. Permission: `edit`. Contexts: `global`.
+
+Sets the Preview/Cue Volume knob on Main's strip, which scales the Cue Out in Cue mode, as a linear gain from 0 (-inf dB) to 1.995 (+6 dB); 1 (0 dB) is where a new set starts. The engine glides to the new value over 20 ms. The volume is saved with the set, and each change is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `volume` | number from 0 to 1.9952623149688795 | yes | The gain: 1 is unity (0 dB, where a new set starts) and 0 silence, up to 1.995 (+6 dB). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_mute`
+
+**Activate/Deactivate Track**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Switches a track's activator: `mute` true deactivates the track, so its output and its post-fader sends are silent (its pre-fader sends still carry it), and false activates it again. Use it to silence a track without deleting it. Every track but Main has an activator.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-016 | `0` | `0` | `track-headers` | Deactivate the selected track | toggles `mute` |
+| S-TRANS-010 | `F1..F8` | `F1..F8` | `global` | Turn track 1 to 8 on or off | toggles `mute` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `mute` | boolean | yes | Whether it's muted. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_pan`
+
+**Set Track Pan**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets a track's pan from -1 (fully left) through 0 (centre) to 1 (fully right). Use it to place a track in the stereo field. Panning keeps the power constant: at the centre both channels pass at 0 dB, and fully to one side that side is 3 dB louder and the other silent.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `pan` | number from -1 to 1 | yes | The pan position, from −1 (left) through 0 (centre) to 1 (right). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_send`
+
+**Set Send Level**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets how much of a track's signal its send feeds to the return track `to`, as a linear gain from 0 (-inf dB, where every send starts) to 1 (0 dB). Use it to put a track through a return's effects, such as a shared reverb. Audio, MIDI, and group tracks have a send to every return; the return's Pre/Post switch (`mixer.set_send_tap`) decides whether the send takes the track's signal before or after its pan, volume, and activator.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The sending track. |
+| `to` | [`TrackId`](Command-reference-types#trackid) | yes | The return track the send feeds. |
+| `level` | number from 0 to 1 | yes | The level: 1 is 0 dB, 0.5 about −6 dB, and 0 sends nothing. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_send_tap`
+
+**Set Sends Pre/Post**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets a return track's Pre/Post switch, which decides where every send to that return takes its signal from each sending track: `post` (the default) after the track's pan, volume, and activator, so the send follows the fader; `pre` before them, straight after the track's devices, for a mix that ignores the faders, such as a monitor mix. Only return tracks have it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The return track. |
+| `tap` | [`SendTap`](Command-reference-types#sendtap) | yes | `pre` or `post`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_solo`
+
+**Solo Track**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Solos or unsolos one track, leaving other tracks' solo switches as they are, as a Cmd-click (Ctrl-click) on a Solo switch does; to solo one track alone, use `mixer.solo_exclusive`. While any track is soloed, only soloed tracks, the groups that hold them, and the tracks inside soloed groups are heard. Return tracks stay audible if Solo in Place is on (`mixer.set_solo_in_place`); soloing a return silences every other track's output but keeps their sends to it. In Cue mode (`mixer.set_cue_mode`) the switch is the track's Cue switch and silences nothing. Every track but Main can be soloed.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-014 | `S` | `S` | `track-headers` | Solo the selected tracks | toggles `solo` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `solo` | boolean | yes | Whether it's soloed. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_solo_in_place`
+
+**Solo in Place**. Permission: `edit`. Contexts: `global`.
+
+Switches Solo in Place, the Options menu item. On (the default in a new set), soloing an audio, MIDI, or group track keeps the return tracks audible, so the soloed track is heard with its sends' effects; off, soloing such a track silences the returns too. It doesn't change what soloing a return does. The setting is saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether soloing a track keeps the return tracks audible. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_volume`
+
+**Set Track Volume**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets a track's volume as a linear gain: 1 is unity (0 dB), 0.5 is about -6 dB (10^(dB/20) converts decibels), 2 is about +6 dB, and 0 is silence (-inf dB). Use it to balance tracks; the Main track's volume sets the song's output level. The engine glides to the new level over 20 ms, so a change never clicks. The value must be finite and at least 0.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `volume` | number, at least 0 | yes | The gain: 1 is unity (0 dB), 0.5 about −6 dB, and 0 silence. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.solo_exclusive`
+
+**Solo Track Exclusively**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Solos one track and unsolos every other track, in one undo step, as a click on a Solo switch does while Exclusive Solo is on (Live's default). Use it to hear one track on its own. To unsolo, use `mixer.set_solo` with `solo` false. Every track but Main can be soloed.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `mixer_view`
+
+#### `mixer_view.crossfader`
+
+**Mixer Crossfader**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the mixers' Crossfader section, as View > Mixer Controls > Crossfader does: under the strips, a track's A and B assign buttons and, in Main's column, the crossfader itself. Hidden in a new set. Switches unless `shown` says which. Changes only the view; the assign and the position are in the set (`mixer.set_crossfade_assign`, `mixer.set_crossfader`).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.focus`
+
+**Move Focus to Mixer**. Permission: `read`. Contexts: `arrangement`.
+
+Moves the keyboard focus to the Arrangement View's mixer, as Navigate > Mixer (Option-Shift-M) does, showing it if it's hidden: to the selected track's column, or the first track's. Left and Right then move the track selection. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-035 | `Option+Shift+M` | `Alt+Shift+M` | `arrangement` | Move focus to the mixer | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.in_out`
+
+**Mixer In/Out**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the mixers' In/Out section (input and output routing and monitoring), as View > Mixer Controls > In/Out does. Switches unless `shown` says which. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-012 | `Cmd+Option+I` | `Ctrl+Alt+I` | `global` | Show or hide the mixer's In/Out section | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.return_tracks`
+
+**Return Tracks**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the return tracks' columns in the mixers, as View > Mixer Controls > Return Tracks does. Switches unless `shown` says which. Changes only the view; the returns keep playing.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-011 | `Cmd+Option+R` | `Ctrl+Alt+R` | `global` | Show or hide the return tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.scene_tempo`
+
+**Scene Tempo and Time Signature**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the Session View's scene tempo and time signature fields, at the left of the Main track's column, as View > Scene Tempo and Time Signature does. Hidden in a new set. Switches unless `shown` says which. Changes only the view; a scene's own tempo and signature are in the set (`scene.set_tempo`, `scene.set_time_signature`).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.scroll`
+
+**Scroll Mixer**. Permission: `read`. Contexts: `global`.
+
+Scrolls a mixer's track columns sideways by `x` points (positive towards the last track), as the wheel over the mixer does. The return tracks and Main stay put. It can't scroll before the first track or past the last. Acts on the view in front unless `view` names one. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `x` | number | yes | Points to scroll sideways at 100%: positive towards the last track. |
+| `view` | [`MixerOf`](Command-reference-types#mixerof) or null | no | Which view's mixer; the view in front if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.sends`
+
+**Mixer Sends**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the mixers' Sends section (a send knob per return track), as View > Mixer Controls > Sends does. Switches unless `shown` says which. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-013 | `Cmd+Option+S` | `Ctrl+Alt+S` | `global` | Show or hide the mixer's Sends section | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.state`
+
+**Mixer View State**. Permission: `read`. Contexts: `global`.
+
+Reports what the mixers show: whether the Session View's and the Arrangement View's mixers are shown and how far each is scrolled, and which sections (In/Out, Sends, the volume strips, the return tracks) show. Track values (volume, pan, the activator, Solo, Arm, routing, sends, the crossfader assignment) are in the set; read them with the query tool: a track with `detail: "full"` returns them as the set saves them. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.toggle`
+
+**Mixer**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the mixer, as View > Mixer and the Status Bar's mixer toggle do: in the Session View under the clip slots, in the Arrangement View under the track lanes, which it splits. Acts on the view in front unless `view` names one; switches unless `shown` says which. Each view keeps its own: a new set shows the Session's and hides the Arrangement's. Changes only the view, and isn't saved with the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-014 | `Cmd+Option+M` | `Ctrl+Alt+M` | `global` | Show or hide the mixer (in the Arrangement) | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+| `view` | [`MixerOf`](Command-reference-types#mixerof) or null | no | Which view's mixer; the view in front if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.volume`
+
+**Mixer Volume**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the mixers' strips (the peak level, pan, the activator, Solo, Arm, the volume fader, and the meter), as View > Mixer Controls > Volume does. Switches unless `shown` says which. Changes only the view; the Arrangement's track headers keep their controls.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+### Area `modulation`
+
+#### `modulation.state`
+
+**Modulation State**. Permission: `read`. Contexts: `global`.
+
+Reports the parameters a track's clips and the modulators act on (all tracks' when `track` is left out): for each, the track and the parameter (a mixer control, a send, or a device's parameter), its base (what its automation, a modulator in Remote Control or its control sets), the value it played in the last block, the clip envelopes modulating it, each with its value at the play position and what it contributes, as a share of the parameter's travel, the modulator slots mapping it (`modulators`), and the modulator that holds it in Remote Control (`held_by`). A clip envelope modulates by a share: 0 to 1 for a volume or a send, which brings its level down to that share, and −1 to 1 for the rest. It reads back `clip.set_envelope_breakpoint` and the other clip envelope commands, and `modulator.map`. Changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track, or every track when left out. |
+
+Result: [`ModulationState`](#modulationstate).
+
+### Area `modulator`
+
+#### `modulator.arm_map`
+
+**Map**. Permission: `read`. Contexts: `device-view`.
+
+Lights or puts out a modulator slot's Map button, as clicking it does. While one is lit, every parameter in the set that can be mapped is tinted, and clicking one maps it to the slot (`modulator.map`); Esc, or the button again (`armed`: false), puts it out and changes nothing. Lighting a button puts out the one that was lit. It changes only the view: it isn't an undo step, and `device_view.state` reports the lit button in `armed_map`. Only a modulator has slots.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `slot` | integer from 0 to 255 | yes | The slot, from 0 to 7. |
+| `armed` | boolean or null | no | Arm (true) or disarm (false); switches if left out. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The modulator; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `modulator.map`
+
+**Map Modulator**. Permission: `edit`. Contexts: `device-view`.
+
+Maps one of a modulator's slots (`slot`, 0 to 7; the Expression Control's are 0 to 4) to a parameter, as the slot's Map button and a click on the parameter's control do. `target` is a mixer control (`volume`, `pan` or `mute`) or a send of any track, or a parameter of any device on any track, but not a parameter of the modulator itself. The slot's earlier mapping is replaced; one modulator doesn't map one parameter twice. A modulator in Remote Control can't map a parameter another modulator in Remote Control holds. A modulator driven by audio, notes or MIDI (the Envelope Follower, Envelope MIDI, Shaper MIDI and Expression Control) doesn't map another modulator's parameters, nor one on a track that feeds its own track, which would make the two tracks wait on each other. The mapping is saved with the set, goes with its target when that is deleted, and shows in the `mappings` field of the query tool's `device`. One undo step (Map Modulator).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The modulator device. |
+| `slot` | integer from 0 to 255 | yes | The slot, from 0 to 7. |
+| `target` | [`ModTarget`](Command-reference-types#modtarget) | yes | The parameter to map: a mixer control or send of any track, or a parameter of any device but the modulator's own. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `modulator.set_shape`
+
+**Edit Shape**. Permission: `edit`. Contexts: `device-view`.
+
+Replaces the breakpoint shape of a Shaper or a Shaper MIDI, as every edit of its display does (adding, moving, bending or deleting a breakpoint, making one the sustain breakpoint, Clear and the six presets). `points` lists up to 64 breakpoints in order along the cycle, each with `x` (its place, 0 to 1), `y` (the output there, 0 to 1), `bend` (of the segment starting there, from -1 to 1, 0 straight) and `sustain` (true on the Shaper MIDI's sustain breakpoint, at most one in a shape). An empty list outputs 0. One undo step (Edit Shape).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The Shaper device. |
+| `points` | array of [`ShapePoint`](Command-reference-types#shapepoint) | yes | The breakpoints, in order along the cycle (at most 64), each with its place and output from 0 to 1 and the bend of the segment starting there, from −1 to 1. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `modulator.unmap`
+
+**Unmap Modulator**. Permission: `edit`. Contexts: `device-view`.
+
+Removes the mapping of a modulator's slot (`slot`, 0 to 7; the Expression Control's are 0 to 4), as its Unmap button does: the parameter plays its own value again from the next frame. A slot with no mapping stays as it is. One undo step (Unmap Modulator).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The modulator device. |
+| `slot` | integer from 0 to 255 | yes | The slot, from 0 to 7. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `note`
+
+#### `note.add`
+
+**Add Note**. Permission: `edit`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Adds a note to a MIDI clip: pitch `key` (0 to 127; 60 is middle C), starting `start` ticks from the beginning of the clip's contents, lasting `length` ticks, with `velocity` (1 to 127; 100 unless given). With Draw Mode on, clicking the note area runs this for a note one grid step long. The new note is selected afterwards, and the edit is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `key` | integer from 0 to 255 | yes | The pitch, a MIDI key from 0 to 127; 60 is middle C. |
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the note starts, in ticks from the beginning of the clip's contents. Never negative. |
+| `length` | [`Ticks`](Command-reference-types#ticks) | yes | How long the note lasts, in ticks. Always positive. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `velocity` | integer or null | no | The velocity, from 1 to 127; 100 unless given. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.delete`
+
+**Delete Notes**. Permission: `destructive`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Deletes notes (`notes`, or the selected notes) from a MIDI clip. With Draw Mode on, clicking a note runs this. Because it removes the person's work, an agent asks first. The edit is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.move`
+
+**Move Notes**. Permission: `edit`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Moves notes (`notes`, or the selected notes) in time by `by` ticks and in pitch by `semitones`, as dragging them in the note editor does; dragging right and left runs it with `semitones` 0, and up and down snap the pitch. Nothing moves if any note would start before the clip's contents or leave the range of MIDI keys 0 to 127. The moved notes stay selected, and the whole drag is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `by` | [`Ticks`](Command-reference-types#ticks) or null | no | How far to move them in time, in ticks; negative is earlier. Give `by` or `semitones`, or both. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+| `semitones` | integer or null | no | How far to move them in pitch, in semitones; negative is lower. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.quantize`
+
+**Quantize**. Permission: `edit`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Quantises notes (`notes`, or the selected notes) to `grid`: each note moves `amount` percent of the way from its start (or its end, with `target` `note_end`) to the nearest grid line, so 100 percent lands it on the line and 50 percent halves its distance to it. The lines are laid out from each bar's start, as the note editor's grid is, and a spacing of whole bars counts bars from 1.1.1. `grid`, `target`, and `amount` left out use the Clip View's Quantize settings (`clip_view.quantize_settings`), which follow the note editor's editing grid until a grid is set. Quantising is one undo step, and the quantised notes stay selected.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-011 | `Cmd+U` | `Ctrl+U` | `note-editor` | Quantise the selected notes | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `amount` | integer or null | no | How far each note moves toward its grid line, from 0 to 100 percent. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `grid` | [`Ticks`](Command-reference-types#ticks) or null | no | The grid line spacing in ticks, over the Quantize settings. Lines are laid out from each bar's start, as the editing grid's are; a spacing of whole bars counts bars from 1.1.1. |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+| `target` | [`QuantizeTarget`](Command-reference-types#quantizetarget) or null | no | What to move toward the grid. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.ramp_value`
+
+**Ramp Note Values**. Permission: `edit`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Sets one value of notes (`notes`, or the selected notes) as a ramp, as dragging across several notes in the Clip View's lane does: the first note in the clip's order takes `from`, the last takes `to`, and those between take values evenly spaced between them (whole numbers for the whole-number fields). `field` takes the same fields and ranges as `note.set_value`; nothing changes if `from` or `to` is out of range. One note takes `from`. The edited notes stay selected, and the whole drag is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to ramp. |
+| `from` | number | yes | The value the first note takes. |
+| `to` | number | yes | The value the last note takes. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.resize`
+
+**Resize Notes**. Permission: `edit`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Moves notes' ends (`notes`, or the selected notes) by `by` ticks, as dragging a note's end in the note editor does: a positive `by` makes them longer, a negative one shorter, and every note keeps at least one tick of length. A note's start doesn't move. The resized notes stay selected, and the whole drag is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `by` | [`Ticks`](Command-reference-types#ticks) | yes | How far each note's end moves, in ticks; negative is shorter. A note keeps at least one tick of length. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.set_value`
+
+**Set Note Value**. Permission: `edit`. Contexts: `clip-view`, `note-editor`, `note-selection`.
+
+Sets one value of notes (`notes`, or the selected notes) to `value`, as dragging a note's stem in the Clip View's lane does: `field` is `velocity` (whole numbers 1 to 127), `release_velocity` (whole numbers 1 to 127), `chance` (0 to 1), or `velocity_deviation` (whole numbers -127 to 127). Nothing changes if `value` is outside the field's range. The edited notes stay selected, and the whole drag is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to set. |
+| `value` | number | yes | The value, within the field's range. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+### Area `pad`
+
+#### `pad.delete`
+
+**Delete Pad**. Permission: `destructive`. Contexts: `device-view`.
+
+Deletes the chains on a pad, with their devices and automation: one undo step (Delete Chain). Undo restores them, but because it removes the person's work an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note, 0 to 127. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.drop`
+
+**Drop on Pad**. Permission: `edit`. Contexts: `device-view`.
+
+Drops what the browser drags onto a pad. One audio file in `samples` on an empty pad makes a chain on its note holding the sampler with the file loaded (or a chain made from the pad default that Save as Default Pad saved), named after the file; on a pad with a chain it replaces the chain's sampler and sample and keeps its effects. Several files go one to a pad, rising a note each from `note` (those past note 127 are left out), or with `layer` onto that one pad as an instrument rack with a chain per file. A `device` or `preset` goes at the end of the pad's chain if it is an audio effect, at the end of its MIDI effects if it is a MIDI effect, and in place of its instrument if it is an instrument; on an empty pad each makes a chain holding it. A pad of several chains takes no drop. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note; with several samples, the first of the pads they rise from. |
+| `device` | [`NewDevice`](Command-reference-types#newdevice) or null | no | A device to drop, as `device.add` describes one. |
+| `layer` | boolean | no | With several samples, layer them on this one pad (Cmd, or Alt on Windows and Linux) rather than spread them over pads. |
+| `move_device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | A device to move onto the pad from where it is. |
+| `preset` | string or null | no | A preset file to drop. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+| `samples` | array of string | no | Audio files: one goes on the pad, several on pads rising from it. |
+
+Result: [`PadDropped`](Command-reference-types#paddropped).
+
+#### `pad.hot_swap`
+
+**Hot-Swap Pad**. Permission: `read`. Contexts: `device-view`.
+
+Makes a pad the target of hot-swap, as its Hot-Swap button does, or ends it: loading an item from the browser then lands on the pad as dropping it would (`pad.drop`). It ends the hot-swap of a device or a chain. Only a pad of one chain, or an empty one, can be the target. It changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note. |
+| `on` | boolean or null | no | Start (true) or end (false) hot-swapping the pad; switches if left out. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.hot_swap_sample`
+
+**Hot-Swap Sample**. Permission: `read`. Contexts: `device-view`.
+
+A pad's Hot-Swap Sample button: it makes the pad the hot-swap target and opens the folder of the sample its chain plays in the browser, so loading a sample replaces the pad's (one undo step each). Pressing it again, the hot-swap bar's close button, Esc, Q, or going from the browser to another view ends it. Only a pad whose chain plays a sample has one.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note. |
+| `on` | boolean or null | no | Start (true) or end (false) hot-swapping the pad; switches if left out. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.preview`
+
+**Preview Pad**. Permission: `edit`. Contexts: `device-view`.
+
+Holds a pad's Preview button, or lets it go: while it is held each of the pad's chains plays its Receive note into itself alone at velocity 100 (C3 for a chain on All Notes), through the rest of the track's chain and its mixer, whether or not the song plays. A press with no release plays until the release, so an agent that presses must release. It changes nothing in the set and isn't an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note. |
+| `on` | boolean | yes | Press (true) or release (false) the Preview button. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.rename`
+
+**Rename Pad**. Permission: `edit`. Contexts: `device-view`.
+
+Renames the chain of a pad that holds one chain: an empty name gives it the name a chain has without one. A pad of several chains can't be renamed. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note. |
+| `name` | string | yes | The new name; empty gives the name a chain has without one. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.save_default`
+
+**Save as Default Pad**. Permission: `edit`. Contexts: `device-view`.
+
+Saves the pad's chain as the default pad: a sample dropped on an empty pad afterwards makes its chain from that default, with the sample in the first sampler. The one saved last is used. A pad of one chain only. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note, 0 to 127. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.select`
+
+**Select Pad**. Permission: `read`. Contexts: `device-view`.
+
+Selects a pad, as clicking it does, and its chains in the chain list, so the devices view shows them. The selected pad is the one D switches hot-swap to. It changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note, 0 to 127. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.set_mute`
+
+**Mute Pad**. Permission: `edit`. Contexts: `device-view`.
+
+Mutes a pad, or unmutes it: it switches off the Chain Activator of each of the pad's chains (a pad of several chains mutes them all, and a mixed pad mutes the rest). One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note. |
+| `on` | boolean or null | no | Turn it on (true) or off (false); switches if left out, a mixed pad turning on. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.set_solo`
+
+**Solo Pad**. Permission: `edit`. Contexts: `device-view`.
+
+Solos a pad, or unsolos it: it sets the Solo of each of the pad's chains, and leaves every other chain's as it is. While any drum chain is soloed the rack's return chains stay audible carrying only the soloed chains' sends. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer from 0 to 255 | yes | The pad's note. |
+| `on` | boolean or null | no | Turn it on (true) or off (false); switches if left out, a mixed pad turning on. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `pad.swap`
+
+**Swap Pads**. Permission: `edit`. Contexts: `device-view`.
+
+Drags one pad onto another: each pad's chains take the other pad's note as their Receive, so the set's clips play the other sound. With `layer` (Cmd, or Alt on Windows and Linux) both pads' chains are layered on `to` as one chain holding an instrument rack of them, and `from` is left empty. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `from` | integer from 0 to 255 | yes | The pad dragged. |
+| `to` | integer from 0 to 255 | yes | The pad it's dropped on. |
+| `layer` | boolean | no | Layer both pads' chains on `to` instead (Cmd, or Alt on Windows and Linux). |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+### Area `perception`
+
+#### `perception.analyze`
+
+**Analyze Audio**. Permission: `read`. Contexts: `global`.
+
+Measures audio and reports numbers with units: loudness (integrated, momentary and short-term LUFS, loudness range in LU, true peak in dBTP, as ITU-R BS.1770-4 and EBU R 128 define them), sample peak and RMS in dBFS, the level in each octave band from 31.5 Hz to 16 kHz, the tempo in BPM, the key, and when transients start. Give `preview` to measure a preview, or a range (`start`, `length`, and `track`, as for `perception.preview`) to render one for the analysis, up to ten minutes. `measure` picks what to measure; left out, everything. Tempo and key are estimates from the audio, not the set's settings. A range renders as `perception.preview` does, refused likewise while the transport plays a set with a CLAP plug-in. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `length` | [`Ticks`](Command-reference-types#ticks) or null | no | How long the range is, in ticks (705,600 to the quarter note, so a 4/4 bar is 2,822,400). Left out, to the end of the time selection, or without one to the end of the set's last clip. |
+| `measure` | array or null | no | What to measure. Left out, everything. |
+| `preview` | integer or null | no | A preview to analyse, by the ID `perception.preview` gave. Left out, the range below is rendered for the analysis (up to ten minutes). |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Without `preview`: where the range starts, as ticks from 1.1.1 or bar.beat.sixteenth text such as `"9.1.1"`. Left out, the start of the Arrangement's time selection, or 1.1.1 without one. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | One track to hear on its own, as it sounds soloed: through its group tracks and the Main track, with the returns its sends reach while Solo in Place is on. Left out, the whole mix: the Main output. |
+
+Result: [`AnalyzeResult`](Command-reference-types#analyzeresult).
+
+#### `perception.capture_view`
+
+**Capture View**. Permission: `read`. Contexts: `global`.
+
+Captures one of the app's views as a PNG image, as the person sees it, for a model that reads images: the whole `window`, the `arrangement` or `session` view, the `mixer`, the `browser`, the `detail` area (Clip or Device View), or the `settings` window. The view must be on screen. The image is scaled to fit `max_size` pixels. Only the agent API's `capture_view` tool returns the image, and only while the app's window is open: headless (`bl-cli mcp`) there's no window to capture. Changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `view` | [`View`](Command-reference-types#view) | yes | The view to capture. It must be on screen: the main window shows the Arrangement or the Session View, and the browser, the mixer, and the Settings window only while they're open. |
+| `max_size` | integer or null | no | The longest side of the image, in pixels, from 256 to 4,096: a larger capture is scaled down to fit. Left out, 1,568. |
+
+Result: [`CaptureResult`](Command-reference-types#captureresult).
+
+#### `perception.preview`
+
+**Preview Audio**. Permission: `read`. Contexts: `global`.
+
+Renders a short audio preview of a range of the set, offline, through the engine that exports, and keeps it as a WAV file for you to listen to: the agent API's `preview` tool returns it as audio, and `uri` reads it as a resource. The range is `start` and `length` if given, otherwise the Arrangement's time selection, otherwise the whole set; it plays straight through, without the loop, and is cut to its first 30 seconds. `track` previews one track as it sounds soloed; left out, the whole mix. 16-bit stereo at 48 kHz is about 190 KB a second: a lower `sample_rate` makes it smaller. Plug-in devices render through the plug-ins the engine plays, lent to the render, so while the transport plays a set with a CLAP plug-in the preview is refused (run `transport.stop` first); otherwise rendering doesn't stop or disturb playback. The last 4 previews are kept, for `perception.analyze`. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `bit_depth` | one of `16`, `24`, `32` | no | Bits per sample: 16 (the default, with triangular dither), 24, or 32 (floating point). |
+| `length` | [`Ticks`](Command-reference-types#ticks) or null | no | How long the range is, in ticks (705,600 to the quarter note, so a 4/4 bar is 2,822,400). Left out, to the end of the time selection, or without one to the end of the set's last clip. |
+| `sample_rate` | integer or null | no | The preview's sample rate in hertz, from 8,000 to 192,000. Left out, the engine's rate. A lower rate makes a smaller file. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the range starts: ticks from 1.1.1, or bar.beat.sixteenth text such as `"9.1.1"`. Left out, the start of the Arrangement's time selection, or 1.1.1 without one. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | One track to hear on its own, as it sounds soloed: through its group tracks and the Main track, with the returns its sends reach while Solo in Place is on. Left out, the whole mix: the Main output. |
+
+Result: [`PreviewResult`](Command-reference-types#previewresult).
+
+### Area `plugin`
+
+#### `plugin.info`
+
+**Plug-In Info**. Permission: `read`. Contexts: `device-view`.
+
+Reports what a plug-in device's plug-in is doing: its ID and file, whether it's running, the latency it reports in frames, what went wrong if anything, whether its editor window can open, is open, and is shown (a hidden window stays open), and its parameters' values as it reports them. Changes nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`PluginInfo`](#plugininfo).
+
+#### `plugin.list`
+
+**List Plug-Ins in the Set**. Permission: `read`. Contexts: `global`.
+
+Lists every plug-in the set uses, grouped by plug-in: its format, its identifier, name, the file the set says it came from, its vendor and version when the scanner knows them, the devices and tracks that use it, and whether this machine has it (missing when the scanner hasn't seen it, or says why it is blocklisted). Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SetPluginList`](Command-reference-types#setpluginlist).
+
+#### `plugin.load`
+
+**Load Plug-In**. Permission: `external`. Contexts: `global`, `device-view`.
+
+Loads a plug-in from its file or bundle (`path`: a `.clap` file, or a `.vst3` bundle or module) and adds it as a device, as `device.add` adds one: to the selected track (or `track`), at `index` or where its role goes, selected, one undo step (Insert Device). `plugin` picks one of the file's plug-ins by its ID (CLAP's, or a VST3 class ID); the first if left out. Its parameters become the device's, which `device.parameters` lists and `device.set_param` and automation change. The plug-in's code runs inside Beatlayer, so load only plug-ins you trust. The scanner (`plugin.scan`) lists the plug-ins on this machine; this command still loads one by its path.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The plug-in's file or bundle (`.clap`, or `.vst3` for VST3). |
+| `index` | integer or null | no | Where it goes in the chain; as `device.add` places it if left out. |
+| `plugin` | string or null | no | Which of the file's plug-ins, by its ID; the first if left out. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track; the selected track if left out. |
+
+Result: [`PluginLoaded`](Command-reference-types#pluginloaded).
+
+#### `plugin.load_au`
+
+**Load Audio Unit**. Permission: `external`. Contexts: `global`, `device-view`.
+
+Loads the Audio Unit with the given component description — its `type`, `subtype`, and `manufacturer`, four characters each, such as Apple's `aufx`, `dely`, `appl` for AUDelay — and adds it as a device, as `device.add` adds one: to the selected track (or `track`), at `index` or where its role goes, selected, one undo step (Insert Device). Its parameters become the device's, which `device.parameters` lists and `device.set_param` and automation change; its own state is saved with the set. Audio Units are macOS only: on Windows and Linux this fails with that reason. Its own editor window opens from `plugin.show_window`, as a CLAP plug-in's does, and a change made in it is one undo step. The unit's code runs inside Beatlayer, so load only units you trust.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes | The component's type, four characters: `aufx` for an effect, `aumu` or `augn` for an instrument, `aumi` for a MIDI effect. |
+| `subtype` | string | yes | The component's subtype, four characters, such as `dely` for Apple's AUDelay. |
+| `manufacturer` | string | yes | The component's manufacturer, four characters, such as `appl` for Apple's units. |
+| `index` | integer or null | no | Where it goes in the chain; as `device.add` places it if left out. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track; the selected track if left out. |
+
+Result: [`PluginLoaded`](Command-reference-types#pluginloaded).
+
+#### `plugin.rescan`
+
+**Rescan Plug-Ins**. Permission: `external`. Contexts: `global`, `device-view`.
+
+Scans the plug-ins in `paths` (or each format's system plug-in folders) again, ignoring the cache and clearing the blocklist for them, as the Rescan button does. Returns `plugin.scan`'s report; with `background`, returns at once and the browser lists what was found when the scan is done.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `background` | boolean | no | Scan the system folders in the background and return at once, with an empty report, as the Settings window's Rescan button does; the browser lists what was found when it's done. |
+| `paths` | array or null | no | The files or folders to scan; each format's system plug-in folders if left out. |
+
+Result: [`PluginScan`](#pluginscan).
+
+#### `plugin.scan`
+
+**Scan Plug-Ins**. Permission: `external`. Contexts: `global`, `device-view`.
+
+Finds the plug-ins installed on this machine and describes each one: its format, its file, its identifier, name, vendor, version, and role in a chain. Scans the files or folders in `paths` for every hosted format, or, when `paths` is left out, the system plug-in folders of CLAP and of the formats the Plug-Ins settings switch on (`plugin.settings`: `vst3_system_folders`, and on macOS `use_audio_units_v2`). The app also runs this at start, in the background, and when one of those switches turns on. Each one is loaded in a separate process with a timeout, so a plug-in that crashes or hangs is put on a blocklist with the reason instead of taking Beatlayer down; a file whose size and modification time are unchanged is answered from the cache. Reads plug-in files outside the project, so an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `background` | boolean | no | Scan the system folders in the background and return at once, with an empty report, as the Settings window's Rescan button does; the browser lists what was found when it's done. |
+| `paths` | array or null | no | The files or folders to scan; each format's system plug-in folders if left out. |
+
+Result: [`PluginScan`](#pluginscan).
+
+#### `plugin.set_panel_param`
+
+**Set Plug-In Panel Parameter**. Permission: `edit`. Contexts: `device-view`.
+
+Sets which of a plug-in device's own parameters a panel knob shows (D19): `index` is the knob, 0 for the first and up to seven, and `param` the parameter, or null to restore the knob to the plug-in's parameter at that place. The mapping is remembered per plug-in, so another device of the same plug-in keeps it, and it changes only the view: it isn't an undo step. Returns the Device View's state.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `index` | integer, at least 0 | yes | The knob, 0 for the first (leftmost) and up to [`PANEL_KNOBS`] − 1. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `param` | [`ParamId`](Command-reference-types#paramid) or null | no | The parameter it shows, from the plug-in's own; `null` restores the knob to the plug-in's parameter at that place. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `plugin.set_window`
+
+**Set Plug-In Window Place**. Permission: `read`. Contexts: `device-view`.
+
+Records where a plug-in device's editor window sits and how big it is, in points (`frame`): its place is saved with the set beside the document, so moving or resizing a window is never an undo step. A plug-in window reopens where it was left. Returns `plugin.info`'s report.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `frame` | [`WindowFrame`](Command-reference-types#windowframe) | yes | Where its window sits and how big it is, in points. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`PluginInfo`](#plugininfo).
+
+#### `plugin.settings`
+
+**Plug-In Settings**. Permission: `edit`. Contexts: `global`.
+
+Reads or changes how the browser shows plug-ins (IMP-07): `hidden` is the plug-ins to hide, as `format/plugin_id` keys; `show_hidden` whether hidden plug-ins still show; and `format_preference` the format to prefer when a plug-in exists in several. Also the Plug-In Sources switches of Settings ▸ Plug-Ins: `use_audio_units_v2`, `use_audio_units_v3` and `vst3_system_folders`, all off in a new install; the browser lists a format's plug-ins only while its switch is on (CLAP has none and is always listed), and turning one on scans that format in the background. Fields left out are unchanged. Returns the settings. A set that uses a hidden plug-in still loads it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `format_preference` | [`PluginFormat`](Command-reference-types#pluginformat) or null | no | The format to prefer when a plug-in exists in several. |
+| `hidden` | array or null | no | The hidden plug-ins to remember, as `format/plugin_id` keys (IMP-07); empty hides none. |
+| `show_hidden` | boolean or null | no | Whether the browser shows hidden plug-ins. |
+| `use_audio_units_v2` | boolean or null | no | Use Audio Units v2 (Settings ▸ Plug-Ins): scan and list Audio Units on macOS. Turning it on scans them. |
+| `use_audio_units_v3` | boolean or null | no | Use Audio Units v3 (Settings ▸ Plug-Ins). Kept; app-extension Audio Units aren't scanned yet. |
+| `vst3_system_folders` | boolean or null | no | Use VST3 Plug-In System Folders (Settings ▸ Plug-Ins): scan and list the VST3 plug-ins in the format's system folders. Turning it on scans them. |
+
+Result: [`PluginSettings`](#pluginsettings).
+
+#### `plugin.show_window`
+
+**Show Plug-In Window**. Permission: `read`. Contexts: `device-view`.
+
+Opens or closes a plug-in device's editor, as the device's title bar button does; switches unless `shown` says which. On Windows and Linux the editor opens in a window Beatlayer owns, with the plug-in's own view embedded into it; on macOS, and for a plug-in that won't embed, in a floating window of the plug-in's own. An open window follows View ▸ Plug-In Windows and Auto-Hide Plug-In Windows, which hide and show it without closing it. It changes only the view: it isn't an undo step. Returns `plugin.info`'s report.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `shown` | boolean or null | no | Open (true) or close (false) the window; switches if left out. |
+
+Result: [`PluginInfo`](#plugininfo).
+
+### Area `rack`
+
+#### `rack.move_pads`
+
+**Move the Pads**. Permission: `read`. Contexts: `device-view`.
+
+Moves the sixteen notes a drum rack's pad view shows (the rack in focus, or `rack`): to `first` (a note, rounded down to a row), or by `groups` of sixteen notes and `rows` of four from where it is, as dragging the overview's selector, or Up and Down with Cmd (Alt on Windows and Linux) for a row, do. The view stays within notes 0 to 127. It changes only the view: it isn't an undo step, and the set keeps which notes show (`device_view.state`, the rack's `pads.first`).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `first` | integer or null | no | Show the sixteen notes from here (rounded down to a row); the view moves by `groups` and `rows` from where it is if left out. |
+| `groups` | integer or null | no | How many groups of sixteen notes to move up (positive) or down. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The drum rack; the selected device if left out. |
+| `rows` | integer or null | no | How many rows of four notes to move up or down. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `rack.set_auto_select`
+
+**Auto Select**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a rack's Auto Select, the selected device's or `rack`'s: while it is on, the chain list selects every chain that is processing, which the engine publishes after each block: in an instrument or MIDI effect rack each chain a held note reached, in an audio effect rack each chain whose chain select zone holds the chain selector's value. The devices view follows. It changes only the view: neither the switch nor the selections it makes are undo steps, and the set keeps the switch.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Switch on (true) or off (false); switches if left out. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `rack.set_view`
+
+**Show or Hide a Rack's View**. Permission: `edit`. Contexts: `device-view`.
+
+Shows or hides one of the views of a rack, the selected device or `rack`: the Macro Controls, the chain list (View > Show Chains and Hide Chains) or the selected chain's devices. With every view hidden the rack folds into its view column. It changes only the view: it isn't an undo step, and the set keeps which views each rack shows.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-012 | `Plus` | `Plus` | `device-view` | Show the selected rack's chain list | fixes `shown` = `true`; fixes `view` = `"chain_list"` |
+| S-DEV-013 | `Minus` | `Minus` | `device-view` | Hide the selected rack's chain list | fixes `shown` = `false`; fixes `view` = `"chain_list"` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `view` | [`RackView`](Command-reference-types#rackview) | yes | The view. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+| `shown` | boolean or null | no | Show (true) or hide (false); switches if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `rack.set_zone_editor`
+
+**Show a Rack's Zone Editor**. Permission: `edit`. Contexts: `device-view`.
+
+Shows the zone editor of a rack, the selected device or `rack`, beside its chain list: `editor` is `key` (the Key button), `velocity` (Vel) or `select` (Chain); an audio effect rack has only `select`, and a drum rack none. Leaving `editor` out, or null, hides it (Hide). It changes only the view: it isn't an undo step, and the set keeps which editor each rack shows.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `editor` | [`ZoneKind`](Command-reference-types#zonekind) or null | no | The editor to show: `key`, `velocity` (the Vel button) or `select` (the Chain button). None, or left out, is Hide. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `rack.switch_hot_swap_target`
+
+**Switch Hot-Swap Target**. Permission: `read`. Contexts: `global`.
+
+While a drum rack is being hot-swapped, switches the target between the rack and the rack's last selected pad, as D does; with a pad the target an item loaded from the browser lands on the pad. It changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-007 | `D` | `D` | `global` | Switch between a Drum Rack and its last selected pad | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+### Area `routing`
+
+#### `routing.set_cue_out`
+
+**Set Cue Out**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets Main's Cue Out, the audio interface's output channels the cue mix goes to, as Main's In/Out section does: `channel` is a stereo pair of the interface's outputs, counted from 1; the default is the first pair, 1/2. It carries the cue mix once cue mode is built (a later package); the choice is kept and saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `channel` | [`Channel`](Command-reference-types#channel) | yes | The pair: its first channel, counted from 1. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `routing.set_input`
+
+**Set Input**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets where an audio or MIDI track takes its input from, as the In/Out section's Audio From or MIDI From chooser and its channel do. An audio track can take `external` (Ext. In, the audio interface's inputs, with a `channel`: a single channel (`{ "type": "mono", "channel": 3 }`) or a stereo pair (`{ "type": "pair", "channel": 3 }`, the pair 3/4), counted from 1), `resampling` (the Main output, for recording the mix; the track's own output and sends are then silent so it can't feed back), `none`, or `track` with another audio track, a group, a return track, or Main and a `tap`: `pre_fx` (before its devices), `post_fx` (after its devices, before its mixer), or `post_mixer` (its output, the default). A MIDI track can take `all_ins` (every MIDI input whose Track switch is on in the settings, and the computer MIDI keyboard), `computer_keyboard`, `port` with the port's `name` as the MIDI settings list it, `none`, or another MIDI track (which carries MIDI once MIDI playback is built). `channel` is 1 to 16 to take only that channel, or null (the default) for All Channels; only a port input has one. The input is heard only while the track monitors it (`routing.set_monitor`). A routing may make a loop, as in Live; the engine plays the routing that closes it as silence.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `input` | [`Input`](Command-reference-types#input) | yes | The input. |
+| `channel` | integer or null | no | The MIDI channel to take, 1 to 16, or `null` (or nothing) for All Channels. Only a MIDI port input has a channel. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `routing.set_main_out`
+
+**Set Main Out**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets Main's Main Out, the audio interface's output channels the Main mix goes to, as Main's In/Out section does: `channel` is a stereo pair of the interface's outputs (`{ "type": "pair", "channel": 3 }` is the pair 3/4), counted from 1. The default is the first pair, 1/2.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `channel` | [`Channel`](Command-reference-types#channel) | yes | The pair: its first channel, counted from 1 (`{ "type": "pair", "channel": 3 }` is 3/4). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `routing.set_midi_output`
+
+**Set MIDI Output**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets where a MIDI track's MIDI goes, as its MIDI To chooser does: another MIDI track (give its ID; it arrives at its Track In), an output port (`{ "name": "Synth", "channel": 1 }`: the port's name as `midi.ports` lists it, with its Track switch on, and the channel to send on, 1 to 16), or `null` for No Output (a new MIDI track's). A track sends to a port the notes and controller, pitch bend and pressure messages that reach the end of its device chain (a track with an instrument sends none, the instrument playing them), at the moment their frame is heard at the audio interface's output; it keeps a missing port's name and sends again when the port returns. Choosing a port takes channel 1.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The MIDI track. |
+| `to` | [`MidiTo`](Command-reference-types#midito) or null | no | Another MIDI track (its ID), an output port with its channel (`{ "name": "Synth", "channel": 1 }`), or `null` (or nothing) for No Output. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `routing.set_monitor`
+
+**Set Monitor**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets an audio or MIDI track's Monitor switch: `in` always plays the track's input through its devices and silences its clips, `auto` plays the input while the track is armed, and `off` never plays it. A new track is `auto`. Use `in` to hear another track routed into this one.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `monitor` | [`Monitor`](Command-reference-types#monitor) | yes | `in`, `auto`, or `off`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `routing.set_output`
+
+**Set Output**. Permission: `edit`. Contexts: `session`, `arrangement`.
+
+Sets where a track's audio goes, as the In/Out section's Audio To chooser does: `default` (Main, or the group the track is in), `main` (Main, even from inside a group), `track` with another audio track (its input, heard while that track monitors it) or the track's own group, `sends_only` (only through its sends to the return tracks), or `external` (Ext. Out: the track plays on the audio interface's output channels, a single channel or a stereo pair, the first pair by default, and not into Main). Audio, group, and return tracks take any of these. A routing may make a loop, as in Live; the engine then plays the routing that closes the loop as silence.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `output` | [`Output`](Command-reference-types#output) | yes | The output. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `scene`
+
+#### `scene.create`
+
+**Insert Scene**. Permission: `edit`. Contexts: `session`.
+
+Inserts a new empty scene at `index` among the scenes, as Create ▸ Insert Scene (Cmd+I) does: it holds an empty slot in every audio and MIDI track. A new set opens with eight scenes. `id` must be a new ID the project has issued for it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `id` | [`SceneId`](Command-reference-types#sceneid) | yes | The new scene's ID. |
+| `index` | integer, at least 0 | yes | Where it goes among the scenes, from 0 to the number of scenes. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `scene.delete`
+
+**Delete Scene**. Permission: `destructive`. Contexts: `session`.
+
+Deletes a scene, and the clips in its slots with it; the clips in the other scenes stay. Undo restores everything it deleted, but because it removes the person's work an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `scene.duplicate`
+
+**Duplicate Scene**. Permission: `edit`. Contexts: `session`.
+
+Copies a scene and the clips in its slots into a new scene directly after it, as Edit ▸ Duplicate does. `clips` lists every track that holds a clip in the scene, each with the new ID its copy takes; each copy is an independent clip. A scene whose slots are all empty copies no clips. `id` must be a new ID the project has issued for it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+| `id` | [`SceneId`](Command-reference-types#sceneid) | yes | The new scene's ID. |
+| `clips` | array of pair of [`TrackId`](Command-reference-types#trackid) and [`ClipId`](Command-reference-types#clipid) | yes | Each track that holds a clip in the scene, with the new ID its copy takes, each track once. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `scene.move`
+
+**Move Scene**. Permission: `edit`. Contexts: `session`.
+
+Moves a scene to `index` among the scenes, with the clips in its slots, as dragging a scene does. The index counts positions after the scene is taken out of its current place, so moving a scene down past its neighbour is its current index plus one.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+| `index` | integer, at least 0 | yes | Where it goes among the scenes. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `scene.rename`
+
+**Rename Scene**. Permission: `edit`. Contexts: `session`.
+
+Renames a scene. A name may be empty: a scene without a name shows its number, which is its position.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+| `name` | string | yes | The new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `scene.set_follow_actions`
+
+**Set Scene Follow Actions**. Permission: `edit`. Contexts: `session`.
+
+Changes a scene's follow actions, as the Scene View does: what the scene does after it was launched, over the scenes as a clip's do over its track's slots. `enabled` is the Follow Action switch; `action_a` and `action_b` are one of `no_action`, `stop`, `play_again`, `previous`, `next`, `first`, `last`, `any`, `other` and `jump`; `chance_a` is action A's chance in whole percent, 0 to 100, and action B has the rest; `jump_a` and `jump_b` are the slot (scene) numbers Jump goes to, 1 up to the number of scenes, and 0 for none, where Jump stops the scene; `linked` is Longest (on by default): the follow time is the multiplier times the scene's longest clip; off: `time`; `multiplier` is the Linked multiplier, a whole number from 1; and `time` is the Unlinked follow time in ticks, from a sixteenth (a bar is 2822400 ticks in 4/4). Fields left out stay as they are, and a number past its limit is held at the limit. One undo step. The defaults are off, A Next, B No Action, 100 %, Linked, 1x, one bar. While the song plays the action runs when the follow time has passed after the scene started, and the global switch (`session.set_follow_actions_enabled`) must be on.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+| `action_a` | [`FollowAction`](Command-reference-types#followaction) or null | no | Action A. |
+| `action_b` | [`FollowAction`](Command-reference-types#followaction) or null | no | Action B. |
+| `chance_a` | integer or null | no | The chance of action A in whole percent, 0 to 100; B has the rest. |
+| `enabled` | boolean or null | no | The Follow Action switch. |
+| `jump_a` | integer or null | no | The slot (scene) number action A's Jump goes to: 1 up to the number of scenes, and 0 for none. |
+| `jump_b` | integer or null | no | The slot (scene) number action B's Jump goes to. |
+| `linked` | boolean or null | no | Linked (on a scene, Longest) or Unlinked. |
+| `multiplier` | integer or null | no | The Linked multiplier, a whole number from 1. |
+| `time` | [`Ticks`](Command-reference-types#ticks) or null | no | The Unlinked follow time in ticks, from a sixteenth. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `scene.set_tempo`
+
+**Set Scene Tempo**. Permission: `edit`. Contexts: `session`.
+
+Gives a scene a tempo, from 20 to 999 BPM, that launching the scene sets for the set, as the Tempo field in the Main column and the Scene View does. `tempo` left out or null switches the scene's tempo off, as double-clicking the field or Return to Default does, so launching it leaves the set's tempo as it is. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+| `tempo` | [`Bpm`](Command-reference-types#bpm) or null | no | The tempo, or `None` for none of its own. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `scene.set_time_signature`
+
+**Set Scene Time Signature**. Permission: `edit`. Contexts: `session`.
+
+Gives a scene a time signature that launching the scene sets for the set, as the Signature field in the Main column and the Scene View does: a numerator from 1 to 99 over a denominator of 1, 2, 4, 8, or 16. `signature` left out or null switches the scene's signature off, so launching it leaves the set's signature as it is. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+| `signature` | [`TimeSignature`](Command-reference-types#timesignature) or null | no | The signature, or `None` for none of its own. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `session`
+
+#### `session.back_to_arrangement`
+
+**Back to Arrangement**. Permission: `read`. Contexts: `global`.
+
+Returns every track to the Arrangement, as the Back to Arrangement button and F10 do. A Session clip that started has taken its track over from the Arrangement, and stays so after it stops, until this runs. It stops every track's Session clips at once, not on the launch quantisation grid, and drops launches and stops still queued; the Arrangement plays again from the playhead and the transport keeps running. It changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRANS-009 | `F10` | `F10` | `global` | Return every track to the Arrangement (Back to Arrangement) | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `session.back_to_arrangement_track`
+
+**Back to Arrangement (Track)**. Permission: `read`. Contexts: `global`.
+
+Returns one track to the Arrangement, as the button in the track's Arrangement header does: its Session clip stops at once, a launch or a stop still queued on it is dropped, and its Arrangement clips play again from the playhead. Other tracks are not touched, and the transport keeps running. A track nothing took over just keeps playing its Arrangement. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+
+Result: nothing (`null`).
+
+#### `session.capture_and_insert_scene`
+
+**Capture and Insert Scene**. Permission: `edit`. Contexts: `session`.
+
+Inserts a new scene holding copies of the clips that are playing, each in its own track's slot, as Create > Capture and Insert Scene (Cmd-Shift-I, Ctrl-Shift-I) does, and the playing clips carry on in the copies without a break. The scene goes after the scene launched last, or after the selected scene when none has been launched since the set opened, and its tempo and time signature are set to the ones in force now. With nothing playing it inserts an empty scene with the same tempo and signature, and launches nothing. One undo step. The playing clips are the engine's, so it needs an engine that runs.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-009 | `Cmd+Shift+I` | `Ctrl+Shift+I` | `session` | Capture the playing clips into a new scene | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.copy_clip_to_slot`
+
+**Copy Clip to Slot**. Permission: `edit`. Contexts: `session`.
+
+Copies a clip into a track's Session slot at `scene`, as Option-dragging (Ctrl on Windows and Linux) a clip between slots does. The target slot must be empty and the clip's data must match the track. The copy gets its own ID. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip to copy. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot it goes in. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it goes in. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.create_follow_action_chain`
+
+**Create Follow Action Chain**. Permission: `edit`. Contexts: `session`.
+
+Chains the selected slots' clips, as the clip menu's Create Follow Action Chain (Cmd+Shift+Enter) does, a chain for each track in scene order: every clip gets Follow Action on, A Next at 100 %, B No Action and Linked 1x, so each launches the one after it when it ends. Where the next clip of the selection isn't the next slot, the clip gets A Jump to its slot instead, and the last clip jumps to the first, so the chain loops within the selection. Loop switches don't change. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-014 | `Cmd+Shift+Enter` | `Ctrl+Shift+Enter` | `session` | Create a follow action chain from the selected clips | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.deactivate`
+
+**Deactivate Clips**. Permission: `edit`. Contexts: `session`.
+
+Switches the selected slots' clips off, or back on when they're all off, as pressing 0 does: a deactivated clip stays in place but doesn't play. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-018 | `0` | `0` | `session` | Deactivate the selected clip | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.delete`
+
+**Delete in the Session View**. Permission: `destructive`. Contexts: `session`.
+
+Deletes the Session View's selection: the clips in the selected slots, or the selected scenes with the clips in their slots. Destructive, so an agent asks first. One undo step.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.drop_files`
+
+**Drop Files into a Slot**. Permission: `external`. Contexts: `session`.
+
+Puts audio files dropped from the browser, Finder, or Explorer into the Session slot at `track` and `scene`, as dropping them on a slot does: one after another down that track's scenes, or, with `spread` (Cmd, Ctrl on Windows and Linux, held while dropping), across the tracks at `scene`. Each target slot must be empty. Each file becomes a Session clip of its length, starting at the clip's beginning. One undo step. Reads the files, outside the project, and registers them so the set keeps them.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `paths` | array of string | yes | The files' paths, in the order dropped. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot they go in. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot the first one goes in. |
+| `spread` | boolean | no | With the command modifier (Cmd, Ctrl on Windows and Linux) held, spread them across the tracks instead of down the scenes. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.duplicate_scene`
+
+**Duplicate Scene**. Permission: `edit`. Contexts: `session`.
+
+Copies the selected scene and the clips in its slots into a new scene directly after it, as Edit > Duplicate does. Each copied clip is independent. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) or null | no | The scene; the selected one when left out. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.focus`
+
+**Move Focus to the Session View**. Permission: `read`. Contexts: `global`.
+
+Shows the Session View if the Arrangement View is in front, and moves the keyboard focus to it, as Navigate > Session View (Option-1, Alt-1) does, so its shortcuts apply. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-002 | `Option+1` | `Alt+1` | `global` | Move focus to the Session View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`SessionViewState`](Command-reference-types#sessionviewstate).
+
+#### `session.insert_empty_midi_clip`
+
+**Insert Empty MIDI Clip**. Permission: `edit`. Contexts: `session`.
+
+Makes an empty one-bar MIDI clip in an empty MIDI slot, as Insert Empty MIDI Clip (Cmd-Shift-M, Ctrl-Shift-M) and double-clicking an empty MIDI slot do. The slot is the selected one, or the one `track` and `scene` name. The clip is one bar in the time signature in force at its start. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-007 | `Cmd+Shift+M` | `Ctrl+Shift+M` | `session` | Insert an empty MIDI clip | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) or null | no | The scene; the selected slot's when left out. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track; the selected slot's when left out. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.insert_scene`
+
+**Insert Scene**. Permission: `edit`. Contexts: `session`.
+
+Inserts a new, empty scene at `index` among the scenes, as Create > Insert Scene (Cmd-I, Ctrl-I) does; below the selection when `index` is left out. It holds an empty clip slot in every audio and MIDI track. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-008 | `Cmd+I` | `Ctrl+I` | `session` | Insert a scene | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `index` | integer or null | no | Where it goes among the scenes, from 0 to the number of scenes; below the selection when left out. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.larger_quantization`
+
+**Larger Launch Quantization**. Permission: `read`. Contexts: `session`.
+
+Moves the global launch quantisation one step larger up the Quantization Menu's list: none, 8 bars, 4 bars, 2 bars, 1 bar, 1/2, 1/2T, 1/4, 1/4T, 1/8, 1/8T, 1/16, 1/16T, 1/32. Cmd+2 with the Session View focused, and Options ▸ Larger Launch Quantization. The largest step stays. Saved with the set, and no undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-025 | `Cmd+2` | `Ctrl+2` | `session` | Make launch quantisation larger | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`LaunchSettings`](Command-reference-types#launchsettings).
+
+#### `session.launch`
+
+**Launch Clip**. Permission: `read`. Contexts: `session`.
+
+Launches the clip in a track's Session slot at `scene`, as clicking the slot's launch button does. While the song plays the clip starts on the next line of the global launch quantisation grid, and until then the slot reads `queued`; while it's stopped the transport starts at once from the Arrangement position and the clip starts with it. A clip already playing on that track stops where the new one starts. The clip's launch mode (`clip.set_launch_mode`) says what the press does next: a Trigger, Gate or Repeat clip that already plays restarts on the grid, and a Toggle clip that plays is queued to stop. A Gate or Repeat clip stops when `session.release` follows. The engine publishes the slots' states with the playhead, so the UI can draw them. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot it is. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it is. |
+
+Result: nothing (`null`).
+
+#### `session.launch_scene`
+
+**Launch Scene**. Permission: `read`. Contexts: `session`.
+
+Launches every clip of the scene at `scene`, as clicking the scene's launch button does: all of them start on one line of the launch quantisation grid, as one launch, so a scene's clips play together. While the song is stopped the transport starts at once. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene. |
+
+Result: nothing (`null`).
+
+#### `session.launch_selected`
+
+**Launch the Selected Clips and Scenes**. Permission: `read`. Contexts: `session`.
+
+Launches every selected slot that holds a clip and every selected scene, as Enter does in the Session View: each runs `session.launch` or `session.launch_scene`, so it waits for the launch quantisation grid while the song plays and starts the transport at once while it's stopped. A selected empty slot is skipped. Select a slot or a scene first. It changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-001 | `Enter` | `Enter` | `session` | Launch the selected clip, slot or scene | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `session.overdub`
+
+**Overdub Slot**. Permission: `external`. Contexts: `session`.
+
+Records the notes an armed MIDI track plays into the MIDI clip that is playing in the slot (`track`, `scene`), a loop pass at a time: each pass adds its notes to the clip and is one undo step. A clip that does not loop overdubs until it ends. Launch the clip first; audio clips are never overdubbed. Ends like any recording: `session.stop_recording`, or `session.record` again, which pauses the overdub while the clip plays on. Recording captures input devices, so the person is asked first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot it is. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it is. |
+
+Result: [`RecordingStarted`](Command-reference-types#recordingstarted).
+
+#### `session.record`
+
+**Record to Session**. Permission: `external`. Contexts: `global`, `session`.
+
+The Session Record button (Playback ▸ Record to Session, Cmd+Shift+F9; Ctrl+Shift+F9 on Windows and Linux). Records every armed track into the Session View: a MIDI track whose clip is playing overdubs it, one note pass at a time; any other armed track records a new clip into the selected scene's slot if it is empty, else into the next empty slot below it on that track, and a scene is inserted at the end when there is none. The recording starts on the next line of the launch quantisation grid while the song plays, and from the playhead, after any count-in, while it is stopped, which starts the transport. The clip exists from the start and grows as it records. While a recording is under way the command ends it instead, as pressing the button again does: the new clips play on as loops from the next grid line. Audio goes to the project's Samples/Recorded/; the set must have been saved. Recording captures input devices, including a microphone, so the person is asked first. To end a recording without asking, run `session.stop_recording`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-012 | `Cmd+Shift+F9` | `Ctrl+Shift+F9` | `session` | Record into the Session View | runs it |
+| S-TRANS-008 | `Cmd+Shift+F9` | `Ctrl+Shift+F9` | `global` | Record into the Session View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`RecordingStarted`](Command-reference-types#recordingstarted).
+
+#### `session.record_slot`
+
+**Record into Slot**. Permission: `external`. Contexts: `session`.
+
+The Clip Record button in an empty slot of an armed track: records a new clip into that slot (`track`, `scene`), starting on the next grid line, or from the playhead with the transport stopped. The track must be armed and the slot empty: a slot with a clip has a launch button instead, which `session.launch` presses. The clip exists from the start and grows as it records; `session.launch` on the recording slot, or `session.stop_recording`, ends the recording and loops the clip, and `session.stop_track` ends it without looping. Audio goes to the project's Samples/Recorded/. Recording captures input devices, including a microphone, so the person is asked first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot it is. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it is. |
+
+Result: [`RecordingStarted`](Command-reference-types#recordingstarted).
+
+#### `session.release`
+
+**Release Clip Launch Button**. Permission: `read`. Contexts: `session`.
+
+Ends the press that `session.launch` began on the slot at `track` and `scene`, as letting go of the slot's launch button does. A clip in Gate mode stops on the next line of its launch quantisation grid, or at once with quantisation off, and a Repeat clip stops the same way after the quantum it is playing; a release never cancels a launch still queued, so the clip plays one quantum before it stops. A Trigger or Toggle clip ignores the release, and so does a slot that isn't playing. The clip's mode is read at the release. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot it is. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it is. |
+
+Result: nothing (`null`).
+
+#### `session.scroll`
+
+**Scroll the Session View**. Permission: `read`. Contexts: `session`.
+
+Scrolls the Session View's scenes by `y` points (positive towards later scenes), as the wheel over the grid does. The returns and Main stay pinned. It can't scroll before the first scene or past the last. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `y` | number | no | Points to scroll the scenes down: positive towards later scenes. |
+
+Result: [`SessionViewState`](Command-reference-types#sessionviewstate).
+
+#### `session.select`
+
+**Select in the Session View**. Permission: `read`. Contexts: `session`.
+
+Selects a slot, a scene, or a track's title bar, as clicking the grid does. `track` and `scene` together name a slot, `scene` alone a scene, and `track` alone a title bar. `mode` is `replace` for a plain click, `add` for Cmd-click (Ctrl on Windows and Linux), which adds the item or removes it when it's already selected, and `range` for Shift-click, which selects from the last item clicked to this one. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `mode` | [`SessionSelectMode`](Command-reference-types#sessionselectmode) | no | How the click changes the selection. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) or null | no | The scene, for a slot or a scene. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track, for a slot or a title bar. |
+
+Result: [`SessionViewState`](Command-reference-types#sessionviewstate).
+
+#### `session.select_all`
+
+**Select All Slots**. Permission: `read`. Contexts: `session`.
+
+Selects every clip slot in the Session View, as Edit > Select All (Cmd-A, Ctrl-A) does in it. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-003 | `Cmd+A` | `Ctrl+A` | `session` | Select all clips and slots | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`SessionViewState`](Command-reference-types#sessionviewstate).
+
+#### `session.select_edge`
+
+**Select the Scene's First or Last Track**. Permission: `read`. Contexts: `session`.
+
+Selects the first (Home) or last (End) track of the current scene, as Home and End do in the Session View. On the last track, End selects the scene itself. Changes only the view.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-020 | `Home`, `Fn+Left` | `Home` | `session` | Jump to the first track of the current scene | fixes `edge` = `"first"` |
+| S-SES-021 | `End`, `Fn+Right` | `End` | `session` | Jump to the last track of the current scene | fixes `edge` = `"last"` |
+| S-SES-022 | `End`, `Fn+Right` | `End` | `session` | From the last track, jump to the current scene | fixes `edge` = `"last"` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `edge` | [`SelectEdge`](Command-reference-types#selectedge) | no | Which edge to select. |
+
+Result: [`SessionViewState`](Command-reference-types#sessionviewstate).
+
+#### `session.set_follow_actions_enabled`
+
+**Enable Follow Actions Globally**. Permission: `read`. Contexts: `session`.
+
+Turns every clip's and scene's follow actions on or off (`enabled`; left out, the switch goes to the other state), as the Enable Follow Actions Globally switch in Main's status row does. Off, no follow action runs, whatever a clip's or scene's own Follow Action switch says; a clip that started while it was off follows nothing until it starts again. On by default. Saved with the set beside the launch quantisation, and no undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean or null | no | Whether follow actions run; left out, the switch goes to the other state. |
+
+Result: [`LaunchSettings`](Command-reference-types#launchsettings).
+
+#### `session.set_quantization`
+
+**Set Global Launch Quantization**. Permission: `read`. Contexts: `global`.
+
+Sets the global launch quantisation: the grid line a clip or a scene launch, or a stop, waits for while the song plays (`quantization`: `none`, a bar count like `2_bars`, or a note value from `half` to `thirty_second`, with `_triplet` forms). The Control Bar's Quantization Menu shows it, and Cmd+6 to Cmd+9 and Cmd+0 (Ctrl+6 to Ctrl+9 and Ctrl+0 on Windows and Linux) set the common ones. It's saved with the set beside the song and changing it is no undo step. A launch or a stop already queued keeps the frame it was queued for.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-GQ-001 | `Cmd+6` | `Ctrl+6` | `global` | Set global launch quantisation to a sixteenth note | fixes `quantization` = `"sixteenth"` |
+| S-GQ-002 | `Cmd+7` | `Ctrl+7` | `global` | Set global launch quantisation to an eighth note | fixes `quantization` = `"eighth"` |
+| S-GQ-003 | `Cmd+8` | `Ctrl+8` | `global` | Set global launch quantisation to a quarter note | fixes `quantization` = `"quarter"` |
+| S-GQ-004 | `Cmd+9` | `Ctrl+9` | `global` | Set global launch quantisation to one bar | fixes `quantization` = `"1_bar"` |
+| S-GQ-005 | `Cmd+0` | `Ctrl+0` | `global` | Turn global launch quantisation off | fixes `quantization` = `"none"` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `quantization` | [`LaunchQuantization`](Command-reference-types#launchquantization) | yes | The step launches and stops wait for. |
+
+Result: [`LaunchSettings`](Command-reference-types#launchsettings).
+
+#### `session.set_quantization_enabled`
+
+**Launch Quantization Enabled**. Permission: `read`. Contexts: `session`.
+
+Turns quantised launching on or off (`enabled`; left out, the switch goes to the other state): off, a launch or a stop takes effect at once whatever the quantisation says. Cmd+4 with the Session View focused, and Options ▸ Launch Quantization Enabled, which shows a check mark while it's on. Saved with the set, and no undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-027 | `Cmd+4` | `Ctrl+4` | `session` | Turn launch quantisation on or off | toggles `enabled` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean or null | no | Whether launches and stops are quantised; left out, the switch goes to the other state. |
+
+Result: [`LaunchSettings`](Command-reference-types#launchsettings).
+
+#### `session.smaller_quantization`
+
+**Smaller Launch Quantization**. Permission: `read`. Contexts: `session`.
+
+Moves the global launch quantisation one step smaller down the Quantization Menu's list: none, 8 bars, 4 bars, 2 bars, 1 bar, 1/2, 1/2T, 1/4, 1/4T, 1/8, 1/8T, 1/16, 1/16T, 1/32. Cmd+1 with the Session View focused, and Options ▸ Smaller Launch Quantization. The smallest step stays. Saved with the set, and no undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-024 | `Cmd+1` | `Ctrl+1` | `session` | Make launch quantisation smaller | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`LaunchSettings`](Command-reference-types#launchsettings).
+
+#### `session.state`
+
+**Session View State**. Permission: `read`. Contexts: `global`.
+
+Reports what the Session View grid has selected: the slots, the scenes (their launch buttons or names), and the track title bars, and how far the scenes are scrolled. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SessionViewState`](Command-reference-types#sessionviewstate).
+
+#### `session.stop_all`
+
+**Stop All Clips**. Permission: `read`. Contexts: `session`.
+
+Stops every track's playing clip, as Stop All Clips at the Main column's left does: all of them stop on the next line of the launch quantisation grid, as one stop. Launches still queued are dropped, and the transport keeps playing. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `session.stop_recording`
+
+**Stop Session Recording**. Permission: `read`. Contexts: `global`, `session`.
+
+Ends the Session recording on the next grid line, without asking the person: the new clips it made play on as loops from there, and an overdubbed clip plays on as it was. A clip that is still being recorded is a clip of the length so far, even when nothing was played. Does nothing when no Session recording is under way.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `session.stop_selected`
+
+**Stop the Selected Tracks' Clips**. Permission: `read`. Contexts: `session`.
+
+Stops the clip of every track that has a selected slot in the Session View, as Cmd+Enter (Ctrl+Enter on Windows and Linux) does: each stops on the next line of the launch quantisation grid, and launches still queued on those tracks are dropped. The transport keeps playing, and nothing in the set changes. Select a slot first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-006 | `Cmd+Enter` | `Ctrl+Enter` | `session` | Stop the clips in the tracks that have a selected slot | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `session.stop_track`
+
+**Stop Track**. Permission: `read`. Contexts: `session`.
+
+Stops the clip the track plays, as the track's stop button in the status row does: it stops on the next line of the launch quantisation grid, and until then the slot reads `queued to stop`. A launch still queued on the track is dropped, and the transport keeps playing. It changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+
+Result: nothing (`null`).
+
+#### `session.toggle_follow_actions`
+
+**Toggle Follow Actions**. Permission: `edit`. Contexts: `session`.
+
+Switches the Follow Action switch of the selected slots' clips on, or off when they are all on already, as Shift+Enter does: with some on and some off, they all go on. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-013 | `Shift+Enter` | `Shift+Enter` | `session` | Turn follow actions on or off for the selected clips | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `session.triplet_quantization`
+
+**Triplet Launch Quantization**. Permission: `read`. Contexts: `session`.
+
+Makes the global launch quantisation the triplet of its note value, or the plain value again: 1/2 and 1/2T, 1/4 and 1/4T, 1/8 and 1/8T, 1/16 and 1/16T. `none` and the bar counts have no triplet, so it changes nothing while one of them is set. Cmd+3 with the Session View focused, and Options ▸ Triplet Launch Quantization. Saved with the set, and no undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-026 | `Cmd+3` | `Ctrl+3` | `session` | Toggle triplet launch quantisation | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`LaunchSettings`](Command-reference-types#launchsettings).
+
+### Area `set`
+
+#### `set.collect_all_and_save`
+
+**Collect All and Save**. Permission: `external`. Contexts: `global`.
+
+Copies every file the open set uses that lives outside its project folder into the project's `Samples/Imported` folder, re-points the set's media table at the copies, and saves the set, as File ▸ Collect All and Save does in Live, so the set no longer depends on files elsewhere. Fails if the set has never been saved; use `set.save_as` to give it a project folder first. The result's `files` is how many files were copied.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`FileReport`](Command-reference-types#filereport).
+
+#### `set.discard_changes`
+
+**Don't Save**. Permission: `destructive`. Contexts: `global`.
+
+Throws away the open set's unsaved changes, as choosing Don't Save when asked to save does: the set goes back to how it was when it was last opened or saved (a set never saved goes back to the factory default set), and its undo history is cleared. The changes can't be brought back. Nothing on disk changes. Does nothing if there are no unsaved changes.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
+#### `set.discard_recovery`
+
+**Discard Recovery**. Permission: `destructive`. Contexts: `global`.
+
+Declines to recover a set that `set.list_recoverable` lists, the one with `id` or the newest: its unsaved edits are removed from beside the set, so it isn't offered again, and a copy of its journal is kept in the recovery folder's Discarded folder for seven days. Its set file is untouched.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `id` | string or null | no | The recoverable set's `id`, as `set.list_recoverable` gives it. Leave it out for the newest. |
+
+Result: [`DiscardedRecovery`](Command-reference-types#discardedrecovery).
+
+#### `set.list_recoverable`
+
+**List Recoverable Sets**. Permission: `read`. Contexts: `global`.
+
+Lists the sets that Beatlayer, here or in an earlier run, stopped without closing (a crash, a forced quit, a power cut) while they had unsaved edits. Each has an `id` for `set.recover` or `set.discard_recovery`, its file (null if it had never been saved), how many edits followed its last save, and when the last was made. Sets open in another running instance aren't listed. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`RecoverableSets`](Command-reference-types#recoverablesets).
+
+#### `set.new`
+
+**New Beatlayer Set**. Permission: `destructive`. Contexts: `global`.
+
+Replaces the open set with the factory default set: four tracks (two MIDI, two audio) and two return tracks, shown in the Arrangement View. Unsaved changes to the open set are lost, and its undo history is cleared, so save first if they matter.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-001 | `Cmd+N` | `Ctrl+N` | `global` | Create a new set | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
+#### `set.open`
+
+**Open Beatlayer Set...**. Permission: `external`. Contexts: `global`.
+
+Opens the set file at `path` (or the only set in the project folder at `path`), replacing the open set and clearing its undo history. It refuses while the open set has unsaved changes: save them first with `set.save` or `set.save_as`, or throw them away with `set.discard_changes`, so losing work is always its own step. A person choosing the menu item or pressing the shortcut is asked whether to save, then picks the file in a dialog.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-002 | `Cmd+O` | `Ctrl+O` | `global` | Open a set | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The set file's path, absolute or relative to the app's working directory. |
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
+#### `set.recover`
+
+**Recover Set**. Permission: `destructive`. Contexts: `global`.
+
+Opens a set that `set.list_recoverable` lists, the one with `id` or the newest, exactly as it was after its last journalled edit. It replaces the open set, whose undo history is cleared; if the open set had unsaved edits they're kept for recovery in turn. The recovered set is unsaved: use `set.save` to keep it in its file, or `set.save_as`. Use it when the user wants back the work a crash interrupted.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `id` | string or null | no | The recoverable set's `id`, as `set.list_recoverable` gives it. Leave it out for the newest. |
+
+Result: [`RecoveredSet`](Command-reference-types#recoveredset).
+
+#### `set.relink_missing`
+
+**Relink Missing Files**. Permission: `external`. Contexts: `global`.
+
+Searches for the files the open set uses that are missing or changed, and relinks each one to the first file found with the same content, as Live's automatic search does. The search covers the set's project folder, the User Library, the folders the files were last in, and any `folders` given, each with its subfolders. The result's `files` is how many files were relinked. It also runs by itself when a set is opened.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `folders` | array of string | no | Folders to search, each with its subfolders, absolute or relative to the app's working directory. May be empty. |
+
+Result: [`FileReport`](Command-reference-types#filereport).
+
+#### `set.save`
+
+**Save Beatlayer Set**. Permission: `destructive`. Contexts: `global`.
+
+Saves the set to its file, replacing the file's previous contents, which are kept in the `Backup` folder of the set's project folder (the last 10 saves). Fails if the set has never been saved; use `set.save_as` to give it a file and a project folder first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-003 | `Cmd+S` | `Ctrl+S` | `global` | Save the set | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
+#### `set.save_as`
+
+**Save Beatlayer Set As...**. Permission: `external`. Contexts: `global`.
+
+Saves the set under a new name or in a new place, always inside a project folder, and that file becomes the set's. `path` gives a folder and the set's name, such as `/Music/Tango.blset` (`.blset` is added if it's missing). If the folder is a project folder, one that already holds a `.blset` set, the set joins that project as `<name>.blset` there; a set of that name there is replaced, and the replaced version kept in that project's `Backup` folder. Otherwise a new project folder, `<name> Project`, is made in the folder (or `<name> Project 2` and so on if that name is taken, so nothing is overwritten), and the set is saved inside it, as `/Music/Tango Project/Tango.blset`. The result's `path` is where the set was saved. Moving to another project folder keeps the set using the same media files. A person choosing the menu item or pressing the shortcut picks the path in a dialog that opens in the set's project folder.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-004 | `Cmd+Shift+S` | `Ctrl+Shift+S` | `global` | Save the set under a new name | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | A folder and the set's name, as a set file's path such as `/Music/Tango.blset`, absolute or relative to the app's working directory. The set goes in that folder if it's a project folder (it holds a set already), and otherwise in a new `<name> Project` folder inside it; the result says where. |
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
+#### `set.save_as_default`
+
+**Save Beatlayer Set As Default Set...**. Permission: `destructive`. Contexts: `global`.
+
+Saves the open set as the default set, which every new set starts from, as File ▸ Save Beatlayer Set As Default Set does in Live. `path` names the default set's file; left out it goes in the User Library's `Templates` folder, or beside the app's preferences when there is no User Library. The open set itself doesn't change and keeps its own file. The result's `path` is the default set's file.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string or null | no | The file to save the default set as, absolute or relative to the app's working directory. Left out, it goes in the User Library's `Templates` folder, or beside the app's preferences when there is no User Library. `.blset` is added if it's missing. |
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
+#### `set.save_as_template`
+
+**Save Beatlayer Set As Template...**. Permission: `destructive`. Contexts: `global`.
+
+Saves the open set as a template in the User Library's `Templates` folder, making that folder if it isn't there, as File ▸ Save Beatlayer Set As Template does in Live. `name` names the template; left out it takes the open set's name. The open set itself doesn't change and keeps its own file. The result's `path` is the template's file.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `name` | string or null | no | The template's name, without the `.blset` extension; left out uses the open set's name. |
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
+### Area `settings`
+
+#### `settings.next_page`
+
+**Next Settings Page**. Permission: `read`. Contexts: `settings`.
+
+Shows the next page of the Settings window, wrapping from the last to the first. Changes no setting.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SET-005 | `Option+Tab` | `Ctrl+Tab` | `settings` | Show the next settings page | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `settings.previous_page`
+
+**Previous Settings Page**. Permission: `read`. Contexts: `settings`.
+
+Shows the previous page of the Settings window, wrapping from the first to the last. Changes no setting.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SET-006 | `Option+Shift+Tab` | `Ctrl+Shift+Tab` | `settings` | Show the previous settings page | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `settings.set_auto_hide_plug_in_windows`
+
+**Auto-Hide Plug-In Windows**. Permission: `edit`. Contexts: `settings`.
+
+Switches Auto-Hide Plug-In Windows, on the Settings window's Plug-Ins page; it's on in a new install, as Live's is. While it's on, a floating device's window or a plug-in's editor window hides while another track is selected and comes back when its own track is selected again, as Live's plug-in windows do. A hidden window's device still floats, and a hidden editor stays open: hiding isn't docking or closing, isn't an undo step, and the set saves the device as floating. `device.windows` and `plugin.info` say which windows show. The setting is kept for the next start, and isn't part of the set. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.set_auto_warp_long_samples`
+
+**Auto-Warp Long Samples**. Permission: `edit`. Contexts: `settings`.
+
+Switches Auto-Warp Long Samples on the Settings window's Record, Warp & Launch page; it's on in a new install, as Live's is. While it's on, a new audio clip of a long sample, one of 60 seconds or more, is warped with a warp marker on the first beat of every bar its analysis finds, and its 1.1.1 on the first beat; off, it is left unwarped. Clips already in the set keep their settings. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.set_continuous_save`
+
+**Save Continuously**. Permission: `edit`. Contexts: `settings`.
+
+Turns Save Continuously on or off (it starts off). When on, every finished edit of a set that has a file is saved within a second, so reopening the set shows it without asking, and each edit is a save point in the set's history since its last normal save. Turning it on saves the open set's unsaved edits that way. When off, edits are still journalled for crash recovery, and only Save keeps them. Save still writes the set file either way.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether Save Continuously is on. |
+
+Result: [`ContinuousSave`](Command-reference-types#continuoussave).
+
+#### `settings.set_create_fades_on_clip_edges`
+
+**Create Fades on Clip Edges**. Permission: `edit`. Contexts: `settings`.
+
+Switches Create Fades on Clip Edges, on the Settings window's Record, Warp & Launch page; it's on in a new install, as Live's is. While it's on, each audio clip added to the Arrangement from now on gets fades of 4 ms (0.004 s) at both edges, so a clip that starts or ends mid-waveform doesn't click; clips already in the set keep their fades, which `clip.set_fades` changes. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.set_default_launch_mode`
+
+**Default Launch Mode**. Permission: `edit`. Contexts: `settings`.
+
+Chooses Default Launch Mode on the Settings window's Record, Warp & Launch page: the launch mode (`trigger`, `gate`, `toggle` or `repeat`) a new Session clip starts with. It's `trigger` in a new install, as Live's is. Clips made so far keep their modes, and launch modes aren't built into clips yet, so for now it only keeps the choice. The setting is kept for the next start, and isn't part of the set or an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `mode` | [`LaunchMode`](Command-reference-types#launchmode) | yes | The launch mode new clips start with. |
+
+Result: nothing (`null`).
+
+#### `settings.set_default_launch_quantization`
+
+**Default Launch Quantization**. Permission: `edit`. Contexts: `settings`.
+
+Chooses Default Launch Quantization on the Settings window's Record, Warp & Launch page: the launch quantisation a new Session clip starts with, one of the global quantisation's steps (see `clip.set_launch_quantization`), or `null` to follow the global quantisation (the default, Live's "Global"). Clips already in the set keep theirs. The setting is kept for the next start, and isn't part of the set or an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `quantization` | [`LaunchQuantization`](Command-reference-types#launchquantization) or null | no | The quantisation new clips start with; `null` (or nothing) follows the global one, Live's "Global". |
+
+Result: nothing (`null`).
+
+#### `settings.set_default_warp_mode`
+
+**Default Warp Mode**. Permission: `edit`. Contexts: `settings`.
+
+Chooses Default Warp Mode on the Settings window's Record, Warp & Launch page: the warp mode (`beats`, `tones`, `texture`, `re_pitch`, `complex` or `complex_pro`) a new warped clip takes. It's `beats` in a new install, as Live's is. Clips already in the set keep their modes. The setting is kept for the next start, and isn't part of the set or an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `mode` | [`DefaultWarpMode`](Command-reference-types#defaultwarpmode) | yes | The warp mode a new warped clip takes. |
+
+Result: nothing (`null`).
+
+#### `settings.set_loop_warp_short_samples`
+
+**Loop/Warp Short Samples**. Permission: `edit`. Contexts: `settings`.
+
+Chooses Loop/Warp Short Samples on the Settings window's Record, Warp & Launch page: what a new audio clip of a short sample, one under 60 seconds, gets when it is dropped from the browser, loaded with Enter or imported. `unwarped_one_shot` leaves Warp and the loop off; `warped_one_shot` warps it as a loop of whole bars, the loop off; `warped_loop` does the same with the loop on; `auto`, what a new install has, makes a warped loop when the file's analysis finds a steady beat that fits 1, 2, 4, 8 or 16 bars, and an unwarped one-shot otherwise. Clips already in the set keep their settings. The setting is kept for the next start, and isn't part of the set or an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `mode` | [`LoopWarpShortSamples`](Command-reference-types#loopwarpshortsamples) | yes | What a new clip of a short sample gets. |
+
+Result: nothing (`null`).
+
+#### `settings.set_outline_view_in_focus`
+
+**Outline View in Focus**. Permission: `edit`. Contexts: `settings`.
+
+Switches Outline View in Focus, on the Settings window's Display & Input page: while it's on, as it is in a new install (as Live's is), a border is drawn round the part of the main window that has the keyboard focus and an outline round the focused control; while it's off, nothing shows where the focus is. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.set_record_session_automation_in`
+
+**Record Session Automation in**. Permission: `edit`. Contexts: `settings`.
+
+Chooses Record Session automation in on the Settings window's Record, Warp & Launch page: `armed_tracks` (the default, Live's) records the control moves of a Session recording into the clips of the armed tracks, `all_tracks` into the playing clip of every track. Moves are recorded only while Automation Arm is on (`arrangement.automation_arm`). The setting is kept for the next start, and isn't part of the set or an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | [`SessionAutomationTracks`](Command-reference-types#sessionautomationtracks) | yes | `armed_tracks` or `all_tracks`. |
+
+Result: nothing (`null`).
+
+#### `settings.set_select_next_scene_on_launch`
+
+**Select Next Scene on Launch**. Permission: `edit`. Contexts: `settings`.
+
+Switches Select Next Scene on Launch on the Settings window's Record, Warp & Launch page; it's on in a new install, as Live's is. While it's on, launching a scene (`session.launch_scene`) selects the scene after it, when there is one. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.set_select_on_launch`
+
+**Select on Launch**. Permission: `edit`. Contexts: `settings`.
+
+Switches Select on Launch on the Settings window's Record, Warp & Launch page; it's on in a new install, as Live's is. While it's on, launching a clip that sits in a slot (`session.launch`) selects that slot. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.set_start_recording_on_scene_launch`
+
+**Start Recording on Scene Launch**. Permission: `edit`. Contexts: `settings`.
+
+Switches Start Recording on Scene Launch on the Settings window's Record, Warp & Launch page; it's off in a new install, as Live's is. Session recording isn't built yet, so for now it only keeps the choice. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.set_temporary_folder`
+
+**Temporary Folder**. Permission: `edit`. Contexts: `settings`.
+
+Chooses the Temporary Folder on the Settings window's File & Folder page: where the files Reverse, Crop, Consolidate, Freeze and Bounce write go while the set has never been saved (the first save moves them into the project's `Samples/Processed` folders). `path` is an absolute path, made when it is first needed, or `null` for the default, a `Temporary` folder in Beatlayer's application-data folder. Files already written stay where they are. Run by a person from the Browse button without a `path`, it asks for a folder. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `path` is the folder in use afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string or null | no | The folder's absolute path, or `null` for the default: a `Temporary` folder in Beatlayer's application-data folder. |
+
+Result: [`TemporaryFolderResult`](Command-reference-types#temporaryfolderresult).
+
+#### `settings.set_theme`
+
+**Theme**. Permission: `edit`. Contexts: `settings`.
+
+Chooses Beatlayer's dark or light theme, which every window uses straight away. The choice is kept for the next start. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `theme` | [`ThemeChoice`](Command-reference-types#themechoice) | yes | The theme. |
+
+Result: nothing (`null`).
+
+#### `settings.set_warp_recorded_audio`
+
+**Warp Recorded Audio**. Permission: `edit`. Contexts: `settings`.
+
+Switches Warp recorded audio, on the Settings window's Record, Warp & Launch page, a Beatlayer addition (IMP-02); it's on in a new install, as Live warps its recordings. Clips have no warp settings yet, so for now recorded clips play at their file's own speed whether it's on or off; warping will read the setting for the clips a recording makes. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `settings.state`
+
+**Settings State**. Permission: `read`. Contexts: `global`.
+
+Reports every preference the Settings window shows with a value, by page, in the form its own command takes it: the theme (`settings.set_theme`), Display & Input (zoom, Outline View in Focus, the Tab key settings), the audio device settings with Driver Error Compensation and the test tone (`audio.configure`, `audio.set_test_tone`), the MIDI ports and computer keyboard (`midi.set_port`), Create Fades on Clip Edges, Warp Recorded Audio, the Launch section, Auto-Hide Plug-In Windows, the plug-ins the Browser hides and prefers (`plugin.settings`), the agent server and the assistant. The server's and the agents' tokens and the assistant's API key are never reported, only whether one is stored. Preferences aren't saved with the set. Changes nothing. Use it to check a `settings.set_*` command took effect.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SettingsState`](#settingsstate).
+
+### Area `slot`
+
+#### `slot.set_stop_button`
+
+**Add Stop Button**. Permission: `edit`. Contexts: `session`.
+
+Adds or removes a Session slot's Clip Stop button, which the person reaches through Edit ▸ Remove Stop Button (Cmd+E on macOS, Ctrl+E on Windows) and the slot's and Session clip's context menus. The button stops the track's playing clip; the track's own stop button (its status row) and Stop All Clips do the same for one or every track. A slot has one until it's removed, so a set saved before this command loads with one in every slot of every audio and MIDI track. The switch is saved with the set, and undo adds or removes the button again.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-SES-005 | `Cmd+E` | `Ctrl+E` | `session` | Add or remove a clip stop button | toggles `stop_button` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot it is. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it is. |
+| `stop_button` | boolean | yes | Whether the slot keeps its Clip Stop button: `true` adds it, and `false` removes it. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `song`
+
+#### `song.delete_tempo_breakpoint`
+
+**Delete Tempo Breakpoint**. Permission: `edit`. Contexts: `global`.
+
+Deletes the tempo breakpoint at `at` from the Main track's Song Tempo envelope, joining its neighbours with a straight segment. The first breakpoint, at 1.1.1, can't be deleted; `at` there is refused. A position with no breakpoint is refused too.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.delete_time_signature_change`
+
+**Delete Time Signature Change**. Permission: `edit`. Contexts: `global`, `arrangement`.
+
+Deletes the time-signature marker at `at`, so the signature before it runs on through that position. The first marker, at 1.1.1, can't be deleted; `at` there is refused. A position with no marker is refused too.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the marker is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.move_tempo_breakpoint`
+
+**Move Tempo Breakpoint**. Permission: `edit`. Contexts: `global`.
+
+Moves the tempo breakpoint at `at` to `to`, keeping its tempo, as dragging one along the Main track's Song Tempo envelope does. Both are tick positions, `to` is 0 (1.1.1) or later, and it mustn't land on another breakpoint. The first breakpoint, at 1.1.1, can't move; `at` there is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint is now. |
+| `to` | [`Ticks`](Command-reference-types#ticks) | yes | Where it goes: 0 (1.1.1) or later, and not where another breakpoint already is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.move_time_signature_change`
+
+**Move Time Signature Change**. Permission: `edit`. Contexts: `global`, `arrangement`.
+
+Moves the time-signature marker at `at` to `to`, as dragging it along the arrangement's time-signature lane does. Both are tick positions, `to` is 0 (1.1.1) or later, and it mustn't land on another marker. The first marker, at 1.1.1, can't move; `at` there is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the marker is now. |
+| `to` | [`Ticks`](Command-reference-types#ticks) | yes | Where it goes: 0 (1.1.1) or later, and not where another marker already is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.set_tempo`
+
+**Set Tempo**. Permission: `edit`. Contexts: `global`.
+
+Replaces the song's tempo map. To give the whole song one tempo, send a single constant segment at tick 0; add segments to change or ramp the tempo at given positions. Tempos are quarter notes per minute, from 1 to 1,000. Clips and notes keep their positions in ticks, so a new tempo changes when they sound, not where they sit in bars.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tempo` | [`TempoMap`](Command-reference-types#tempomap) | yes | The new tempo map. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.set_tempo_breakpoint`
+
+**Set Tempo Breakpoint**. Permission: `edit`. Contexts: `global`.
+
+Sets the tempo at `at` on the Main track's Song Tempo envelope, adding a breakpoint there or replacing the one that's there, as dragging a breakpoint does. Tempos are quarter notes per minute, from 1 to 1,000, and `at` is 0 (1.1.1) or later. A breakpoint between two others splits the segment there, keeping the neighbours. Clips and notes keep their positions in ticks, so a new tempo changes when they sound, not where they sit in bars. Use `song.set_tempo` to replace the whole map at once.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the breakpoint sits: 0 (1.1.1) or later. |
+| `bpm` | [`Bpm`](Command-reference-types#bpm) | yes | The tempo there, as quarter notes per minute. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.set_time_signature_change`
+
+**Set Time Signature Change**. Permission: `edit`. Contexts: `global`, `arrangement`.
+
+Sets the time-signature marker at `at` to `signature`, adding one when there's none, as Create > Insert Time Signature Change and the marker's numerator and denominator fields do. The marker sits anywhere at 0 (1.1.1) or later and always starts a new bar there, so a change before the previous bar is full cuts it short. Numerators run 1 to 99 and denominators are 1, 2, 4, 8, or 16. Use `song.set_time_signatures` to replace the whole map.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the marker sits: 0 (1.1.1) or later. |
+| `signature` | [`TimeSignature`](Command-reference-types#timesignature) | yes | The signature from there on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.set_time_signatures`
+
+**Set Time Signatures**. Permission: `edit`. Contexts: `global`.
+
+Replaces the song's time-signature map. To give the whole song one meter, send a single change at tick 0, such as 4/4; add changes to switch meter at given positions, each of which starts a new bar. Numerators run from 1 to 99 and denominators are 1, 2, 4, 8, or 16. It changes how positions are counted in bars and beats, not where clips sit in ticks.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `time_signatures` | [`TimeSignatureMap`](Command-reference-types#timesignaturemap) | yes | The new time-signature map. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `stems`
+
+#### `stems.cancel`
+
+**Cancel**. Permission: `edit`. Contexts: `global`.
+
+Stops the package download or the separation under way. A cancelled separation changes nothing in the set; a cancelled download keeps the packages it finished.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`StemsStatus`](#stemsstatus).
+
+#### `stems.close`
+
+**Close Separate Stems**. Permission: `read`. Contexts: `global`.
+
+Closes the Separate Stems dialog. A download or separation under way goes on; `stems.cancel` stops it. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`StemsStatus`](#stemsstatus).
+
+#### `stems.install`
+
+**Download Required Packages Now**. Permission: `external`. Contexts: `global`.
+
+Downloads and installs the open-source packages stem separation needs, ONNX Runtime and the Demucs model (about 350 MB together), into Beatlayer's application-data folder, checking each file's SHA-256. Returns at once; `stems.status` reports the progress. Installed packages aren't downloaded again. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`StemsStatus`](#stemsstatus).
+
+#### `stems.open`
+
+**Separate Stems to New Audio Tracks**. Permission: `read`. Contexts: `arrangement`.
+
+Opens the Separate Stems dialog for an audio clip in the Arrangement (`clip`, or the selected clip). The first time, the dialog lists the packages stem separation needs (ONNX Runtime and the Demucs model), their sizes and where they install, with Download Required Packages Now and Cancel; once they're installed it offers Vocals, Drums, Bass and Others, High Speed or High Quality, and Separate. Changes nothing in the set: an agent calls `stems.separate` instead.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip to separate; the selected clip if left out. |
+
+Result: [`StemsStatus`](#stemsstatus).
+
+#### `stems.separate`
+
+**Separate Stems**. Permission: `edit`. Contexts: `global`.
+
+Separates an audio clip in the Arrangement into stems on new audio tracks, with a Demucs network running on this computer. `stems` chooses the parts (`vocals`, `drums`, `bass`, `others`; all four if left out); `quality` is `high_speed` (one pass) or `high_quality` (two passes averaged, about twice as long); `merge` puts two or three parts together on one track. The audio between the clip's Start and End markers, or through its loop, is separated at 44.1 kHz and written to the project's Samples/Processed/Stems folder. Each part gets a track below the clip's track, inside a new group track when there's more than one, with a copy of the clip playing that part; the original clip is deactivated. Playback stops first. Returns at once; `stems.status` reports the progress and the new tracks, and the whole edit is one undo step. Needs the packages `stems.install` downloads.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip in the Arrangement to separate. |
+| `merge` | boolean | no | Put the chosen parts together on one track: only with two or three parts. |
+| `quality` | [`StemQuality`](Command-reference-types#stemquality) | no | `high_speed` (the default) or `high_quality`. |
+| `stems` | array of [`StemKind`](Command-reference-types#stemkind) | no | Which parts to put on new tracks, one or more; all four if left out. |
+
+Result: [`StemsStatus`](#stemsstatus).
+
+#### `stems.status`
+
+**Stem Separation Status**. Permission: `read`. Contexts: `global`.
+
+Reads stem separation's state: whether its packages are installed (and each package's name, version, project page and download size), where they install, the download's progress, the separation's progress, the tracks the last separation made, and the dialog if it's open.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`StemsStatus`](#stemsstatus).
+
+### Area `track`
+
+#### `track.add_take_lane`
+
+**Add Take Lane**. Permission: `edit`. Contexts: `arrangement`.
+
+Adds a take lane under an audio track's arrangement lane, after the lanes it has. `lane.name` names it and `lane.clips` are the recorded passes it holds, each with a `name`, a `start` and `length` in ticks (705,600 to the quarter note), and audio `data` as `clip.create` takes it. The track plays only its arrangement lane: loop recording adds a lane for every pass and copies the latest pass to the arrangement lane. Audio tracks only.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The audio track. |
+| `lane` | [`TakeLane`](Command-reference-types#takelane) | yes | The lane and its passes. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.create`
+
+**Insert Track**. Permission: `edit`. Contexts: `global`.
+
+Creates an empty track: audio (holds audio clips), MIDI (holds MIDI clips), group (holds other tracks), or return (receives sends). It starts at unity volume and centre pan, with no devices or clips. Audio, MIDI, and group tracks go at `index` among the top-level tracks, or inside the group `parent`; return tracks go at `index` among the returns. `id` must be a new ID the project has issued for it. The Main track always exists and can't be created.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-001 | `Cmd+T` | `Ctrl+T` | `global` | Insert an audio track | fixes `kind` = `"audio"` |
+| S-TRACK-002 | `Cmd+Shift+T` | `Ctrl+Shift+T` | `global` | Insert a MIDI track | fixes `kind` = `"midi"` |
+| S-TRACK-003 | `Cmd+Option+T` | `Ctrl+Alt+T` | `global` | Insert a return track | fixes `kind` = `"return"` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `id` | [`TrackId`](Command-reference-types#trackid) | yes | The new track's ID. |
+| `kind` | [`TrackKind`](Command-reference-types#trackkind) | yes | Its kind. |
+| `name` | string | yes | Its name. |
+| `index` | integer, at least 0 | yes | Where it goes in its list, from 0 to the list's length. |
+| `parent` | [`TrackId`](Command-reference-types#trackid) or null | no | The group to put it in, or `null` (or nothing) for the top level. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.delete`
+
+**Delete Track**. Permission: `destructive`. Contexts: `track-headers`.
+
+Deletes a track with its clips and devices. Deleting a group track also deletes every track inside it. Use it to remove a track the song no longer needs; to silence a track and keep it, use `mixer.set_mute`. Undo restores everything it deleted, but because it removes the person's work an agent asks first. The Main track can't be deleted.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-018 | `Delete` | `Delete` | `track-headers` | Delete the track from its title bar | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.duplicate_without_clips`
+
+**Duplicate Track Without Clips**. Permission: `edit`. Contexts: `global`, `arrangement`, `session`, `track-headers`.
+
+Duplicates tracks (`tracks`, or the selected tracks) without their clips or arrangement automation: each copy goes straight after its track, with its name (the next number where the name starts with the track's number), mixer settings, sends, routing, and devices with their settings, and the copies become the selected tracks. A group's copy holds copies of its tracks, without clips. Use it to start a new part with a track's sound. One undo step, named Duplicate Track(s) Without Clips. Main can't be duplicated.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array or null | no | The tracks; the selected tracks if left out. |
+
+Result: [`TracksDuplicated`](Command-reference-types#tracksduplicated).
+
+#### `track.group`
+
+**Group Tracks**. Permission: `edit`. Contexts: `global`, `arrangement`, `session`, `track-headers`.
+
+Groups tracks (`tracks`, or the selected tracks): inserts a group track named "Group" where the first track was, moves the tracks into it in order, routes each member to the group and the group to Main, leaves the group unfolded, and selects it. One undo step, named Group Tracks.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-006 | `Cmd+G` | `Ctrl+G` | `track-headers` | Group the selected tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array or null | no | The tracks to group; the selected tracks if left out. |
+
+Result: [`TracksGrouped`](Command-reference-types#tracksgrouped).
+
+#### `track.move`
+
+**Move Track**. Permission: `edit`. Contexts: `track-headers`.
+
+Moves a track to `index` in the top-level track list, or inside the group `parent`. A return track moves among the returns. The index counts positions after the track is taken out of its current place, so moving a track down past its neighbour is its current index plus one. Use it to reorder tracks or to put tracks into or out of groups. A group can't go inside itself, and the Main track can't be moved.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `index` | integer, at least 0 | yes | Where it goes in that list. |
+| `parent` | [`TrackId`](Command-reference-types#trackid) or null | no | The group to move it into, or `null` (or nothing) for the top level. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.rename`
+
+**Rename Track**. Permission: `edit`. Contexts: `track-headers`.
+
+Renames a track. A name may be empty, and tracks may share a name. It changes only the name in the track's title bar.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-004 | `Cmd+R` | `Ctrl+R` | `track-headers` | Rename the selected track | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `name` | string | yes | The new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.ungroup`
+
+**Ungroup Tracks**. Permission: `edit`. Contexts: `global`, `arrangement`, `session`, `track-headers`.
+
+Ungroups a group track (`track`, or the selected track): removes the group track, moves its members back where it was in order, routes each member to Main (or parent group default), and selects the first member. One undo step, named Ungroup Tracks.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-007 | `Cmd+Shift+G` | `Ctrl+Shift+G` | `track-headers` | Ungroup the selected group track | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The group track to ungroup; the selected track if left out. |
+
+Result: [`TracksUngrouped`](Command-reference-types#tracksungrouped).
+
+### Area `transport`
+
+#### `transport.continue`
+
+**Continue Playback**. Permission: `read`. Contexts: `global`.
+
+Resumes playback from where it last stopped rather than from the insert marker. It does nothing while the song plays. It changes nothing in the project.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRANS-002 | `Shift+Space` | `Shift+Space` | `global` | Continue playing from where playback stopped | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `transport.insert_marker_to_playhead`
+
+**Move Insert Marker To Playhead**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Moves the insert marker to the playhead: where the song is playing now, or where playback stopped. Use it to start again later from the current point. It changes nothing in the project.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-033 | `Cmd+Shift+Space` | `Ctrl+Shift+Space` | `arrangement` | Move the insert marker to the play position | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `transport.locate`
+
+**Set Arrangement Position**. Permission: `read`. Contexts: `global`.
+
+Moves the insert marker, where playback starts, to `position`, in ticks from the start of the arrangement (705,600 to the quarter note, so bar 2 of a 4/4 song is 2,822,400), as typing into the Control Bar's Arrangement Position fields does. While the song plays, playback jumps there at once; while it's stopped, `transport.continue` still resumes where playback stopped. Position 0 returns to 1.1.1, as the Home key and Return Play Position to 1.1.1 do. A position before 0 is taken as 0. It changes nothing in the project.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRANS-005 | `Home`, `Fn+Left` | `Home` | `global` | Move the insert marker to the start | fixes `position` = `0` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `position` | [`Ticks`](Command-reference-types#ticks) | yes | The new insert marker, in ticks from 1.1.1. A position before 1.1.1 is taken as 1.1.1. |
+
+Result: nothing (`null`).
+
+#### `transport.play`
+
+**Play**. Permission: `read`. Contexts: `global`.
+
+Starts playback from the insert marker, as the Control Bar's Play button does; while the song plays, starts it again from the insert marker. Set the insert marker first with `transport.locate`. With the Arrangement loop on, playback that reaches the loop's end goes on from its start. It changes nothing in the project.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `transport.play_from_insert_marker`
+
+**Play From Insert Marker**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Starts playback from the insert marker. Until the arrangement has time selections, this does what `transport.play` does. It changes nothing in the project.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-032 | `Option+Space` | `Ctrl+Space` | `arrangement` | Play from the insert marker in the selected clip | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `transport.play_stop`
+
+**Play/Stop**. Permission: `read`. Contexts: `global`.
+
+Stops playback if the song is playing, and otherwise starts it from the insert marker: the space bar, and the Playback menu's Play item, which reads Stop while the song plays. Unlike `transport.stop`, it never returns to 1.1.1. An agent that knows what it wants should use `transport.play` or `transport.stop` instead.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRANS-001 | `Space` | `Space` | `global` | Play from the start marker, or stop | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `transport.return_to_start`
+
+**Return Play Position to 1.1.1**. Permission: `read`. Contexts: `global`.
+
+Moves the insert marker, where playback starts, back to the start of the arrangement (1.1.1), as the Playback menu's Return Play Position to 1.1.1 does. While the song plays, playback jumps there at once; while it's stopped, `transport.continue` still resumes where playback stopped. The same as `transport.locate` at position 0, which the Home key runs. It changes nothing in the project.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `transport.set_loop`
+
+**Set Loop Brace**. Permission: `edit`. Contexts: `global`, `arrangement`.
+
+Moves the Arrangement loop brace to start at `start` and run for `length` ticks (705,600 to the quarter note; a 4/4 bar is 2,822,400), as the Control Bar's Loop Start and Loop Length fields do. It doesn't switch the loop on or off: use `transport.set_loop_enabled` for that. While the loop is on, playback that reaches the brace's end jumps back to its start; playback that starts at or after the end plays on. The start must be 0 (1.1.1) or later and the length more than 0. The brace is saved with the set, and undo moves it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the loop starts: 0 (1.1.1) or later. |
+| `length` | [`Ticks`](Command-reference-types#ticks) | yes | How long it is: more than 0. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_loop_enabled`
+
+**Arrangement Loop On/Off**. Permission: `edit`. Contexts: `global`, `arrangement`.
+
+Switches the Arrangement loop on or off, as the Control Bar's Loop switch does, leaving the brace where it is. With it on, playback that reaches the brace's end jumps back to its start, on the exact sample, until it's switched off or playback stops. Use `transport.set_loop` to move the brace first. The switch is saved with the set, and undo switches it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether playback loops between the brace's start and end. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_metronome_count_in`
+
+**Metronome Count-In**. Permission: `edit`. Contexts: `global`.
+
+Sets the metronome count-in length: `none`, `1_bar`, `2_bars`, or `4_bars`. When enabled, starting playback or recording plays the chosen bars of metronome clicks before the transport moves. The setting is saved with the set, and undo restores it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `count_in` | [`CountIn`](Command-reference-types#countin) | yes | The count-in duration in bars: none, 1 bar, 2 bars, or 4 bars. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_metronome_enabled`
+
+**Metronome**. Permission: `edit`. Contexts: `global`.
+
+Switches the metronome on or off, as the Control Bar's Metronome switch and the Playback menu's Metronome item do. When on, the metronome clicks on each beat of the song, with the downbeat accented. The switch is saved with the set, and undo switches it back.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRANS-011 | `O` | `O` | `global` | Turn the metronome on or off | toggles `enabled` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether the metronome clicks during playback. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_metronome_only_while_recording`
+
+**Hear Metronome Only While Recording**. Permission: `edit`. Contexts: `global`.
+
+Switches whether the metronome clicks only while recording or during playback as well, as the Playback menu and Metronome Settings menu do. The setting is saved with the set, and undo switches it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `only_while_recording` | boolean | yes | When on, clicks only sound while recording. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_metronome_rhythm`
+
+**Metronome Rhythm**. Permission: `edit`. Contexts: `global`.
+
+Sets the rhythmic division the metronome clicks at: `auto` (follows the time signature's denominator), `1_bar`, `1/2`, `1/2t`, `1/4`, `1/4t`, `1/8`, `1/8t`, `1/16`, or `1/16t`. If a division exceeds the bar length under the current time signature, clicks follow the auto interval. The setting is saved with the set, and undo restores it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rhythm` | [`MetronomeRhythm`](Command-reference-types#metronomerhythm) | yes | The rhythm division. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_metronome_sound`
+
+**Metronome Sound**. Permission: `edit`. Contexts: `global`.
+
+Chooses the metronome's sound character: `classic`, `click`, or `wood`. All sounds are synthesized in code. The setting is saved with the set, and undo restores it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `sound` | [`MetronomeSound`](Command-reference-types#metronomesound) | yes | The synthesised sound character. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_midi_overdub`
+
+**MIDI Arrangement Overdub**. Permission: `edit`. Contexts: `global`.
+
+Switches MIDI Arrangement Overdub on or off, as the Control Bar's overdub switch does. With it on, notes recorded into the Arrangement merge into the MIDI clips already on the track instead of replacing them. The switch is saved with the set, and undo switches it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | When on, MIDI recorded into the Arrangement merges into the clips already there instead of replacing them. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_punch_in`
+
+**Punch-In**. Permission: `edit`. Contexts: `global`.
+
+Switches Punch-In on or off, as the Control Bar's Punch-In switch does. With it on, recording into the Arrangement starts at the Arrangement loop brace's start, whether or not the Loop switch is on: playback that starts before the brace records nothing until it reaches the brace, and playback that starts inside the brace records from where it starts. The metronome's "only while recording" setting sounds from the punch-in point. Use `transport.set_loop` to move the brace. The switch is saved with the set, and undo switches it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether recording starts at the brace's start. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_punch_out`
+
+**Punch-Out**. Permission: `edit`. Contexts: `global`.
+
+Switches Punch-Out on or off, as the Control Bar's Punch-Out switch does. With it on, recording into the Arrangement ends at the Arrangement loop brace's end, whether or not the Loop switch is on: the recording stops there, playback carries on, and Arrangement Record stays on but writes nothing more. Use `transport.set_loop` to move the brace. The switch is saved with the set, and undo switches it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether recording ends at the brace's end. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `transport.set_recording`
+
+**Set Recording**. Permission: `external`. Contexts: `global`.
+
+Sets whether the transport is recording: while it is, each armed audio track records its input into the project's Samples/Recorded/, each armed MIDI track records the notes it receives, and the recording becomes a clip on its track when it ends; a count-in starts it a bar or more later. With MIDI Arrangement Overdub on, recorded notes merge into the MIDI clips already there. Features like Hear Metronome Only While Recording follow it too. Recording captures input devices, including a microphone, so the person is asked first, whichever way you set it: to stop a recording without asking, run `transport.stop_recording`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `recording` | boolean | yes | Whether the transport is recording. |
+
+Result: nothing (`null`).
+
+#### `transport.state`
+
+**Transport Status**. Permission: `read`. Contexts: `global`.
+
+Reports what the Control Bar's transport section shows: whether the song plays, the play position and the insert marker (in ticks from 1.1.1, and the Arrangement Position fields' bar.beat.sixteenth), the Arrangement loop's start, length, and switch, the tempo, and the time signature, the metronome, Arrangement Record and whether a take is running or the count-in is sounding, Punch-In and Punch-Out, MIDI Arrangement Overdub, Automation Arm, the recording under way (its armed tracks and dropped frames) and what the last recording came to, and whether the audio engine runs so the transport can play. Every `transport.set_*` setting reads back here. Changes nothing. Use it to check where the song is before and after `transport.play`, `transport.stop`, `transport.locate`, or `transport.set_loop`.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`TransportState`](#transportstate).
+
+#### `transport.stop`
+
+**Stop**. Permission: `read`. Contexts: `global`.
+
+Stops playback, as the Control Bar's Stop button does, and keeps the position where it stopped, so `transport.continue` can resume there. Run it again while stopped to return the insert marker and the play position to the start of the arrangement (1.1.1), as pressing Stop twice does. It changes nothing in the project.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+#### `transport.stop_recording`
+
+**Stop Recording**. Permission: `read`. Contexts: `global`.
+
+Stops recording, the same as `transport.set_recording` with `recording` false, and without asking the person. The recording becomes a clip on its track; playback goes on. It does nothing when the transport isn't recording.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
+### Area `view`
+
+#### `view.clip_envelope`
+
+**Clip View Envelope**. Permission: `read`. Contexts: `clip-view`, `envelope`.
+
+Chooses the parameter whose envelope the Clip View's Envelopes tab shows and edits, as its device and control choosers do: `target` is a control of the shown clip's track's mixer, one of its sends, or a parameter of a device in its chain, named as `clip.set_envelope_breakpoint` names it; `null` shows none. Changes only the view, so it's no undo step. Editing the envelope is done by the `clip.*envelope*` commands. The result says which parameter shows.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) or null | no | The parameter of the shown clip's track whose envelope the Envelopes tab shows, or `null` to show none. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.clip_tab`
+
+**Clip View Tab**. Permission: `read`. Contexts: `clip-view`, `note-editor`, `sample-editor`, `envelope`.
+
+Chooses the tab the Clip View shows for its clip: `notes` (the MIDI Note Editor, Option+Shift+1) or `envelopes` (the clip's envelopes, Option+Shift+2). Left out, `tab` goes on to the next tab and round to the first after the last (Option+Tab). The Clip View shows the clip most recently selected, in the Arrangement or in a Session slot. Changes only the view, so it's no undo step and isn't saved with the set. The result says which tab shows.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-CLIPMODE-001 | `Option+Tab` | `Ctrl+Tab` | `sample-editor` | Switch between the Sample and Envelopes tabs | runs it |
+| S-CLIPMODE-002 | `Option+Tab` | `Ctrl+Tab` | `note-editor` | Cycle the Notes, Envelopes and MPE tabs | runs it |
+| S-CLIPMODE-003 | `Option+Shift+1` | `Alt+Shift+1` | `clip-view` | Show the Content Editor (the Sample or Notes tab) | fixes `tab` = `"notes"` |
+| S-CLIPMODE-004 | `Option+Shift+2` | `Alt+Shift+2` | `clip-view` | Show the Envelope Editor (the Envelopes tab) | fixes `tab` = `"envelopes"` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tab` | [`ClipTab`](Command-reference-types#cliptab) or null | no | The tab to show. Left out, the Clip View goes on to the next one. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.draw_mode`
+
+**Draw Mode**. Permission: `read`. Contexts: `global`.
+
+Switches Draw Mode (B; Options ▸ Draw Mode), which changes what a click in the MIDI Note Editor's note area does: with it on, clicking empty grid adds a note one grid step long, and clicking a note removes it; with it off, clicking selects. Changes nothing in the set and isn't an undo step. The result says whether it's on.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-GRID-001 | `B` | `B` | `global` | Toggle Draw Mode | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.fold_notes`
+
+**Fold to Notes**. Permission: `read`. Contexts: `clip-view`, `note-editor`.
+
+Folds or unfolds the MIDI Note Editor (F, View ▸ Fold to Notes): while it's folded, the editor shows only the key rows that hold notes, one under the next, and not the empty rows between them. `clip` names the clip; left out, the one the editor shows. `folded` says which way; left out, it switches. Folding changes nothing in the set and isn't an undo step: it's saved with the set beside the song, so it's there again when the set is reopened. The result says whether the editor is folded now.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-038 | `F` | `F` | `note-editor` | Fold the editor to the key tracks that hold notes | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `folded` | boolean or null | no | Fold (true) or unfold (false); switches if left out. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.full_screen`
+
+**Full Screen**. Permission: `read`. Contexts: `global`.
+
+Switches the main window into or out of full-screen mode. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-001 | `Ctrl+Cmd+F` | `F11` | `global` | Toggle full-screen mode | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.lane`
+
+**Note Editor Lane**. Permission: `read`. Contexts: `clip-view`, `note-editor`.
+
+Chooses which of a note's values the lane under the MIDI Note Editor shows and edits: `velocity` (the lane's default), `release_velocity`, `chance`, or `velocity_deviation`. Dragging a note's stem in the lane sets that value on that note, and dragging across several notes ramps it; the same edits are the `note.set_value` and `note.ramp_value` commands. Changes only the view, so it's no undo step and isn't saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lane` | [`NoteField`](Command-reference-types#notefield) | yes | Which value the lane shows. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.set_zoom`
+
+**Zoom**. Permission: `edit`. Contexts: `global`, `settings`.
+
+Sets the interface zoom to `percent`, a whole percentage from 50 to 200, as the Zoom setting on the Settings window's Display & Input page does: every window's panes, controls, and text scale together and keep their places, and the main window grows if it's smaller than its minimum size at that zoom (as far as the screen allows). The result's `zoom` is the new zoom as a factor, 1.5 for 150%. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `percent` | integer from 50 to 200 | yes | The interface zoom as a whole percentage, from 50 to 200; 100 is the size layout.md measures Live at. |
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.state`
+
+**View State**. Permission: `read`. Contexts: `global`.
+
+Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the assistant's panel and whether plug-in windows are shown (`view.toggle_plug_in_windows`). Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ViewState`](#viewstate).
+
+#### `view.toggle_assistant`
+
+**Assistant**. Permission: `read`. Contexts: `global`.
+
+Opens or closes the built-in assistant's panel: a full-height pane at the main window's right edge, beside the main view, the detail area and the Status Bar, or a window of its own while the person has floated it. The Control Bar's last control and the View menu's Assistant item do the same. A new session starts with it closed. Changes nothing in the set and isn't an undo step. It belongs to the person using the app, so the agent API refuses it.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AssistantPanelState`](Command-reference-types#assistantpanelstate).
+
+#### `view.toggle_browser`
+
+**Browser**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the browser at the left of the main window; the main view widens to fill its place. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-010 | `Cmd+Option+B`, `Cmd+Option+5` | `Ctrl+Alt+B`, `Ctrl+Alt+5` | `global` | Show or hide the browser | runs it |
+| S-BRW-002 | `Cmd+Option+B` | `Ctrl+Alt+B` | `global` | Show or hide the browser | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.toggle_clip_view`
+
+**Clip View**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the Clip View in the detail area, which holds the MIDI Note Editor for the Arrangement's selected MIDI clip; while it shows, it takes the detail area in place of the Device View. It shows the clip the Arrangement has selected, with its notes, and selecting another MIDI clip switches the editor to it, clearing the note selection. Changes nothing in the set and isn't an undo step. The result says whether it shows, what clip the editor holds, and which notes are selected.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-015 | `Cmd+Option+3` | `Ctrl+Alt+3` | `global` | Show or hide the Clip View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.toggle_info_view`
+
+**Info**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the Info View at the bottom left of the main window, which reads whatever the pointer is over: the control's name, the help text of the command it runs, and its key on a separate line, and shows nothing while the pointer is over empty space. A new set opens with it shown, as in Live. Changes nothing in the set and isn't an undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-008 | `Shift+Slash` | `Shift+Slash` | `global` | Show or hide the Info View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.toggle_plug_in_windows`
+
+**Plug-In Windows**. Permission: `read`. Contexts: `global`.
+
+Shows or hides every floating device's window and every plug-in's editor window at once, as View ▸ Plug-In Windows does for Live's plug-in windows (Cmd-Option-P); switches unless `shown` says which. Hidden windows' devices still float, and a hidden editor stays open: it isn't docking or closing, isn't an undo step, and changes nothing in the set. Floating a device shows the windows again. Only runs while a device floats or a plug-in window is open. The result's `on` is whether they're shown afterwards.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-DEV-009 | `Cmd+Option+P` | `Ctrl+Alt+P` | `global` | Show or hide all open plug-in windows | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show (true) or hide (false) them; switches if left out. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `view.toggle_session_arrangement`
+
+**Toggle Arrangement/Session View**. Permission: `read`. Contexts: `global`.
+
+Switches the main view between the Arrangement View and the Session View. A new set opens in the Arrangement View. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-003 | `Tab` | `Tab` | `global` | Switch between Session and Arrangement (when Tab doesn't move focus) | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.zoom_in`
+
+**Zoom In**. Permission: `edit`. Contexts: `global`.
+
+Makes the whole interface larger by one step of 10%, up to 200%: every window's panes, controls, and text scale together and keep their places. From a zoom between steps it goes to the next step up. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ZOOM-001 | `Cmd+Plus` | `Ctrl+Plus` | `global` | Zoom the interface in | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.zoom_out`
+
+**Zoom Out**. Permission: `edit`. Contexts: `global`.
+
+Makes the whole interface smaller by one step of 10%, down to 50%: every window's panes, controls, and text scale together and keep their places. From a zoom between steps it goes to the next step down. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ZOOM-002 | `Cmd+Minus` | `Ctrl+Minus` | `global` | Zoom the interface out | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.zoom_reset`
+
+**Reset Zoom to 100%**. Permission: `edit`. Contexts: `global`.
+
+Returns the interface zoom to 100%, the size Live's layout is measured at. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
+### Area `window`
+
+#### `window.close`
+
+**Close Window**. Permission: `read`. Contexts: `global`, `dialog`, `settings`.
+
+Closes the frontmost secondary window, such as the Settings window. The main window stays open; quit to close it. From the keyboard or the File menu it acts only while a secondary window is in front, as in Live, where Close Window is disabled with only the main window open.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-009 | `Cmd+W` | `Ctrl+W` | `global` | Close the frontmost window | runs it |
+| S-VIEW-020 | `Esc` | `Esc` | `dialog` | Close the frontmost window or dialog | runs it |
+| S-SET-007 | `Esc` | `Esc` | `settings` | Close the Settings window | runs it |
+
+Arguments: none (send `{}`).
+
+Result: nothing (`null`).
+
