@@ -2,21 +2,21 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 
 ## Planning
 
-- [Roadmap](Roadmap): 01. Roadmap
-- [Architecture](Architecture): 02. Architecture
-- [Build plan](Build-plan): 03. Build plan
-- [Parity matrix](Parity-matrix): 04. Parity matrix
-- [Improvements over Live](Improvements-over-Live): 05. Improvements over Live
-- [Progress](Progress): Beatlayer progress
-- [Command reference](Command-reference): Command reference
+- [Roadmap](Roadmap)
+- [Architecture](Architecture)
+- [Build plan](Build-plan)
+- [Parity matrix](Parity-matrix)
+- [Improvements over Live](Improvements-over-Live)
+- [Progress](Progress)
+- [Command reference](Command-reference)
 
 ## UI parity reference
 
-- [UI parity reference](UI-parity-reference): UI parity reference
-- [UI parity interactions](UI-parity-interactions): Interactions
-- [UI parity layout](UI-parity-layout): Layout
-- [UI parity menus](UI-parity-menus): Menus
-- [UI parity shortcuts](UI-parity-shortcuts): Keyboard shortcuts
+- [Reference](UI-parity-reference)
+- [Interactions](UI-parity-interactions)
+- [Layout](UI-parity-layout)
+- [Menus](UI-parity-menus)
+- [Shortcuts](UI-parity-shortcuts)
 
 ## Behaviour specs
 
