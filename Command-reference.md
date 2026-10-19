@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-488 commands in 37 areas.
+493 commands in 37 areas.
 
 ## Permission classes
 
@@ -255,6 +255,7 @@ Each command has:
 | [`device.select`](Command-reference-commands#deviceselect) | Select Device | `read` |  |  |
 | [`device.select_layers`](Command-reference-commands#deviceselect_layers) | Select Samples | `read` |  |  |
 | [`device.select_slot`](Command-reference-commands#deviceselect_slot) | Select Sample Slot | `read` |  |  |
+| [`device.set_configured_params`](Command-reference-commands#deviceset_configured_params) | Configure Plug-In | `edit` |  |  |
 | [`device.set_display_view`](Command-reference-commands#deviceset_display_view) | Set Display View | `read` |  |  |
 | [`device.set_enabled`](Command-reference-commands#deviceset_enabled) | Activate/Deactivate Device | `edit` |  |  |
 | [`device.set_enabled_all`](Command-reference-commands#deviceset_enabled_all) | Switch Device and Contents | `edit` | `Option+click a device activator` | `Alt+click a device activator` |
@@ -359,16 +360,20 @@ Each command has:
 | [`perception.analyze`](Command-reference-commands#perceptionanalyze) | Analyze Audio | `read` |  |  |
 | [`perception.capture_view`](Command-reference-commands#perceptioncapture_view) | Capture View | `read` |  |  |
 | [`perception.preview`](Command-reference-commands#perceptionpreview) | Preview Audio | `read` |  |  |
+| [`plugin.configure`](Command-reference-commands#pluginconfigure) | Configure Plug-In | `edit` |  |  |
+| [`plugin.configure_param`](Command-reference-commands#pluginconfigure_param) | Configure Plug-In Parameter | `edit` |  |  |
 | [`plugin.info`](Command-reference-commands#plugininfo) | Plug-In Info | `read` |  |  |
 | [`plugin.list`](Command-reference-commands#pluginlist) | List Plug-Ins in the Set | `read` |  |  |
 | [`plugin.load`](Command-reference-commands#pluginload) | Load Plug-In | `external` |  |  |
 | [`plugin.load_au`](Command-reference-commands#pluginload_au) | Load Audio Unit | `external` |  |  |
+| [`plugin.move_configured_param`](Command-reference-commands#pluginmove_configured_param) | Move Plug-In Parameter | `edit` |  |  |
 | [`plugin.rescan`](Command-reference-commands#pluginrescan) | Rescan Plug-Ins | `external` |  |  |
 | [`plugin.scan`](Command-reference-commands#pluginscan) | Scan Plug-Ins | `external` |  |  |
 | [`plugin.set_panel_param`](Command-reference-commands#pluginset_panel_param) | Set Plug-In Panel Parameter | `edit` |  |  |
 | [`plugin.set_window`](Command-reference-commands#pluginset_window) | Set Plug-In Window Place | `read` |  |  |
 | [`plugin.settings`](Command-reference-commands#pluginsettings) | Plug-In Settings | `edit` |  |  |
 | [`plugin.show_window`](Command-reference-commands#pluginshow_window) | Show Plug-In Window | `read` |  |  |
+| [`plugin.unconfigure_param`](Command-reference-commands#pluginunconfigure_param) | Unconfigure Plug-In Parameter | `edit` |  |  |
 | [`rack.move_pads`](Command-reference-commands#rackmove_pads) | Move the Pads | `read` |  |  |
 | [`rack.set_auto_select`](Command-reference-commands#rackset_auto_select) | Auto Select | `edit` |  |  |
 | [`rack.set_view`](Command-reference-commands#rackset_view) | Show or Hide a Rack's View | `edit` | `Plus`; `Minus` | `Plus`; `Minus` |
@@ -668,6 +673,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.rename_layer`](Command-reference-commands#devicerename_layer) | the query tool's `device` | `layers` |
 | [`device.replace`](Command-reference-commands#devicereplace) | the query tool's `track` | `devices` |
 | [`device.reverse_sample`](Command-reference-commands#devicereverse_sample) | the query tool's `device` | `media` |
+| [`device.set_configured_params`](Command-reference-commands#deviceset_configured_params) | `device.parameters` | `params` |
 | [`device.set_enabled`](Command-reference-commands#deviceset_enabled) | the query tool's `device` | `enabled` |
 | [`device.set_enabled_all`](Command-reference-commands#deviceset_enabled_all) | the query tool's `device` | `chains` |
 | [`device.set_external`](Command-reference-commands#deviceset_external) | the query tool's `device` | `external` |
@@ -732,12 +738,16 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`pad.set_mute`](Command-reference-commands#padset_mute) | the query tool's `device` | `chains` |
 | [`pad.set_solo`](Command-reference-commands#padset_solo) | the query tool's `device` | `chains` |
 | [`pad.swap`](Command-reference-commands#padswap) | the query tool's `device` | `chains` |
+| [`plugin.configure`](Command-reference-commands#pluginconfigure) | `device_view.state` | `devices` |
+| [`plugin.configure_param`](Command-reference-commands#pluginconfigure_param) | `device.parameters` | `params` |
 | [`plugin.load`](Command-reference-commands#pluginload) | the query tool's `track` | `devices` |
 | [`plugin.load_au`](Command-reference-commands#pluginload_au) | the query tool's `track` | `devices` |
+| [`plugin.move_configured_param`](Command-reference-commands#pluginmove_configured_param) | `device.parameters` | `params` |
 | [`plugin.rescan`](Command-reference-commands#pluginrescan) | `plugin.list` | `plugins` |
 | [`plugin.scan`](Command-reference-commands#pluginscan) | `plugin.list` | `plugins` |
 | [`plugin.set_panel_param`](Command-reference-commands#pluginset_panel_param) | `device_view.state` | `devices` |
 | [`plugin.settings`](Command-reference-commands#pluginsettings) | `settings.state` | `plug_ins` |
+| [`plugin.unconfigure_param`](Command-reference-commands#pluginunconfigure_param) | `device.parameters` | `params` |
 | [`rack.set_auto_select`](Command-reference-commands#rackset_auto_select) | `device_view.state` | `devices` |
 | [`rack.set_view`](Command-reference-commands#rackset_view) | `device_view.state` | `devices` |
 | [`rack.set_zone_editor`](Command-reference-commands#rackset_zone_editor) | `device_view.state` | `devices` |

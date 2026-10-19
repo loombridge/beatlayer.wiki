@@ -4116,6 +4116,23 @@ Arguments:
 
 Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
 
+#### `device.set_configured_params`
+
+**Configure Plug-In**. Permission: `edit`. Contexts: `device-view`.
+
+Replaces a plug-in device's list of configured parameters (clap-hosting R5, WP-5.40): the parameters its panel knobs and the automation and clip-envelope choosers show, in order. `params` holds them in their new order. One undo step. The list is saved with the set; `device.parameters` marks each parameter configured or not. The higher-level `plugin.configure_param`, `plugin.unconfigure_param` and `plugin.move_configured_param` edit one entry at a time and are what a person or an agent usually runs.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `params` | array of [`ParamId`](Command-reference-types#paramid) | yes | The parameters in their new order. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `device.set_display_view`
 
 **Set Display View**. Permission: `read`. Contexts: `device-view`.
@@ -5979,6 +5996,41 @@ Result: [`PreviewResult`](Command-reference-types#previewresult).
 
 ### Area `plugin`
 
+#### `plugin.configure`
+
+**Configure Plug-In**. Permission: `edit`. Contexts: `device-view`.
+
+Opens or closes a plug-in device's Plug-In Configure Mode (manual 24.1.2): while it is on, a parameter moved in the plug-in's own window joins the device's list of configured parameters, the ones its panel knobs and the automation and clip-envelope choosers show. `on` sets it, or switches it if left out. Configure mode itself is view state: it isn't an undo step and isn't saved with the set (the list is). Returns the Device View's state.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `on` | boolean or null | no | Turn configure mode on (true) or off (false); switches if left out. |
+
+Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `plugin.configure_param`
+
+**Configure Plug-In Parameter**. Permission: `edit`. Contexts: `device-view`.
+
+Adds one of a plug-in's parameters to the device's list of configured parameters, the ones its panel knobs and the automation and clip-envelope choosers show (manual 24.1.2). `index` places it in the list, or the end if left out; one already in the list moves there. One undo step, and the list is saved with the set. Returns `device.parameters`, each marked configured or not.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `param` | [`ParamId`](Command-reference-types#paramid) | yes | The parameter to add. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `index` | integer or null | no | Where it goes in the list; at the end if left out. |
+
+Result: [`DeviceParameters`](#deviceparameters).
+
 #### `plugin.info`
 
 **Plug-In Info**. Permission: `read`. Contexts: `device-view`.
@@ -6045,6 +6097,24 @@ Arguments:
 | `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track; the selected track if left out. |
 
 Result: [`PluginLoaded`](Command-reference-types#pluginloaded).
+
+#### `plugin.move_configured_param`
+
+**Move Plug-In Parameter**. Permission: `edit`. Contexts: `device-view`.
+
+Moves one entry of a plug-in device's configured list from `from` to `to` (manual 24.1.2), the order its panel knobs and the choosers show. One undo step. Returns `device.parameters`, each marked configured or not.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `from` | integer, at least 0 | yes | Where the parameter is now, 0 for the first. |
+| `to` | integer, at least 0 | yes | Where it goes, 0 for the first. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+
+Result: [`DeviceParameters`](#deviceparameters).
 
 #### `plugin.rescan`
 
@@ -6152,6 +6222,24 @@ Arguments:
 | `shown` | boolean or null | no | Open (true) or close (false) the window; switches if left out. |
 
 Result: [`PluginInfo`](#plugininfo).
+
+#### `plugin.unconfigure_param`
+
+**Unconfigure Plug-In Parameter**. Permission: `edit`. Contexts: `device-view`.
+
+Removes one parameter from a plug-in device's configured list (manual 24.1.2). A parameter that has automation, a clip envelope, or a MIDI, key or Macro mapping is refused, naming what it has, as Live warns before deleting one; `force` removes it anyway. One undo step. Returns `device.parameters`, each marked configured or not.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `param` | [`ParamId`](Command-reference-types#paramid) | yes | The parameter to remove. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The device; the selected one if left out. |
+| `force` | boolean | no | Remove it even when it has automation, a clip envelope, or a mapping (the warning accepted). |
+
+Result: [`DeviceParameters`](#deviceparameters).
 
 ### Area `rack`
 

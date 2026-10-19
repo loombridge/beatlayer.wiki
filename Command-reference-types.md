@@ -3348,6 +3348,40 @@ Changes to Complex Pro's controls.
 
 </details>
 
+### `ConfiguredParam`
+
+One parameter a plug-in device's panel can show (clap-hosting R5, configure mode): its ID and the name its right-click menu lists it by.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `param` | [`ParamId`](#paramid) | yes | The parameter. |
+| `name` | string | yes | Its name, as its control shows it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One parameter a plug-in device's panel can show (clap-hosting R5, configure mode): its ID and the name its right-click menu lists it by.",
+  "properties": {
+    "name": {
+      "description": "Its name, as its control shows it.",
+      "type": "string"
+    },
+    "param": {
+      "$ref": "#/$defs/ParamId",
+      "description": "The parameter."
+    }
+  },
+  "required": [
+    "param",
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ContentHash`
 
 The content hash of a media file in the project's media store, as 64 hex digits. Clips name their audio by hash, never by path.
@@ -3723,6 +3757,7 @@ A device in a track's chain: a native instrument or effect, or a plug-in.
 | `params` | array of pair of [`ParamId`](#paramid) and number | yes | Parameter values the user has set, in the parameter's own units. Every value is finite. Parameters not listed keep their defaults.  They serialise as a list of `[parameter, value]` pairs, since some formats can't key a map by number. |
 | `b_active` | boolean | no | Whether the device's B state is the active one, whose values [`params`](Self::params) holds (device compare R1). Left out of the saved set while A is active. |
 | `chains` | array of [`Chain`](#chain) | no | A rack's chains, in order (WP-5.1). Empty for every device that isn't a rack, and left out of the saved set then, so sets saved before racks load unchanged. |
+| `configured` | array or null | no | The plug-in parameters the device's panel holds, in order (clap-hosting R5, configure mode): the list Configure Mode edits, saved with the set. Left out until it's set: until then all of a plug-in's parameters are configured when it has no more than [`CONFIGURE_THRESHOLD`], and none when it has more (manual 24.1). Native devices never set it. |
 | `external` | [`External`](#external) or null | no | The device's routing to external hardware, if its type declares one (WP-5.34): an external instrument's output port and channel, the interface inputs it comes back on, and its Hardware Latency. Left out of the saved set for a device without one. |
 | `floating` | boolean | no | Whether the device floats in a window of its own rather than showing in the Device View (IMP-14, WP-2.5b), where its place in the chain shows as a strip. Only native devices float. Left out of the saved set while docked. Where its window sits isn't part of the document: moving or resizing a window isn't an undo step ([`WindowFrame`]). |
 | `layers` | [`Layers`](#layers) | no | A multisampler's layers and the options of its layer list (WP-5.13, the multisampler spec, R2). Left out of the saved set for a device that holds none. |
@@ -3754,6 +3789,16 @@ A device in a track's chain: a native instrument or effect, or a plug-in.
         "$ref": "#/$defs/Chain"
       },
       "type": "array"
+    },
+    "configured": {
+      "description": "The plug-in parameters the device's panel holds, in order (clap-hosting R5, configure mode): the list Configure Mode edits, saved with the set. Left out until it's set: until then all of a plug-in's parameters are configured when it has no more than [`CONFIGURE_THRESHOLD`], and none when it has more (manual 24.1). Native devices never set it.",
+      "items": {
+        "$ref": "#/$defs/ParamId"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
     },
     "enabled": {
       "description": "Whether the device is switched on. A device that's off passes its input through unchanged.",
@@ -4117,6 +4162,7 @@ One device as the Device View shows it.
 | `expanded` | boolean | yes | Whether its expanded part is shown. Never while it has none. |
 | `floating` | boolean | yes | Whether it floats in a window of its own, its place in the chain a strip (WP-2.5b). |
 | `b_active` | boolean | yes | Whether its B state is the active one, which the title bar marks "(B)" (device compare R5). |
+| `configure` | boolean | yes | Whether the device is in Plug-In Configure Mode (clap-hosting R5, WP-5.40): its title bar's Configure switch is lit. View state, never saved with the set. False for a device that isn't a plug-in. |
 | `selected` | boolean | yes | Whether it's the selected device. |
 | `hot_swap` | boolean | yes | Whether it's the device being hot-swapped. |
 | `sidechain` | [`SidechainSection`](#sidechainsection) or null | yes | Its sidechain section, if it has a sidechain input (WP-2.19b). |
@@ -4137,6 +4183,11 @@ One device as the Device View shows it.
     "b_active": {
       "default": false,
       "description": "Whether its B state is the active one, which the title bar marks \"(B)\" (device compare R5).",
+      "type": "boolean"
+    },
+    "configure": {
+      "default": false,
+      "description": "Whether the device is in Plug-In Configure Mode (clap-hosting R5, WP-5.40): its title bar's Configure switch is lit. View state, never saved with the set. False for a device that isn't a plug-in.",
       "type": "boolean"
     },
     "display_view": {
@@ -4304,6 +4355,7 @@ One device as the Device View shows it.
     "expanded",
     "floating",
     "b_active",
+    "configure",
     "selected",
     "hot_swap",
     "sidechain"
@@ -4652,6 +4704,8 @@ What the generic UI needs to draw a device (WP-2.5): its type's description and 
 | `values` | array of number | yes | Each parameter's value now, in the description's order, in the parameter's own units. |
 | `plugin` | boolean | yes | Whether this is a plug-in device's panel (WP-2.10, D19): eight knobs mapped to the plug-in's own parameters, with the rest of the body a target that opens the plug-in's editor. False for a native device. |
 | `selected_slot` | integer, at least 0 | yes | For a device with sample slots (WP-5.17): the slot whose controls the panel shows, a view setting that isn't saved with the set. |
+| `configured` | array of [`ConfiguredParam`](#configuredparam) | no | The parameters a plug-in device's panel can show, in configured order (clap-hosting R5, configure mode): a knob's context menu offers them, each over the knob it is right-clicked on. Empty for a native device. |
+| `knobs` | array of integer, at least 0 | no | The knob each of the panel's parameters is drawn on, 0 to 7, parallel to `description`'s parameters (clap-hosting R5, WP-5.40): a knob's context menu remaps the knob it is right-clicked on. Empty for a device that isn't a plug-in. |
 | `loaded_slots` | array of boolean | no | For a device with sample slots: whether each slot holds a sample. |
 | `slot_keys` | array of string | no | For a device with sample slots: the key each slot plays, as Live names notes (`C3`). |
 
@@ -4661,9 +4715,25 @@ What the generic UI needs to draw a device (WP-2.5): its type's description and 
 {
   "description": "What the generic UI needs to draw a device (WP-2.5): its type's description and its parameters' values now.",
   "properties": {
+    "configured": {
+      "description": "The parameters a plug-in device's panel can show, in configured order (clap-hosting R5, configure mode): a knob's context menu offers them, each over the knob it is right-clicked on. Empty for a native device.",
+      "items": {
+        "$ref": "#/$defs/ConfiguredParam"
+      },
+      "type": "array"
+    },
     "description": {
       "$ref": "#/$defs/DeviceDescription",
       "description": "Its parameters' descriptors and its layout."
+    },
+    "knobs": {
+      "description": "The knob each of the panel's parameters is drawn on, 0 to 7, parallel to `description`'s parameters (clap-hosting R5, WP-5.40): a knob's context menu remaps the knob it is right-clicked on. Empty for a device that isn't a plug-in.",
+      "items": {
+        "format": "uint",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
     },
     "loaded_slots": {
       "description": "For a device with sample slots: whether each slot holds a sample.",
@@ -11274,6 +11344,7 @@ One of a device's parameters as `device.parameters` reports it.
 | `value` | number | yes | Its value now, in its own units: what `device.set_param` takes. |
 | `text` | string | yes | How the value reads, as its control shows it, such as `-6.0 dB`. |
 | `menu_option` | boolean | yes | Whether it's one of the device's own items in its Show Options menu rather than a control in its body (C-DEVICE-015). |
+| `configured` | boolean | yes | Whether it's one of the parameters the device's panel is configured to show (clap-hosting R5, configure mode). True for every parameter of a device that isn't a plug-in, since its panel shows them all. |
 | `description` | string | no | What it does, for the Info View (WP-2.24) and agents. |
 | `other` | number or null | no | Its value in the A and B state that isn't active (device compare R11); left out for a device without two states. |
 
@@ -11285,6 +11356,11 @@ One of a device's parameters as `device.parameters` reports it.
   "properties": {
     "automatable": {
       "description": "Whether automation and modulation can move it. Always true (rule G2); [`check`](Self::check) refuses a descriptor without it.",
+      "type": "boolean"
+    },
+    "configured": {
+      "default": false,
+      "description": "Whether it's one of the parameters the device's panel is configured to show (clap-hosting R5, configure mode). True for every parameter of a device that isn't a plug-in, since its panel shows them all.",
       "type": "boolean"
     },
     "default": {
@@ -11339,7 +11415,8 @@ One of a device's parameters as `device.parameters` reports it.
     "automatable",
     "value",
     "text",
-    "menu_option"
+    "menu_option",
+    "configured"
   ],
   "type": "object"
 }
