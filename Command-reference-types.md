@@ -9830,19 +9830,21 @@ One of:
 
 ### `MixerParam`
 
-A track's mixer control: `volume` (linear gain, 1 is 0 dB), `pan` (−1 left to 1 right), or `mute` (the Track Activator: 1 muted, 0 not).
+A track's mixer control: `volume` (linear gain, 1 is 0 dB), `pan` (−1 left to 1 right), `mute` (the Track Activator: 1 muted, 0 not), or, in Split Stereo Pan Mode, `split_left` and `split_right` (each −1 left to 1 right).
 
 One of:
 
 - `"volume"`: The track's volume, as linear gain.
 - `"pan"`: The track's pan, from −1 (left) to 1 (right).
 - `"mute"`: The Track Activator: 1 muted, 0 not.
+- `"split_left"`: In Split Stereo Pan Mode, the left input channel's position, from −1 (left) to 1 (right). A track mixer's control, not a chain's.
+- `"split_right"`: In Split Stereo Pan Mode, the right input channel's position, as [`MixerParam::SplitLeft`].
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "A track's mixer control: `volume` (linear gain, 1 is 0 dB), `pan` (−1 left to 1 right), or `mute` (the Track Activator: 1 muted, 0 not).",
+  "description": "A track's mixer control: `volume` (linear gain, 1 is 0 dB), `pan` (−1 left to 1 right), `mute` (the Track Activator: 1 muted, 0 not), or, in Split Stereo Pan Mode, `split_left` and `split_right` (each −1 left to 1 right).",
   "oneOf": [
     {
       "const": "volume",
@@ -9857,6 +9859,16 @@ One of:
     {
       "const": "mute",
       "description": "The Track Activator: 1 muted, 0 not.",
+      "type": "string"
+    },
+    {
+      "const": "split_left",
+      "description": "In Split Stereo Pan Mode, the left input channel's position, from −1 (left) to 1 (right). A track mixer's control, not a chain's.",
+      "type": "string"
+    },
+    {
+      "const": "split_right",
+      "description": "In Split Stereo Pan Mode, the right input channel's position, as [`MixerParam::SplitLeft`].",
       "type": "string"
     }
   ]
@@ -9879,6 +9891,7 @@ What `mixer_view.state` and the other view commands return.
 | `crossfader` | boolean | yes | Whether the Crossfader section shows: the tracks' A/B assign buttons and Main's crossfader. Hidden in a new set. |
 | `scene_tempo` | boolean | yes | Whether the Session View's Main column shows the scenes' tempo and time signature fields (View > Scene Tempo and Time Signature). Hidden in a new set. |
 | `return_tracks` | boolean | yes | Whether the return tracks' columns show. |
+| `track_options` | boolean | yes | Whether the tracks' Track Options sections show (track delay and Keep Monitoring Latency). Shown only while this shows; hidden in a new set. |
 
 <details><summary>JSON Schema</summary>
 
@@ -9914,6 +9927,10 @@ What `mixer_view.state` and the other view commands return.
       "$ref": "#/$defs/ViewMixerState",
       "description": "The Session View's mixer."
     },
+    "track_options": {
+      "description": "Whether the tracks' Track Options sections show (track delay and Keep Monitoring Latency). Shown only while this shows; hidden in a new set.",
+      "type": "boolean"
+    },
     "volume": {
       "description": "Whether the mixer strips (volume, pan, the meter, the activator, Solo, Arm) show.",
       "type": "boolean"
@@ -9927,7 +9944,8 @@ What `mixer_view.state` and the other view commands return.
     "volume",
     "crossfader",
     "scene_tempo",
-    "return_tracks"
+    "return_tracks",
+    "track_options"
   ],
   "type": "object"
 }
@@ -11151,6 +11169,37 @@ One of:
     {
       "const": "mixed",
       "description": "On for some of them.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `PanMode`
+
+A track's pan mode: `stereo` (the default) balances both channels with one control, `split` places the left and right channels with two controls.
+
+One of:
+
+- `"stereo"`: One control balances both channels (the default).
+- `"split"`: Two controls place each input channel on its own.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A track's pan mode: `stereo` (the default) balances both channels with one control, `split` places the left and right channels with two controls.",
+  "oneOf": [
+    {
+      "const": "stereo",
+      "description": "One control balances both channels (the default).",
+      "type": "string"
+    },
+    {
+      "const": "split",
+      "description": "Two controls place each input channel on its own.",
       "type": "string"
     }
   ]
@@ -16316,6 +16365,65 @@ Changes to Tones' controls.
     }
   },
   "type": "object"
+}
+```
+
+</details>
+
+### `TrackDelay`
+
+A track's delay (the mixer spec): `{ "unit": "milliseconds", "value": 10.0 }` (−1000 to 1000, two decimals; kept in milliseconds when the sample rate changes) or `{ "unit": "samples", "value": 480 }` (−192000 to 192000; kept in samples). Positive delays the track, negative plays it early.
+
+One of:
+
+- an object with `unit` = `"milliseconds"`, `value` (number): Milliseconds, −1000 to 1000.
+- an object with `unit` = `"samples"`, `value` (integer): Samples (frames of the current sample rate), −192000 to 192000.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A track's delay (the mixer spec): `{ \"unit\": \"milliseconds\", \"value\": 10.0 }` (−1000 to 1000, two decimals; kept in milliseconds when the sample rate changes) or `{ \"unit\": \"samples\", \"value\": 480 }` (−192000 to 192000; kept in samples). Positive delays the track, negative plays it early.",
+  "oneOf": [
+    {
+      "description": "Milliseconds, −1000 to 1000.",
+      "properties": {
+        "unit": {
+          "const": "milliseconds",
+          "type": "string"
+        },
+        "value": {
+          "description": "The delay: positive delays the track, negative plays it early.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "unit",
+        "value"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "Samples (frames of the current sample rate), −192000 to 192000.",
+      "properties": {
+        "unit": {
+          "const": "samples",
+          "type": "string"
+        },
+        "value": {
+          "description": "The delay: positive delays the track, negative plays it early.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "unit",
+        "value"
+      ],
+      "type": "object"
+    }
+  ]
 }
 ```
 

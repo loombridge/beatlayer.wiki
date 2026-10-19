@@ -5287,6 +5287,39 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `mixer.set_delay_compensation`
+
+**Delay Compensation**. Permission: `edit`. Contexts: `global`.
+
+Switches Delay Compensation, the Options menu item. On in a new set, it holds every path back so signals through high-latency devices reach the Main output aligned. While it's off, nothing is held back, no device's latency counts, and a track's Track Delay has no effect; the Track Delay and Hardware Latency controls are disabled, keeping their values. The setting is saved with the set, and each change is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether compensation is on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_keep_monitoring_latency`
+
+**Keep Monitoring Latency**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Sets a track's Keep Monitoring Latency, as its Track Options do. With monitoring In or Auto, it decides whether a monitored track keeps its delay compensation while Reduced Latency When Monitoring is on: with `enabled` true (a new track's), the track is compensated with the rest of the set; off, it is given the lowest possible latency. The setting is saved only where it's off, and each change is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `enabled` | boolean | yes | Whether it keeps its compensation. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `mixer.set_mute`
 
 **Activate/Deactivate Track**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
@@ -5323,6 +5356,39 @@ Arguments:
 |---|---|---|---|
 | `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
 | `pan` | number from -1 to 1 | yes | The pan position, from −1 (left) through 0 (centre) to 1 (right). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_pan_mode`
+
+**Set Split Pan Mode**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Sets a track's pan mode: `stereo` (the default) balances both channels with the one Pan control, and `split` gives each input channel its own control (`mixer.set_split_pan_left` and `mixer.set_split_pan_right`). Use it as the Pan control's context menu does. The mode is saved only where it isn't the default, and each change is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `mode` | [`PanMode`](Command-reference-types#panmode) | yes | `stereo` or `split`. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_reduced_latency_monitoring`
+
+**Reduced Latency When Monitoring**. Permission: `edit`. Contexts: `global`.
+
+Switches Reduced Latency When Monitoring, the Options menu item, which is available only while Delay Compensation is on; the command refuses `enabled` true while compensation is off. With it on, a track whose input is monitored (Monitor In, or Auto while armed and not playing a clip) is given the lowest possible latency: its input isn't held back with the rest of the set, so it may be out of sync with tracks such as the returns, which stay compensated. A monitored track that keeps its monitoring latency (`mixer.set_keep_monitoring_latency`) is compensated as usual. The setting is saved with the set, and each change is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether a monitored track is given the lowest possible latency. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -5395,6 +5461,57 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `enabled` | boolean | yes | Whether soloing a track keeps the return tracks audible. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_split_pan_left`
+
+**Set Split Pan Left**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+In Split Stereo Pan Mode, sets the left input channel's position, from -1 (fully left) through 0 (centre) to 1 (fully right). Each channel is placed on the constant-power pan law, so a control fully to one side puts that channel on that side 3 dB louder. The position is an automation and modulation target, glides over 20 ms, and is saved only where it isn't the centre; each change is one undo step. It does nothing outside split mode.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `pan` | number from -1 to 1 | yes | The position, from −1 (left) through 0 (centre) to 1 (right). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_split_pan_right`
+
+**Set Split Pan Right**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+In Split Stereo Pan Mode, sets the right input channel's position, as `mixer.set_split_pan_left` sets the left.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `pan` | number from -1 to 1 | yes | The position, from −1 (left) through 0 (centre) to 1 (right). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `mixer.set_track_delay`
+
+**Set Track Delay**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Sets a track's Track Delay, which shifts the track's whole output in time: positive delays the track, negative plays it early (the other paths then wait for it). `delay` names its unit, as Hardware Latency does: `{"unit": "milliseconds", "value": 10.0}` from -1000 to 1000 (kept in milliseconds when the sample rate changes) or `{"unit": "samples", "value": 480}` from -192000 to 192000 (kept in samples). The delay is saved with the set, and each change is one undo step. It is refused while Delay Compensation is off (`mixer.set_delay_compensation`), keeping its value.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `delay` | [`TrackDelay`](Command-reference-types#trackdelay) | yes | The delay and the unit it is in. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -5588,6 +5705,22 @@ Arguments:
 |---|---|---|---|
 | `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
 | `view` | [`MixerOf`](Command-reference-types#mixerof) or null | no | Which view's mixer; the view in front if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
+#### `mixer_view.track_options`
+
+**Track Options**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the tracks' Track Options sections, as View > Mixer Controls > Track Options does: under each strip, the track delay (with its ms/samples unit switch) and Keep Monitoring Latency. Hidden in a new set; shown only while this shows. Switches unless `shown` says which. Changes only the view; the delay and the Keep Monitoring Latency switch are in the set (`mixer.set_track_delay`, `mixer.set_keep_monitoring_latency`).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
 
 Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
 

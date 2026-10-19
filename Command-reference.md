@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-498 commands in 37 areas.
+506 commands in 37 areas.
 
 ## Permission classes
 
@@ -321,12 +321,19 @@ Each command has:
 | [`mixer.set_crossfader`](Command-reference-commands#mixerset_crossfader) | Set Crossfader | `edit` |  |  |
 | [`mixer.set_cue_mode`](Command-reference-commands#mixerset_cue_mode) | Cue Switches | `edit` |  |  |
 | [`mixer.set_cue_volume`](Command-reference-commands#mixerset_cue_volume) | Set Cue Volume | `edit` |  |  |
+| [`mixer.set_delay_compensation`](Command-reference-commands#mixerset_delay_compensation) | Delay Compensation | `edit` |  |  |
+| [`mixer.set_keep_monitoring_latency`](Command-reference-commands#mixerset_keep_monitoring_latency) | Keep Monitoring Latency | `edit` |  |  |
 | [`mixer.set_mute`](Command-reference-commands#mixerset_mute) | Activate/Deactivate Track | `edit` | `0`; `F1..F8` | `0`; `F1..F8` |
 | [`mixer.set_pan`](Command-reference-commands#mixerset_pan) | Set Track Pan | `edit` |  |  |
+| [`mixer.set_pan_mode`](Command-reference-commands#mixerset_pan_mode) | Set Split Pan Mode | `edit` |  |  |
+| [`mixer.set_reduced_latency_monitoring`](Command-reference-commands#mixerset_reduced_latency_monitoring) | Reduced Latency When Monitoring | `edit` |  |  |
 | [`mixer.set_send`](Command-reference-commands#mixerset_send) | Set Send Level | `edit` |  |  |
 | [`mixer.set_send_tap`](Command-reference-commands#mixerset_send_tap) | Set Sends Pre/Post | `edit` |  |  |
 | [`mixer.set_solo`](Command-reference-commands#mixerset_solo) | Solo Track | `edit` | `S` | `S` |
 | [`mixer.set_solo_in_place`](Command-reference-commands#mixerset_solo_in_place) | Solo in Place | `edit` |  |  |
+| [`mixer.set_split_pan_left`](Command-reference-commands#mixerset_split_pan_left) | Set Split Pan Left | `edit` |  |  |
+| [`mixer.set_split_pan_right`](Command-reference-commands#mixerset_split_pan_right) | Set Split Pan Right | `edit` |  |  |
+| [`mixer.set_track_delay`](Command-reference-commands#mixerset_track_delay) | Set Track Delay | `edit` |  |  |
 | [`mixer.set_volume`](Command-reference-commands#mixerset_volume) | Set Track Volume | `edit` |  |  |
 | [`mixer.solo_exclusive`](Command-reference-commands#mixersolo_exclusive) | Solo Track Exclusively | `edit` |  |  |
 | [`mixer_view.crossfader`](Command-reference-commands#mixer_viewcrossfader) | Mixer Crossfader | `read` |  |  |
@@ -338,6 +345,7 @@ Each command has:
 | [`mixer_view.sends`](Command-reference-commands#mixer_viewsends) | Mixer Sends | `read` | `Cmd+Option+S` | `Ctrl+Alt+S` |
 | [`mixer_view.state`](Command-reference-commands#mixer_viewstate) | Mixer View State | `read` |  |  |
 | [`mixer_view.toggle`](Command-reference-commands#mixer_viewtoggle) | Mixer | `read` | `Cmd+Option+M` | `Ctrl+Alt+M` |
+| [`mixer_view.track_options`](Command-reference-commands#mixer_viewtrack_options) | Track Options | `read` |  |  |
 | [`mixer_view.volume`](Command-reference-commands#mixer_viewvolume) | Mixer Volume | `read` |  |  |
 | [`modulation.state`](Command-reference-commands#modulationstate) | Modulation State | `read` |  |  |
 | [`modulator.arm_map`](Command-reference-commands#modulatorarm_map) | Map | `read` |  |  |
@@ -723,12 +731,19 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`mixer.set_crossfader`](Command-reference-commands#mixerset_crossfader) | the query tool's `song` | `settings.crossfader` |
 | [`mixer.set_cue_mode`](Command-reference-commands#mixerset_cue_mode) | the query tool's `song` | `settings.cue_mode` |
 | [`mixer.set_cue_volume`](Command-reference-commands#mixerset_cue_volume) | the query tool's `song` | `settings.cue_volume` |
+| [`mixer.set_delay_compensation`](Command-reference-commands#mixerset_delay_compensation) | the query tool's `song` | `settings.delay_compensation` |
+| [`mixer.set_keep_monitoring_latency`](Command-reference-commands#mixerset_keep_monitoring_latency) | the query tool's `track` | `keep_monitoring_latency` |
 | [`mixer.set_mute`](Command-reference-commands#mixerset_mute) | the query tool's `track` | `mixer.mute` |
 | [`mixer.set_pan`](Command-reference-commands#mixerset_pan) | the query tool's `track` | `mixer.pan` |
+| [`mixer.set_pan_mode`](Command-reference-commands#mixerset_pan_mode) | the query tool's `track` | `mixer.pan_mode` |
+| [`mixer.set_reduced_latency_monitoring`](Command-reference-commands#mixerset_reduced_latency_monitoring) | the query tool's `song` | `settings.reduced_latency_monitoring` |
 | [`mixer.set_send`](Command-reference-commands#mixerset_send) | the query tool's `track` | `sends` |
 | [`mixer.set_send_tap`](Command-reference-commands#mixerset_send_tap) | the query tool's `track` | `mixer.tap` |
 | [`mixer.set_solo`](Command-reference-commands#mixerset_solo) | the query tool's `track` | `mixer.solo` |
 | [`mixer.set_solo_in_place`](Command-reference-commands#mixerset_solo_in_place) | the query tool's `song` | `settings.solo_in_place` |
+| [`mixer.set_split_pan_left`](Command-reference-commands#mixerset_split_pan_left) | the query tool's `track` | `mixer.split_left` |
+| [`mixer.set_split_pan_right`](Command-reference-commands#mixerset_split_pan_right) | the query tool's `track` | `mixer.split_right` |
+| [`mixer.set_track_delay`](Command-reference-commands#mixerset_track_delay) | the query tool's `track` | `delay` |
 | [`mixer.set_volume`](Command-reference-commands#mixerset_volume) | the query tool's `track` | `mixer.volume` |
 | [`mixer.solo_exclusive`](Command-reference-commands#mixersolo_exclusive) | the query tool's `track` | `mixer.solo` |
 | [`modulator.map`](Command-reference-commands#modulatormap) | the query tool's `device` | `mappings` |
