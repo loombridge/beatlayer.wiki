@@ -44,6 +44,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Bus compressor](Bus-compressor) | The bus compressor |
 | [Capture MIDI](Capture-MIDI) | Capture MIDI: bringing back the notes just played |
 | [Channel EQ](Channel-EQ) | The channel EQ |
+| [Chorus ensemble](Chorus-ensemble) | Chorus-Ensemble |
 | [CLAP hosting](CLAP-hosting) | CLAP hosting |
 | [Clip envelopes](Clip-envelopes) | Clip envelopes: the document and playback |
 | [Command bindings](Command-bindings) | Default bindings of the document's commands |
@@ -93,6 +94,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Offline plugin renders](Offline-plugin-renders) | Offline renders with plug-ins (WP-2.6b, WP-4.21) |
 | [One shot drum sampler](One-shot-drum-sampler) | The one-shot drum sampler |
 | [Overdrive](Overdrive) | The overdrive |
+| [Phaser flanger](Phaser-flanger) | Phaser-Flanger |
 | [Piano roll](Piano-roll) | The MIDI Note Editor in the Clip View: drawing, selecting, moving, resizing, velocities, folding, quantising, transposing, and the loop region |
 | [Pitch and frequency shifter](Pitch-and-frequency-shifter) | The pitch and frequency shifter |
 | [Plugin scanning](Plugin-scanning) | Plug-in scanning |

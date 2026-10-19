@@ -22,7 +22,7 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 96 specs</summary>
+<summary>All 98 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
@@ -43,6 +43,7 @@
 - [Bus compressor](Bus-compressor)
 - [Capture MIDI](Capture-MIDI)
 - [Channel EQ](Channel-EQ)
+- [Chorus ensemble](Chorus-ensemble)
 - [CLAP hosting](CLAP-hosting)
 - [Clip envelopes](Clip-envelopes)
 - [Command bindings](Command-bindings)
@@ -92,6 +93,7 @@
 - [Offline plugin renders](Offline-plugin-renders)
 - [One shot drum sampler](One-shot-drum-sampler)
 - [Overdrive](Overdrive)
+- [Phaser flanger](Phaser-flanger)
 - [Piano roll](Piano-roll)
 - [Pitch and frequency shifter](Pitch-and-frequency-shifter)
 - [Plugin scanning](Plugin-scanning)
