@@ -3452,6 +3452,23 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `device.add_slice`
+
+**Add Slice**. Permission: `edit`. Contexts: `device-view`.
+
+Adds a manual slice at a frame into the sample (WP-5.15b). In Slice mode, slices play chromatically from C3.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `frame` | integer, at least 0 | yes | Frame into the sample. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `device.audition_sample`
 
 **Audition Sample**. Permission: `read`. Contexts: `device-view`.
@@ -3613,6 +3630,23 @@ Arguments:
 |---|---|---|---|
 | `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
 | `layers` | array of [`LayerId`](Command-reference-types#layerid) | yes | The layers to remove. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.delete_slice`
+
+**Delete Slice**. Permission: `edit`. Contexts: `device-view`.
+
+Deletes a manual slice at `frame` into the sample (WP-5.15b).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `frame` | integer, at least 0 | yes | Frame of the slice to delete. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -3966,6 +4000,24 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `device.move_slice`
+
+**Move Slice**. Permission: `edit`. Contexts: `device-view`.
+
+Moves a manual slice from `from` frame to `to` frame into the sample (WP-5.15b).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `from` | integer, at least 0 | yes | The existing slice's frame. |
+| `to` | integer, at least 0 | yes | The new frame. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `device.move_to_chain`
 
 **Move Device to Chain**. Permission: `edit`. Contexts: `device-view`.
@@ -4167,6 +4219,23 @@ Arguments:
 | `path` | string or null | no | The file to write, ending `.blpreset`; a new file in the User Library's folder for the device's presets, named after its title, if left out. |
 
 Result: [`PresetResult`](Command-reference-types#presetresult).
+
+#### `device.scale_tempo`
+
+**Scale Device Sample Tempo**. Permission: `edit`. Contexts: `device-view`.
+
+Multiplies a device's sample tempo by a factor, Live's ×2 and ÷2 (WP-5.15b): 2 doubles the tempo, 0.5 halves it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `factor` | number | yes | What to multiply by: 2 for ×2, 0.5 for ÷2. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
 
 #### `device.select`
 
@@ -4520,6 +4589,23 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `device.set_sample_bpm`
+
+**Set Device Sample BPM**. Permission: `edit`. Contexts: `device-view`.
+
+Sets a device's sample tempo in BPM, from 1 to 1,000 (WP-5.15b).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `bpm` | number | yes | The tempo in BPM: positive, from 1 to 1,000. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `device.set_show_preset_name`
 
 **Show Preset Name**. Permission: `edit`. Contexts: `device-view`.
@@ -4638,6 +4724,60 @@ Arguments:
 | `params` | array of pair of [`ParamId`](Command-reference-types#paramid) and number | yes | The parameter values, as `[parameter, value]` pairs, each finite and each parameter once. |
 | `name` | string | yes | The name the title bar shows while Show Preset Name is on, such as the preset's; empty for the device's own name. |
 | `shape` | array or null | no | A Shaper's breakpoint shape (the modulation spec, R23), which a preset of one holds; `null` for the default shape. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_warp`
+
+**Device Warp On/Off**. Permission: `edit`. Contexts: `device-view`.
+
+Switches a device's Warp on or off (WP-5.15b). On, the sample plays through its warp map at the set's tempo; off, it plays at its own speed.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `warp` | boolean | yes | Whether Warp is on. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_warp_mode`
+
+**Set Device Warp Mode**. Permission: `edit`. Contexts: `device-view`.
+
+Sets how a warped device's audio is fitted to the speed its warp map sets: `beats`, `tones`, `texture`, `re_pitch`, `complex` or `complex_pro` (WP-5.15b). Until the other modes are built, they play as `re_pitch` does.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `mode` | [`WarpMode`](Command-reference-types#warpmode) | yes | The mode: Beats, Tones, Texture, Re-Pitch, Complex or Complex Pro. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `device.set_warp_settings`
+
+**Set Device Warp Settings**. Permission: `edit`. Contexts: `device-view`.
+
+Sets controls of a device's warp modes, named by mode, any of them in one undo step (WP-5.15b). `beats`: `preserve` (`transients`, `1_bar`, `half`, `quarter`, `eighth`, `sixteenth`, `thirty_second`), `transient_loop_mode` (`loop_off`, `loop_forward`, `loop_back_and_forth`), `transient_envelope` (0 to 100, default 100). `tones`: `grain_size` (10 to 100 ms, default 30). `texture`: `grain_size` (10 to 500 ms, default 65), `flux` (0 to 100 %, default 25). `complex_pro`: `formants` (0 to 100 %, default 100), `envelope` (8 to 512, default 128).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `beats` | [`BeatsUpdate`](Command-reference-types#beatsupdate) or null | no | Beats' controls to change. |
+| `complex_pro` | [`ComplexProUpdate`](Command-reference-types#complexproupdate) or null | no | Complex Pro's controls to change. |
+| `texture` | [`TextureUpdate`](Command-reference-types#textureupdate) or null | no | Texture's controls to change. |
+| `tones` | [`TonesUpdate`](Command-reference-types#tonesupdate) or null | no | Tones' controls to change. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 

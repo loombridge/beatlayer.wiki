@@ -3928,6 +3928,8 @@ A device in a track's chain: a native instrument or effect, or a plug-in.
 | `shape` | array or null | no | The breakpoints of a Shaper's shape (R23); `None` plays the default shape. Left out of the saved set while it is the default. |
 | `show_preset_name` | boolean | no | Whether the title bar shows the preset's or the given name (on, as a new device is) or the device's own name: the context menu's Show Preset Name. Left out of the saved set while on. |
 | `sidechain` | [`Sidechain`](#sidechain) or null | no | The device's sidechain input, if its type declares one (WP-2.19b): where its detector can listen other than its own input. Left out of the saved set for a device without one. |
+| `slices` | array of integer, at least 0 | no | Manual slice markers in frames into the sample, for devices that support manual slicing (WP-5.15b, Simpler). Kept in increasing order of frame. Left out of the saved set when empty. |
+| `warp` | [`DeviceWarp`](#devicewarp) | no | Warp settings for devices that play warped media (WP-5.15b, Simpler). Left out of the saved set when default. |
 
 <details><summary>JSON Schema</summary>
 
@@ -4112,6 +4114,19 @@ A device in a track's chain: a native instrument or effect, or a plug-in.
         }
       ],
       "description": "The device's sidechain input, if its type declares one (WP-2.19b): where its detector can listen other than its own input. Left out of the saved set for a device without one."
+    },
+    "slices": {
+      "description": "Manual slice markers in frames into the sample, for devices that support manual slicing (WP-5.15b, Simpler). Kept in increasing order of frame. Left out of the saved set when empty.",
+      "items": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "warp": {
+      "$ref": "#/$defs/DeviceWarp",
+      "description": "Warp settings for devices that play warped media (WP-5.15b, Simpler). Left out of the saved set when default."
     }
   },
   "required": [
@@ -5166,6 +5181,52 @@ What `device_view.state` returns.
     "can_paste_chain",
     "device_list"
   ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `DeviceWarp`
+
+Warp settings for a device that plays media (WP-5.15b, Simpler).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `bpm` | number or null | no | The sample's tempo in BPM (from 1 to 1,000). None uses the default. |
+| `mode` | [`WarpMode`](#warpmode) | no | The warp mode. |
+| `settings` | [`WarpSettings`](#warpsettings) | no | Mode-specific controls. |
+| `warp` | boolean | no | Whether warping is enabled. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Warp settings for a device that plays media (WP-5.15b, Simpler).",
+  "properties": {
+    "bpm": {
+      "description": "The sample's tempo in BPM (from 1 to 1,000). None uses the default.",
+      "format": "double",
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "mode": {
+      "$ref": "#/$defs/WarpMode",
+      "description": "The warp mode."
+    },
+    "settings": {
+      "$ref": "#/$defs/WarpSettings",
+      "description": "Mode-specific controls."
+    },
+    "warp": {
+      "description": "Whether warping is enabled.",
+      "type": "boolean"
+    }
+  },
   "type": "object"
 }
 ```

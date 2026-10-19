@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-506 commands in 37 areas.
+514 commands in 37 areas.
 
 ## Permission classes
 
@@ -218,6 +218,7 @@ Each command has:
 | [`device.add_layers`](Command-reference-commands#deviceadd_layers) | Add Samples | `external` |  |  |
 | [`device.add_preset`](Command-reference-commands#deviceadd_preset) | Add Preset | `external` |  |  |
 | [`device.add_sample_edit`](Command-reference-commands#deviceadd_sample_edit) | Edit Sample | `edit` |  |  |
+| [`device.add_slice`](Command-reference-commands#deviceadd_slice) | Add Slice | `edit` |  |  |
 | [`device.audition_sample`](Command-reference-commands#deviceaudition_sample) | Audition Sample | `read` |  |  |
 | [`device.clear_sample_edits`](Command-reference-commands#deviceclear_sample_edits) | Revert Edits | `edit` |  |  |
 | [`device.compare_copy`](Command-reference-commands#devicecompare_copy) | Compare: Copy | `edit` |  |  |
@@ -227,6 +228,7 @@ Each command has:
 | [`device.crop_sample`](Command-reference-commands#devicecrop_sample) | Crop Sample | `edit` |  |  |
 | [`device.cut`](Command-reference-commands#devicecut) | Cut Device | `destructive` | `Cmd+X` | `Ctrl+X` |
 | [`device.delete_layers`](Command-reference-commands#devicedelete_layers) | Delete Samples | `edit` |  |  |
+| [`device.delete_slice`](Command-reference-commands#devicedelete_slice) | Delete Slice | `edit` |  |  |
 | [`device.display`](Command-reference-commands#devicedisplay) | Device Display | `read` |  |  |
 | [`device.distribute_layers`](Command-reference-commands#devicedistribute_layers) | Distribute Ranges | `edit` |  |  |
 | [`device.duplicate`](Command-reference-commands#deviceduplicate) | Duplicate Device | `edit` | `Cmd+D` | `Ctrl+D` |
@@ -246,6 +248,7 @@ Each command has:
 | [`device.load_sample`](Command-reference-commands#deviceload_sample) | Load Sample | `external` |  |  |
 | [`device.move`](Command-reference-commands#devicemove) | Move Device | `edit` |  |  |
 | [`device.move_layers`](Command-reference-commands#devicemove_layers) | Move Samples | `edit` |  |  |
+| [`device.move_slice`](Command-reference-commands#devicemove_slice) | Move Slice | `edit` |  |  |
 | [`device.move_to_chain`](Command-reference-commands#devicemove_to_chain) | Move Device to Chain | `edit` |  |  |
 | [`device.normalize_layers`](Command-reference-commands#devicenormalize_layers) | Normalize | `edit` |  |  |
 | [`device.parameters`](Command-reference-commands#deviceparameters) | Device Parameters | `read` |  |  |
@@ -257,6 +260,7 @@ Each command has:
 | [`device.reverse_sample`](Command-reference-commands#devicereverse_sample) | Reverse Sample | `edit` |  |  |
 | [`device.save_default_preset`](Command-reference-commands#devicesave_default_preset) | Save as Default Preset | `external` |  |  |
 | [`device.save_preset`](Command-reference-commands#devicesave_preset) | Save Preset | `external` |  |  |
+| [`device.scale_tempo`](Command-reference-commands#devicescale_tempo) | Scale Device Sample Tempo | `edit` |  |  |
 | [`device.select`](Command-reference-commands#deviceselect) | Select Device | `read` |  |  |
 | [`device.select_layers`](Command-reference-commands#deviceselect_layers) | Select Samples | `read` |  |  |
 | [`device.select_slot`](Command-reference-commands#deviceselect_slot) | Select Sample Slot | `read` |  |  |
@@ -276,6 +280,7 @@ Each command has:
 | [`device.set_param`](Command-reference-commands#deviceset_param) | Set Device Parameter | `edit` |  |  |
 | [`device.set_processed_layer_sample`](Command-reference-commands#deviceset_processed_layer_sample) | Replace With Processed Copy | `edit` |  |  |
 | [`device.set_sample`](Command-reference-commands#deviceset_sample) | Set Sample | `edit` |  |  |
+| [`device.set_sample_bpm`](Command-reference-commands#deviceset_sample_bpm) | Set Device Sample BPM | `edit` |  |  |
 | [`device.set_show_preset_name`](Command-reference-commands#deviceset_show_preset_name) | Show Preset Name | `edit` |  |  |
 | [`device.set_sidechain_enabled`](Command-reference-commands#deviceset_sidechain_enabled) | External Sidechain On/Off | `edit` |  |  |
 | [`device.set_sidechain_gain`](Command-reference-commands#deviceset_sidechain_gain) | Set SC Gain | `edit` |  |  |
@@ -283,6 +288,9 @@ Each command has:
 | [`device.set_sidechain_listen`](Command-reference-commands#deviceset_sidechain_listen) | Sidechain Listen | `edit` |  |  |
 | [`device.set_sidechain_mix`](Command-reference-commands#deviceset_sidechain_mix) | Set Sidechain Mix | `edit` |  |  |
 | [`device.set_state`](Command-reference-commands#deviceset_state) | Set Device State | `edit` |  |  |
+| [`device.set_warp`](Command-reference-commands#deviceset_warp) | Device Warp On/Off | `edit` |  |  |
+| [`device.set_warp_mode`](Command-reference-commands#deviceset_warp_mode) | Set Device Warp Mode | `edit` |  |  |
+| [`device.set_warp_settings`](Command-reference-commands#deviceset_warp_settings) | Set Device Warp Settings | `edit` |  |  |
 | [`device.set_window`](Command-reference-commands#deviceset_window) | Move Device Window | `read` |  |  |
 | [`device.show_sidechain`](Command-reference-commands#deviceshow_sidechain) | Show Sidechain | `read` |  |  |
 | [`device.snap_layer_markers`](Command-reference-commands#devicesnap_layer_markers) | Snap Markers | `edit` |  |  |
@@ -662,6 +670,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.add_layers`](Command-reference-commands#deviceadd_layers) | the query tool's `device` | `layers` |
 | [`device.add_preset`](Command-reference-commands#deviceadd_preset) | the query tool's `track` | `devices` |
 | [`device.add_sample_edit`](Command-reference-commands#deviceadd_sample_edit) | the query tool's `device` | `sample_edits` |
+| [`device.add_slice`](Command-reference-commands#deviceadd_slice) | the query tool's `device` | `slices` |
 | [`device.clear_sample_edits`](Command-reference-commands#deviceclear_sample_edits) | the query tool's `device` | `sample_edits` |
 | [`device.compare_copy`](Command-reference-commands#devicecompare_copy) | the query tool's `device` | `compare` |
 | [`device.compare_switch`](Command-reference-commands#devicecompare_switch) | the query tool's `device` | `compare` |
@@ -669,6 +678,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.crop_sample`](Command-reference-commands#devicecrop_sample) | the query tool's `device` | `media` |
 | [`device.cut`](Command-reference-commands#devicecut) | the query tool's `track` | `devices` |
 | [`device.delete_layers`](Command-reference-commands#devicedelete_layers) | the query tool's `device` | `layers` |
+| [`device.delete_slice`](Command-reference-commands#devicedelete_slice) | the query tool's `device` | `slices` |
 | [`device.distribute_layers`](Command-reference-commands#devicedistribute_layers) | the query tool's `device` | `layers` |
 | [`device.duplicate`](Command-reference-commands#deviceduplicate) | the query tool's `track` | `devices` |
 | [`device.duplicate_layers`](Command-reference-commands#deviceduplicate_layers) | the query tool's `device` | `layers` |
@@ -683,6 +693,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.load_sample`](Command-reference-commands#deviceload_sample) | the query tool's `device` | `media` |
 | [`device.move`](Command-reference-commands#devicemove) | the query tool's `track` | `devices` |
 | [`device.move_layers`](Command-reference-commands#devicemove_layers) | the query tool's `device` | `layers` |
+| [`device.move_slice`](Command-reference-commands#devicemove_slice) | the query tool's `device` | `slices` |
 | [`device.move_to_chain`](Command-reference-commands#devicemove_to_chain) | the query tool's `device` | `chains` |
 | [`device.normalize_layers`](Command-reference-commands#devicenormalize_layers) | the query tool's `device` | `layers` |
 | [`device.paste`](Command-reference-commands#devicepaste) | the query tool's `track` | `devices` |
@@ -691,6 +702,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.rename_layer`](Command-reference-commands#devicerename_layer) | the query tool's `device` | `layers` |
 | [`device.replace`](Command-reference-commands#devicereplace) | the query tool's `track` | `devices` |
 | [`device.reverse_sample`](Command-reference-commands#devicereverse_sample) | the query tool's `device` | `media` |
+| [`device.scale_tempo`](Command-reference-commands#devicescale_tempo) | the query tool's `device` | `warp.bpm` |
 | [`device.set_configured_params`](Command-reference-commands#deviceset_configured_params) | `device.parameters` | `params` |
 | [`device.set_enabled`](Command-reference-commands#deviceset_enabled) | the query tool's `device` | `enabled` |
 | [`device.set_enabled_all`](Command-reference-commands#deviceset_enabled_all) | the query tool's `device` | `chains` |
@@ -705,6 +717,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.set_param`](Command-reference-commands#deviceset_param) | the query tool's `device` | `params` |
 | [`device.set_processed_layer_sample`](Command-reference-commands#deviceset_processed_layer_sample) | the query tool's `device` | `layers` |
 | [`device.set_sample`](Command-reference-commands#deviceset_sample) | the query tool's `device` | `media` |
+| [`device.set_sample_bpm`](Command-reference-commands#deviceset_sample_bpm) | the query tool's `device` | `warp.bpm` |
 | [`device.set_show_preset_name`](Command-reference-commands#deviceset_show_preset_name) | the query tool's `device` | `show_preset_name` |
 | [`device.set_sidechain_enabled`](Command-reference-commands#deviceset_sidechain_enabled) | the query tool's `device` | `sidechain.enabled` |
 | [`device.set_sidechain_gain`](Command-reference-commands#deviceset_sidechain_gain) | the query tool's `device` | `sidechain.gain` |
@@ -712,6 +725,9 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.set_sidechain_listen`](Command-reference-commands#deviceset_sidechain_listen) | the query tool's `device` | `sidechain.listen` |
 | [`device.set_sidechain_mix`](Command-reference-commands#deviceset_sidechain_mix) | the query tool's `device` | `sidechain.mix` |
 | [`device.set_state`](Command-reference-commands#deviceset_state) | the query tool's `device` | `params` |
+| [`device.set_warp`](Command-reference-commands#deviceset_warp) | the query tool's `device` | `warp.warp` |
+| [`device.set_warp_mode`](Command-reference-commands#deviceset_warp_mode) | the query tool's `device` | `warp.mode` |
+| [`device.set_warp_settings`](Command-reference-commands#deviceset_warp_settings) | the query tool's `device` | `warp.settings` |
 | [`device.snap_layer_markers`](Command-reference-commands#devicesnap_layer_markers) | the query tool's `device` | `layers` |
 | [`device.sort_layers`](Command-reference-commands#devicesort_layers) | the query tool's `device` | `layers` |
 | [`device.swap_to_snapshot`](Command-reference-commands#deviceswap_to_snapshot) | the query tool's `track` | `devices` |
