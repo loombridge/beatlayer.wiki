@@ -37,6 +37,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Audio clips](Audio-clips) | Audio clips in the Arrangement: placement, region, loop, gain, and edge fades |
 | [Audio import](Audio-import) | Audio import |
 | [Auto filter](Auto-filter) | The Auto Filter |
+| [Auto pan tremolo](Auto-pan-tremolo) | Auto Pan-Tremolo |
 | [Automation](Automation) | Automation: envelopes, breakpoints, and playback |
 | [Beat repeat](Beat-repeat) | Beat Repeat |
 | [Bit crusher](Bit-crusher) | The bit-crusher |

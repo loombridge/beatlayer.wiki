@@ -22,7 +22,7 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 98 specs</summary>
+<summary>All 99 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
@@ -36,6 +36,7 @@
 - [Audio clips](Audio-clips)
 - [Audio import](Audio-import)
 - [Auto filter](Auto-filter)
+- [Auto pan tremolo](Auto-pan-tremolo)
 - [Automation](Automation)
 - [Beat repeat](Beat-repeat)
 - [Bit crusher](Bit-crusher)
