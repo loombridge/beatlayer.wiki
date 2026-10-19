@@ -30,6 +30,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Agent permissions](Agent-permissions) | Agent permissions per call: edits over other clips, the person's gestures, and agents' tokens |
 | [Alignment delay](Alignment-delay) | The alignment delay device |
 | [App shell](App-shell) | The app shell: start-up, sets, the Settings window's Audio page, and the CPU meter |
+| [Arpeggiator](Arpeggiator) | The arpeggiator MIDI effect |
 | [Arrangement editing](Arrangement-editing) | Arrangement editing: selecting, moving, resizing, splitting, and the clipboard |
 | [Arrangement view](Arrangement-view) | The Arrangement View: layout, navigation, Follow, and the editing grid |
 | [Au hosting](Au-hosting) | Audio Unit hosting |
@@ -80,6 +81,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [MIDI chord](MIDI-chord) | The chord MIDI effect |
 | [MIDI clips](MIDI-clips) | MIDI clips in the Arrangement: placement, region, loop, notes, and playback |
 | [MIDI controller data](MIDI-controller-data) | MIDI controller data in clips: MIDI Ctrl envelopes, per-note pressure, and recording them |
+| [MIDI echo](MIDI-echo) | The note-echo MIDI effect |
 | [MIDI io](MIDI-io) | MIDI I/O: ports, track inputs, monitoring, timestamps, and the computer MIDI keyboard |
 | [MIDI note length](MIDI-note-length) | The note-length MIDI effect |
 | [MIDI random pitch](MIDI-random-pitch) | The random-pitch MIDI effect |

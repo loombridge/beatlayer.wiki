@@ -22,13 +22,14 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 99 specs</summary>
+<summary>All 101 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
 - [Agent permissions](Agent-permissions)
 - [Alignment delay](Alignment-delay)
 - [App shell](App-shell)
+- [Arpeggiator](Arpeggiator)
 - [Arrangement editing](Arrangement-editing)
 - [Arrangement view](Arrangement-view)
 - [Au hosting](Au-hosting)
@@ -79,6 +80,7 @@
 - [MIDI chord](MIDI-chord)
 - [MIDI clips](MIDI-clips)
 - [MIDI controller data](MIDI-controller-data)
+- [MIDI echo](MIDI-echo)
 - [MIDI io](MIDI-io)
 - [MIDI note length](MIDI-note-length)
 - [MIDI random pitch](MIDI-random-pitch)
