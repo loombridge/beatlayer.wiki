@@ -12160,6 +12160,7 @@ The preview: the switch, the volume, and what plays.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `on` | boolean | yes | Whether the Preview switch is on: selecting an audio file previews it. |
+| `raw` | boolean | yes | Whether the Raw switch is on: previews play once at their original speed. |
 | `volume` | number | yes | The preview volume as a linear gain: 0 is silence, 1 unity (0 dB), 2 about +6 dB. |
 | `position_seconds` | number | yes | How far it has played, in seconds. |
 | `length_seconds` | number | yes | How long it is, in seconds. |
@@ -12200,6 +12201,10 @@ The preview: the switch, the volume, and what plays.
       "format": "double",
       "type": "number"
     },
+    "raw": {
+      "description": "Whether the Raw switch is on: previews play once at their original speed.",
+      "type": "boolean"
+    },
     "volume": {
       "description": "The preview volume as a linear gain: 0 is silence, 1 unity (0 dB), 2 about +6 dB.",
       "format": "double",
@@ -12208,6 +12213,7 @@ The preview: the switch, the volume, and what plays.
   },
   "required": [
     "on",
+    "raw",
     "volume",
     "position_seconds",
     "length_seconds"

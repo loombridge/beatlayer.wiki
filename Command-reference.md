@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-486 commands in 37 areas.
+488 commands in 37 areas.
 
 ## Permission classes
 
@@ -109,9 +109,11 @@ Each command has:
 | [`browser.open_place`](Command-reference-commands#browseropen_place) | Open Browser Label | `external` |  |  |
 | [`browser.preview`](Command-reference-commands#browserpreview) | Preview | `external` |  |  |
 | [`browser.remove_folder`](Command-reference-commands#browserremove_folder) | Remove from Sidebar | `edit` |  |  |
+| [`browser.scrub_preview`](Command-reference-commands#browserscrub_preview) | Scrub Preview | `external` |  |  |
 | [`browser.search`](Command-reference-commands#browsersearch) | Browser Search | `external` |  |  |
 | [`browser.select`](Command-reference-commands#browserselect) | Select in Browser | `external` |  |  |
 | [`browser.set_preview`](Command-reference-commands#browserset_preview) | Browser File Preview | `edit` |  |  |
+| [`browser.set_raw`](Command-reference-commands#browserset_raw) | Raw Preview | `edit` |  |  |
 | [`browser.show_file`](Command-reference-commands#browsershow_file) | Show in Browser | `external` |  |  |
 | [`browser.state`](Command-reference-commands#browserstate) | Browser State | `external` |  |  |
 | [`browser.stop_preview`](Command-reference-commands#browserstop_preview) | Stop Preview | `read` |  |  |
@@ -836,9 +838,11 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`browser.open_place`](Command-reference-commands#browseropen_place) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.preview`](Command-reference-commands#browserpreview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.remove_folder`](Command-reference-commands#browserremove_folder) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.scrub_preview`](Command-reference-commands#browserscrub_preview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.search`](Command-reference-commands#browsersearch) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.select`](Command-reference-commands#browserselect) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.set_preview`](Command-reference-commands#browserset_preview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.set_raw`](Command-reference-commands#browserset_raw) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.show_file`](Command-reference-commands#browsershow_file) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.state`](Command-reference-commands#browserstate) | a query of its own: it reads the Browser, and is `external` for the files it lists |
 | [`chain.save_preset`](Command-reference-commands#chainsave_preset) | writes a file outside the set; the set doesn't change |

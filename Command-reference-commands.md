@@ -1441,6 +1441,23 @@ Arguments:
 
 Result: [`BrowserState`](#browserstate).
 
+#### `browser.scrub_preview`
+
+**Scrub Preview**. Permission: `external`. Contexts: `browser`.
+
+Moves a playing warped preview to `position` (in seconds) or `fraction` (0 to 1). While the transport runs it moves on the next step of the global launch quantisation; while stopped it moves at once. With Raw on or on an unwarped preview, does nothing.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `fraction` | number or null | no | Where in the preview to scrub to, as a fraction from 0 (the start) to 1 (the end). Give this or `position`. |
+| `position` | number or null | no | Where in the preview to scrub to, in seconds from its start. Give this or `fraction`. |
+
+Result: [`PreviewState`](Command-reference-types#previewstate).
+
 #### `browser.search`
 
 **Browser Search**. Permission: `external`. Contexts: `global`, `browser`, `browser-search`.
@@ -1489,6 +1506,22 @@ Arguments:
 |---|---|---|---|
 | `on` | boolean or null | no | The Preview switch. Left out with `volume` left out too, it toggles. |
 | `volume` | number or null | no | The preview volume as a linear gain, from 0 (silence) to 2 (about +6 dB); values outside are brought within it. |
+
+Result: [`PreviewState`](Command-reference-types#previewstate).
+
+#### `browser.set_raw`
+
+**Raw Preview**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Sets the browser's Raw switch (`raw`): with Raw on, previews play once from the start at the file's original tempo; with Raw off, audio files preview at the set's tempo and loop. With no arguments it toggles the switch. Kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `raw` | boolean or null | no | The Raw switch. Left out, it toggles. |
 
 Result: [`PreviewState`](Command-reference-types#previewstate).
 
