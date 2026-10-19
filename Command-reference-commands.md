@@ -200,6 +200,48 @@ Arguments:
 
 Result: [`ArrangementState`](#arrangementstate).
 
+#### `arrangement.consolidate`
+
+**Consolidate**. Permission: `destructive`. Contexts: `arrangement`.
+
+Joins the material in a range on each selected track into one new clip per track, replacing the clips it covers: the time selection, or the span of the selected clips (`clips`, or `tracks` with `start` and `end`). Clips the range's edges cross are split there first and the parts inside replaced; a track with no clip in the range gets nothing, and the new clips are selected. On an audio track the new clip plays a file rendered offline from what the clips played over the range, before the track's devices and mixer, normalised with the clip gain making up for it, mono when its channels are equal; on a MIDI track it holds every note the range played, with each repetition of a looped clip written out, and the source clips' clip envelopes. Cmd-J (Ctrl-J) and Edit ▸ Consolidate run it on the selection. It's destructive, since it deletes the clips it replaces, so an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-002 | `Cmd+J` | `Ctrl+J` | `arrangement` | Consolidate the selection into one clip | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | Whole clips to act on. Give either `clips` or a span of time, not both. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`ConsolidateResult`](Command-reference-types#consolidateresult).
+
+#### `arrangement.consolidate_to_scene`
+
+**Consolidate Time to New Scene**. Permission: `edit`. Contexts: `arrangement`.
+
+Consolidates a span of the Arrangement into a new Session scene, leaving the Arrangement as it was: a new scene is inserted directly after `scene` (left out, the scene the Session View has selected, or the last one), and each track the span covers that holds a clip in it gets one new clip in that track's slot of the new scene, made as Consolidate makes it. `tracks`, `start`, and `end` give the span (left out, the time selection). The result's `scene` is the new scene.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) or null | no | The scene to insert the new one after. Left out, the scene the Session View has selected, or the last scene. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`ConsolidateSceneResult`](Command-reference-types#consolidatesceneresult).
+
 #### `arrangement.copy`
 
 **Copy**. Permission: `read`. Contexts: `arrangement`.
@@ -2167,6 +2209,67 @@ Arguments:
 | `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
 | `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot it goes in. |
 | `clip` | [`Clip`](Command-reference-types#clip) | yes | The clip, with a new ID. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.crop`
+
+**Crop Clip**. Permission: `edit`. Contexts: `arrangement`, `session`, `clip-view`.
+
+Crops a clip to the part of it that plays, or to a span of song time: an audio clip's region is written as a new, shorter file and the clip plays it, with its Start and End markers, loop brace, and warp markers moved back so it plays exactly what it played before; a MIDI clip loses the notes that start outside the region, and writes no file. `clip` names the clip (left out, the selected one); `start` and `end` give the span to keep as song positions (left out, the region the clip's own markers hold). A span the clip goes round its loop over isn't one stretch of its file, and is refused, with a message naming Consolidate, which writes such a stretch out. An audio clip's new file goes through the processed-file writer, and the edit is one undo step when it is whole. It's an edit, and destructive as well when it removes anything: audio outside the region, or notes.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-003 | `Cmd+Shift+J` | `Ctrl+Shift+J` | `arrangement` | Crop the selected clips | runs it |
+| S-SES-028 | `Cmd+Shift+J` | `Ctrl+Shift+J` | `session` | Crop the selected clip | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The clip to crop. Left out, the one clip the Arrangement or the Session View has selected. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where it ends, after `start`. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the part to keep starts in the song. Give `start` and `end` together, or neither to keep the region the clip's own Start and End markers or loop brace hold. |
+
+Result: [`CropResult`](Command-reference-types#cropresult).
+
+#### `clip.crop_region`
+
+**Crop Clip to Region**. Permission: `edit`. Contexts: `clip-view`.
+
+Crops a clip to a region of its contents: an audio clip plays the file `media` names, whose frames are the region of its old file's audio, and a MIDI clip loses the notes that start outside the region, writing no file. The clip's Start and End markers, loop brace, and warp markers move back by the region's start, so it plays exactly what it played, and the clip stays where it is in the Arrangement. `from` and `to` are in the form the clip shows: seconds into an unwarped audio clip's file, or whole ticks of a warped audio clip's or a MIDI clip's contents. `clip.crop` is the command a person and an agent run: it works the region out, writes the new file through the processed-file writer, and applies this one. Used directly, it changes the clip and names a file the caller has already written.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `from` | number | yes | Where the region starts, in the form the clip shows: seconds into an unwarped audio clip's file, or whole ticks of a warped audio clip's or a MIDI clip's contents. |
+| `to` | number | yes | Where it ends, after `from`, in the same form. |
+| `media` | [`ContentHash`](Command-reference-types#contenthash) or null | no | The new file: the region's frames, written through the processed-file writer. `null` (or nothing) for a MIDI clip, which writes no file; an audio clip's crop must name one. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.crop_span`
+
+**Crop Clip to Span**. Permission: `edit`. Contexts: `clip-view`.
+
+Crops a clip to a span of song time: its edges move to the span, and it plays the part of itself the span covered, at the same moments. An audio clip plays the file `media` names, whose frames are the span's part of its old file's audio; a MIDI clip loses the notes the span didn't hold, writing no file. `clip.crop` is the command a person and an agent run: it works the span out, writes the new file through the processed-file writer, and applies this one.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the span starts in the song. |
+| `end` | [`Ticks`](Command-reference-types#ticks) | yes | Where it ends, after `start`. |
+| `media` | [`ContentHash`](Command-reference-types#contenthash) or null | no | The new file: the span's frames. `null` (or nothing) for a MIDI clip, which writes no file. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 

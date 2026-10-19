@@ -3382,6 +3382,108 @@ One parameter a plug-in device's panel can show (clap-hosting R5, configure mode
 
 </details>
 
+### `ConsolidateResult`
+
+What `arrangement.consolidate` did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `created` | array of [`ClipId`](#clipid) | yes | The new clip on each track the range covered, in track order. |
+| `tracks` | array of [`TrackId`](#trackid) | yes | The tracks they sit on, in the same order. |
+| `files` | array of string | no | The new files, one per audio track, and where each is. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `arrangement.consolidate` did.",
+  "properties": {
+    "created": {
+      "description": "The new clip on each track the range covered, in track order.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    },
+    "files": {
+      "description": "The new files, one per audio track, and where each is.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tracks": {
+      "description": "The tracks they sit on, in the same order.",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "created",
+    "tracks"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ConsolidateSceneResult`
+
+What `arrangement.consolidate_to_scene` did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `scene` | [`SceneId`](#sceneid) | yes | The new scene, directly after the one the selection was on. |
+| `created` | array of [`ClipId`](#clipid) | yes | The new clip in each covered track's slot, in track order. |
+| `tracks` | array of [`TrackId`](#trackid) | yes | The tracks they sit on, in the same order. |
+| `files` | array of string | no | The new files, one per audio track, and where each is. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `arrangement.consolidate_to_scene` did.",
+  "properties": {
+    "created": {
+      "description": "The new clip in each covered track's slot, in track order.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    },
+    "files": {
+      "description": "The new files, one per audio track, and where each is.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "scene": {
+      "$ref": "#/$defs/SceneId",
+      "description": "The new scene, directly after the one the selection was on."
+    },
+    "tracks": {
+      "description": "The tracks they sit on, in the same order.",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "scene",
+    "created",
+    "tracks"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ContentHash`
 
 The content hash of a media file in the project's media store, as 64 hex digits. Clips name their audio by hash, never by path.
@@ -3647,6 +3749,60 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `CropResult`
+
+What `clip.crop` did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip, cropped. |
+| `removed` | boolean | yes | Whether the crop removed anything: audio outside the region or notes. |
+| `media` | [`ContentHash`](#contenthash) or null | no | The new file an audio clip plays, named by its content hash; `null` for a MIDI clip, which writes no file. |
+| `path` | string or null | no | Where the new file is, for an audio clip. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `clip.crop` did.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip, cropped."
+    },
+    "media": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentHash"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The new file an audio clip plays, named by its content hash; `null` for a MIDI clip, which writes no file."
+    },
+    "path": {
+      "description": "Where the new file is, for an audio clip.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "removed": {
+      "description": "Whether the crop removed anything: audio outside the region or notes.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "clip",
+    "removed"
+  ],
+  "type": "object"
 }
 ```
 

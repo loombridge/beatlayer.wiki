@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-493 commands in 37 areas.
+498 commands in 37 areas.
 
 ## Permission classes
 
@@ -40,6 +40,8 @@ Each command has:
 | [`app.settings`](Command-reference-commands#appsettings) | Settings... | `read` | `Cmd+Comma` | `Ctrl+Comma` |
 | [`arrangement.automation_arm`](Command-reference-commands#arrangementautomation_arm) | Automation Arm | `read` |  |  |
 | [`arrangement.automation_mode`](Command-reference-commands#arrangementautomation_mode) | Automation Mode | `read` | `A` | `A` |
+| [`arrangement.consolidate`](Command-reference-commands#arrangementconsolidate) | Consolidate | `destructive` | `Cmd+J` | `Ctrl+J` |
+| [`arrangement.consolidate_to_scene`](Command-reference-commands#arrangementconsolidate_to_scene) | Consolidate Time to New Scene | `edit` |  |  |
 | [`arrangement.copy`](Command-reference-commands#arrangementcopy) | Copy | `read` | `Cmd+C` | `Ctrl+C` |
 | [`arrangement.cut`](Command-reference-commands#arrangementcut) | Cut | `destructive` | `Cmd+X` | `Ctrl+X` |
 | [`arrangement.delete`](Command-reference-commands#arrangementdelete) | Delete | `destructive` | `Delete` | `Delete` |
@@ -150,6 +152,9 @@ Each command has:
 | [`chain.solo`](Command-reference-commands#chainsolo) | Solo Chain | `edit` | `S` | `S` |
 | [`clip.create`](Command-reference-commands#clipcreate) | Create Clip | `edit` |  |  |
 | [`clip.create_in_slot`](Command-reference-commands#clipcreate_in_slot) | Create Clip in Slot | `edit` |  |  |
+| [`clip.crop`](Command-reference-commands#clipcrop) | Crop Clip | `edit` | `Cmd+Shift+J`; `Cmd+Shift+J` | `Ctrl+Shift+J`; `Ctrl+Shift+J` |
+| [`clip.crop_region`](Command-reference-commands#clipcrop_region) | Crop Clip to Region | `edit` |  |  |
+| [`clip.crop_span`](Command-reference-commands#clipcrop_span) | Crop Clip to Span | `edit` |  |  |
 | [`clip.defaults`](Command-reference-commands#clipdefaults) | Clip Defaults | `read` |  |  |
 | [`clip.delete`](Command-reference-commands#clipdelete) | Delete Clip | `destructive` |  |  |
 | [`clip.delete_envelope`](Command-reference-commands#clipdelete_envelope) | Clear Envelope | `edit` |  |  |
@@ -536,6 +541,8 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`agent.forget_client`](Command-reference-commands#agentforget_client) | `settings.state` | `agents.clients` |
 | [`agent.set_autonomous`](Command-reference-commands#agentset_autonomous) | `settings.state` | `agents.clients[].autonomous` |
 | [`agent.set_server`](Command-reference-commands#agentset_server) | `settings.state` | `agents.server` |
+| [`arrangement.consolidate`](Command-reference-commands#arrangementconsolidate) | the query tool's `track` | `clips` |
+| [`arrangement.consolidate_to_scene`](Command-reference-commands#arrangementconsolidate_to_scene) | the query tool's `song` | `scenes` |
 | [`arrangement.cut`](Command-reference-commands#arrangementcut) | the query tool's `track` | `clips` |
 | [`arrangement.delete`](Command-reference-commands#arrangementdelete) | the query tool's `track` | `clips` |
 | [`arrangement.duplicate`](Command-reference-commands#arrangementduplicate) | the query tool's `track` | `clips` |
@@ -591,6 +598,9 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`chain.solo`](Command-reference-commands#chainsolo) | the query tool's `device` | `chains` |
 | [`clip.create`](Command-reference-commands#clipcreate) | the query tool's `track` | `clips` |
 | [`clip.create_in_slot`](Command-reference-commands#clipcreate_in_slot) | the query tool's `track` | `slots` |
+| [`clip.crop`](Command-reference-commands#clipcrop) | the query tool's `clip` | `data` |
+| [`clip.crop_region`](Command-reference-commands#clipcrop_region) | the query tool's `clip` | `data` |
+| [`clip.crop_span`](Command-reference-commands#clipcrop_span) | the query tool's `clip` | `data` |
 | [`clip.delete`](Command-reference-commands#clipdelete) | the query tool's `track` | `clips` |
 | [`clip.delete_envelope`](Command-reference-commands#clipdelete_envelope) | the query tool's `clip` | `envelopes` |
 | [`clip.delete_envelope_breakpoint`](Command-reference-commands#clipdelete_envelope_breakpoint) | the query tool's `clip` | `envelopes` |
