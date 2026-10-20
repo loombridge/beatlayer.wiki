@@ -9318,7 +9318,7 @@ Loudness, as EBU R 128 reports it (ITU-R BS.1770-4).
 
 ### `Macro`
 
-One macro's saved settings beside its value (macros spec, R10, R14 and R16). A macro's value is a parameter of its rack, in `Device::params`.
+One macro's saved settings beside its value (macros spec, R10, R14, R16 and R30). A macro's value is a parameter of its rack, in `Device::params`.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -9326,12 +9326,13 @@ One macro's saved settings beside its value (macros spec, R10, R14 and R16). A m
 | `info` | string | no | The info text the user gave it (Edit Info Text). |
 | `name` | string | no | The name Rename gave it; empty for its default name (R10). |
 | `randomize_excluded` | boolean | no | Whether Randomize leaves it alone (R16). |
+| `variation_excluded` | boolean | no | Whether a variation launch leaves it alone (R30). |
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "One macro's saved settings beside its value (macros spec, R10, R14 and R16). A macro's value is a parameter of its rack, in `Device::params`.",
+  "description": "One macro's saved settings beside its value (macros spec, R10, R14, R16 and R30). A macro's value is a parameter of its rack, in `Device::params`.",
   "properties": {
     "colour": {
       "description": "A swatch of the palette of 5 rows of 14, from 0 to 69, or none.",
@@ -9354,6 +9355,10 @@ One macro's saved settings beside its value (macros spec, R10, R14 and R16). A m
     "randomize_excluded": {
       "description": "Whether Randomize leaves it alone (R16).",
       "type": "boolean"
+    },
+    "variation_excluded": {
+      "description": "Whether a variation launch leaves it alone (R30).",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -9374,6 +9379,7 @@ One macro as `rack.macros` reports it.
 | `value` | number | yes | Its value, from 0 to 1. |
 | `text` | string | yes | How it reads: its parameter's value and unit, 0 to 127, or a shared unit (R10). |
 | `randomize_excluded` | boolean | yes | Whether Randomize leaves it alone (R16). |
+| `variation_excluded` | boolean | yes | Whether a variation launch leaves it alone (R30). |
 | `mappings` | array of [`MacroMappingInfo`](#macromappinginfo) | yes | What it drives, in the order the mappings were made (R9). |
 
 <details><summary>JSON Schema</summary>
@@ -9422,6 +9428,11 @@ One macro as `rack.macros` reports it.
       "description": "Its value, from 0 to 1.",
       "format": "double",
       "type": "number"
+    },
+    "variation_excluded": {
+      "default": false,
+      "description": "Whether a variation launch leaves it alone (R30).",
+      "type": "boolean"
     }
   },
   "required": [
@@ -9431,6 +9442,7 @@ One macro as `rack.macros` reports it.
     "value",
     "text",
     "randomize_excluded",
+    "variation_excluded",
     "mappings"
   ],
   "type": "object"
@@ -9560,19 +9572,20 @@ One mapping as `rack.macros` reports it.
 
 ### `MacroState`
 
-What `rack.macros` reports (macros spec, R19).
+What `rack.macros` reports (macros spec, R19 and R32).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `rack` | [`DeviceId`](#deviceid) | yes | The rack. |
 | `count` | integer from 0 to 255 | yes | How many macros the Macro Controls show. |
 | `macros` | array of [`MacroInfo`](#macroinfo) | yes | Each of the 16 macros, in number order. |
+| `variations` | array of [`VariationInfo`](#variationinfo) | yes | The rack's variations, in the order they were made (macros spec, R31). |
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "What `rack.macros` reports (macros spec, R19).",
+  "description": "What `rack.macros` reports (macros spec, R19 and R32).",
   "properties": {
     "count": {
       "description": "How many macros the Macro Controls show.",
@@ -9591,12 +9604,21 @@ What `rack.macros` reports (macros spec, R19).
     "rack": {
       "$ref": "#/$defs/DeviceId",
       "description": "The rack."
+    },
+    "variations": {
+      "default": [],
+      "description": "The rack's variations, in the order they were made (macros spec, R31).",
+      "items": {
+        "$ref": "#/$defs/VariationInfo"
+      },
+      "type": "array"
     }
   },
   "required": [
     "rack",
     "count",
-    "macros"
+    "macros",
+    "variations"
   ],
   "type": "object"
 }
@@ -13277,18 +13299,19 @@ One of:
 
 ### `RackMacros`
 
-A rack's macros' settings and mappings (macros spec, R17). The values themselves are the rack's parameters.
+A rack's macros' settings, mappings and variations (macros spec, R17 and R31). The values themselves are the rack's parameters.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `mappings` | array of [`MacroMapping`](#macromapping) | no | The mappings, in the order they were made (R9). |
 | `settings` | array of [`Macro`](#macro) | no | Each macro's settings, in macro order; a macro left off keeps the defaults. |
+| `variations` | array of [`Variation`](#variation) | no | The variations, in the order they were made (R25, R31). |
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "A rack's macros' settings and mappings (macros spec, R17). The values themselves are the rack's parameters.",
+  "description": "A rack's macros' settings, mappings and variations (macros spec, R17 and R31). The values themselves are the rack's parameters.",
   "properties": {
     "mappings": {
       "description": "The mappings, in the order they were made (R9).",
@@ -13301,6 +13324,13 @@ A rack's macros' settings and mappings (macros spec, R17). The values themselves
       "description": "Each macro's settings, in macro order; a macro left off keeps the defaults.",
       "items": {
         "$ref": "#/$defs/Macro"
+      },
+      "type": "array"
+    },
+    "variations": {
+      "description": "The variations, in the order they were made (R25, R31).",
+      "items": {
+        "$ref": "#/$defs/Variation"
       },
       "type": "array"
     }
@@ -13318,6 +13348,7 @@ One of the views a rack's frame can show (racks spec, R18).
 One of:
 
 - `"macros"`: The Macro Controls ([macros](Macros), WP-5.4).
+- `"variations"`: The Macro Variations (macros spec, R25).
 - `"chain_list"`: The chain list.
 - `"devices"`: The selected chain's devices.
 - `"pads"`: A drum rack's pad view (drum racks spec, R11).
@@ -13335,6 +13366,11 @@ One of:
     {
       "const": "macros",
       "description": "The Macro Controls ([macros](../../docs/specs/macros.md), WP-5.4).",
+      "type": "string"
+    },
+    {
+      "const": "variations",
+      "description": "The Macro Variations (macros spec, R25).",
       "type": "string"
     },
     {
@@ -13380,7 +13416,7 @@ One of:
 
 ### `RackViews`
 
-Which views of a rack are shown: `macros` (the Macro Controls), `chain_list` and `devices` (the selected chain's devices). All on in a new rack. A drum rack also has `pads` (the pad view, on in a new rack) with `first_pad` (the lowest note it shows, a multiple of 4, 36 in a new rack), and the switches `input_output` (each chain's Preview, Receive, Play and Choke), `send` (its send sliders) and `returns` (the return chains' section), all off in a new rack. Every rack has `zone_editor` (`key`, `velocity` or `select`, none in a new rack; not a drum rack) and `auto_select` (the chain list follows the notes, off in a new rack).
+Which views of a rack are shown: `macros` (the Macro Controls), `variations` (the Macro Variations, off in a new rack), `chain_list` and `devices` (the selected chain's devices), the last three on in a new rack. A drum rack also has `pads` (the pad view, on in a new rack) with `first_pad` (the lowest note it shows, a multiple of 4, 36 in a new rack), and the switches `input_output` (each chain's Preview, Receive, Play and Choke), `send` (its send sliders) and `returns` (the return chains' section), all off in a new rack. Every rack has `zone_editor` (`key`, `velocity` or `select`, none in a new rack; not a drum rack) and `auto_select` (the chain list follows the notes, off in a new rack).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -13394,13 +13430,14 @@ Which views of a rack are shown: `macros` (the Macro Controls), `chain_list` and
 | `pads` | boolean | no | A drum rack's pad view. |
 | `returns` | boolean | no | A drum rack's Return switch. |
 | `send` | boolean | no | A drum rack's Send switch. |
+| `variations` | boolean | no | The Macro Variations (macros spec, R25): hidden in a new rack. |
 | `zone_editor` | [`ZoneKind`](#zonekind) or null | no | The zone editor beside the chain list (racks spec, R35): the Key, Vel (`velocity`) or Chain (`select`) editor, or none while Hide is on, as in a new rack. |
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "Which views of a rack are shown: `macros` (the Macro Controls), `chain_list` and `devices` (the selected chain's devices). All on in a new rack. A drum rack also has `pads` (the pad view, on in a new rack) with `first_pad` (the lowest note it shows, a multiple of 4, 36 in a new rack), and the switches `input_output` (each chain's Preview, Receive, Play and Choke), `send` (its send sliders) and `returns` (the return chains' section), all off in a new rack. Every rack has `zone_editor` (`key`, `velocity` or `select`, none in a new rack; not a drum rack) and `auto_select` (the chain list follows the notes, off in a new rack).",
+  "description": "Which views of a rack are shown: `macros` (the Macro Controls), `variations` (the Macro Variations, off in a new rack), `chain_list` and `devices` (the selected chain's devices), the last three on in a new rack. A drum rack also has `pads` (the pad view, on in a new rack) with `first_pad` (the lowest note it shows, a multiple of 4, 36 in a new rack), and the switches `input_output` (each chain's Preview, Receive, Play and Choke), `send` (its send sliders) and `returns` (the return chains' section), all off in a new rack. Every rack has `zone_editor` (`key`, `velocity` or `select`, none in a new rack; not a drum rack) and `auto_select` (the chain list follows the notes, off in a new rack).",
   "properties": {
     "auto_select": {
       "description": "Auto Select: the chain list selects the chains that are processing (racks spec, R37; drum racks follow their notes). Off in a new rack.",
@@ -13449,6 +13486,10 @@ Which views of a rack are shown: `macros` (the Macro Controls), `chain_list` and
     },
     "send": {
       "description": "A drum rack's Send switch.",
+      "type": "boolean"
+    },
+    "variations": {
+      "description": "The Macro Variations (macros spec, R25): hidden in a new rack.",
       "type": "boolean"
     },
     "zone_editor": {
@@ -17535,6 +17576,82 @@ What `device.ungroup` returns.
   },
   "required": [
     "devices"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `Variation`
+
+One stored macro variation (macros spec, R25 to R31): its name and the value of each of the 16 macros, in number order.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Its name, "Variation N" until Rename changes it. |
+| `values` | array of number | yes | Each macro's value from 0 to 1, in number order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One stored macro variation (macros spec, R25 to R31): its name and the value of each of the 16 macros, in number order.",
+  "properties": {
+    "name": {
+      "description": "Its name, \"Variation N\" until Rename changes it.",
+      "type": "string"
+    },
+    "values": {
+      "description": "Each macro's value from 0 to 1, in number order.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "values"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `VariationInfo`
+
+One stored macro variation as `rack.macros` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Its name. |
+| `values` | array of number | yes | Each macro's value from 0 to 1, in number order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One stored macro variation as `rack.macros` reports it.",
+  "properties": {
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "values": {
+      "description": "Each macro's value from 0 to 1, in number order.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "values"
   ],
   "type": "object"
 }

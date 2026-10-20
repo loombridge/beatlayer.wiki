@@ -6679,6 +6679,40 @@ Result: [`DeviceParameters`](#deviceparameters).
 
 ### Area `rack`
 
+#### `rack.delete_variation`
+
+**Delete Macro Variation**. Permission: `destructive`. Contexts: `device-view`.
+
+Deletes the variation at `index`. One undo step, `Delete Macro Variation`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `index` | integer, at least 0 | yes | The variation's place in the rack's list, from 0. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.duplicate_variation`
+
+**Duplicate Macro Variation**. Permission: `edit`. Contexts: `device-view`.
+
+Puts a copy of the variation at `index`, with the same name and values, straight after it. One undo step, `Duplicate Macro Variation`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `index` | integer, at least 0 | yes | The variation's place in the rack's list, from 0. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `rack.invert_mapping`
 
 **Invert Macro Mapping**. Permission: `edit`. Contexts: `device-view`.
@@ -6693,6 +6727,23 @@ Arguments:
 |---|---|---|---|
 | `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
 | `target` | [`MacroTarget`](Command-reference-types#macrotarget) | yes | The mapped parameter. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.launch_variation`
+
+**Launch Macro Variation**. Permission: `edit`. Contexts: `device-view`.
+
+Sets every macro of a rack that isn't excluded from variations to the value the variation at `index` holds, at once and on one frame, as the Launch Macro Variation button does. Excluded macros keep their values. Each macro moved is a hand move on it, so its automation envelope is overridden and, while Automation Arm records, the move is written as its envelope. Continuous mapped parameters glide to their new values. One undo step, `Launch Macro Variation`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `index` | integer, at least 0 | yes | The variation's place in the rack's list, from 0. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -6766,6 +6817,23 @@ Arguments:
 
 Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
 
+#### `rack.overwrite_variation`
+
+**Overwrite Macro Variation**. Permission: `edit`. Contexts: `device-view`.
+
+Replaces every value the variation at `index` holds with the macros' values now, keeping its name and place, as the Overwrite Macro Variation button does. One undo step, `Overwrite Macro Variation`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `index` | integer, at least 0 | yes | The variation's place in the rack's list, from 0. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `rack.randomize_macros`
 
 **Randomize Macros**. Permission: `edit`. Contexts: `device-view`.
@@ -6801,6 +6869,24 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `rack.rename_variation`
+
+**Rename Macro Variation**. Permission: `edit`. Contexts: `device-view`.
+
+Gives the variation at `index` the `name` of its own. One undo step, `Rename Macro Variation`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `index` | integer, at least 0 | yes | The variation's place in the rack's list, from 0. |
+| `name` | string | yes | The name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `rack.select_macro`
 
 **Select Macro**. Permission: `edit`. Contexts: `device-view`.
@@ -6814,6 +6900,23 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `macro_number` | integer or null | no | The macro, numbered from 1; null, or left out, selects none. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+
+Result: [`MacroState`](Command-reference-types#macrostate).
+
+#### `rack.select_variation`
+
+**Select Macro Variation**. Permission: `edit`. Contexts: `device-view`.
+
+Selects a variation in a rack's Macro Variations view, or none, so Rename, Duplicate and Delete act on it. It changes only the view: it isn't an undo step and the set doesn't keep it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `index` | integer or null | no | The variation's place in the rack's list, from 0; null, or left out, selects none. |
 | `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
 
 Result: [`MacroState`](Command-reference-types#macrostate).
@@ -6906,6 +7009,24 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `rack.set_macro_variation_excluded`
+
+**Exclude Macro from Variations**. Permission: `edit`. Contexts: `device-view`.
+
+Leaves macro `macro_number` out of variations (`excluded` true), so no launch changes it, or puts it back (false). Storing and overwriting still record its value, so switching the exclusion off lets the next launch set it. One undo step, saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `excluded` | boolean | yes | Whether it's left out. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `rack.set_mapped_value`
 
 **Change parameter**. Permission: `edit`. Contexts: `device-view`.
@@ -6981,6 +7102,39 @@ Arguments:
 | `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
 
 Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `rack.show_variations`
+
+**Show or Hide Macro Variations**. Permission: `read`. Contexts: `device-view`.
+
+Shows or hides a rack's Macro Variations view, the selected device's or `rack`'s, as the Show/Hide Macro Variations view selector does. It changes only the view: it isn't an undo step, and the set keeps which views each rack shows. `rack.set_view` with the `variations` view does the same.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+| `shown` | boolean or null | no | Show the Macro Variations view (true) or hide it (false); switches if left out. |
+
+Result: [`MacroState`](Command-reference-types#macrostate).
+
+#### `rack.store_variation`
+
+**Store Macro Variation**. Permission: `edit`. Contexts: `device-view`.
+
+Stores every one of a rack's 16 macros' values as a new variation at the end of its list, named "Variation N", N one more than the highest number among the rack's variations named that way. A rack holds any number of variations. One undo step, `Store Macro Variation`. `rack.macros` reports the variations.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
 
 #### `rack.switch_hot_swap_target`
 

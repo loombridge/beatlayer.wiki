@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-532 commands in 37 areas.
+541 commands in 37 areas.
 
 ## Permission classes
 
@@ -398,23 +398,32 @@ Each command has:
 | [`plugin.settings`](Command-reference-commands#pluginsettings) | Plug-In Settings | `edit` |  |  |
 | [`plugin.show_window`](Command-reference-commands#pluginshow_window) | Show Plug-In Window | `read` |  |  |
 | [`plugin.unconfigure_param`](Command-reference-commands#pluginunconfigure_param) | Unconfigure Plug-In Parameter | `edit` |  |  |
+| [`rack.delete_variation`](Command-reference-commands#rackdelete_variation) | Delete Macro Variation | `destructive` |  |  |
+| [`rack.duplicate_variation`](Command-reference-commands#rackduplicate_variation) | Duplicate Macro Variation | `edit` |  |  |
 | [`rack.invert_mapping`](Command-reference-commands#rackinvert_mapping) | Invert Macro Mapping | `edit` |  |  |
+| [`rack.launch_variation`](Command-reference-commands#racklaunch_variation) | Launch Macro Variation | `edit` |  |  |
 | [`rack.macros`](Command-reference-commands#rackmacros) | Rack Macros | `read` |  |  |
 | [`rack.map_macro`](Command-reference-commands#rackmap_macro) | Map to Macro | `edit` |  |  |
 | [`rack.map_mode`](Command-reference-commands#rackmap_mode) | Map Mode | `edit` |  |  |
 | [`rack.move_pads`](Command-reference-commands#rackmove_pads) | Move the Pads | `read` |  |  |
+| [`rack.overwrite_variation`](Command-reference-commands#rackoverwrite_variation) | Overwrite Macro Variation | `edit` |  |  |
 | [`rack.randomize_macros`](Command-reference-commands#rackrandomize_macros) | Randomize Macros | `edit` |  |  |
 | [`rack.rename_macro`](Command-reference-commands#rackrename_macro) | Rename Macro | `edit` |  |  |
+| [`rack.rename_variation`](Command-reference-commands#rackrename_variation) | Rename Macro Variation | `edit` |  |  |
 | [`rack.select_macro`](Command-reference-commands#rackselect_macro) | Select Macro | `edit` |  |  |
+| [`rack.select_variation`](Command-reference-commands#rackselect_variation) | Select Macro Variation | `edit` |  |  |
 | [`rack.set_auto_select`](Command-reference-commands#rackset_auto_select) | Auto Select | `edit` |  |  |
 | [`rack.set_macro_colour`](Command-reference-commands#rackset_macro_colour) | Change Macro Color | `edit` |  |  |
 | [`rack.set_macro_count`](Command-reference-commands#rackset_macro_count) | Show More or Fewer Macros | `edit` |  |  |
 | [`rack.set_macro_info_text`](Command-reference-commands#rackset_macro_info_text) | Change Macro Info Text | `edit` |  |  |
 | [`rack.set_macro_randomize_excluded`](Command-reference-commands#rackset_macro_randomize_excluded) | Exclude Macro from Randomization | `edit` |  |  |
+| [`rack.set_macro_variation_excluded`](Command-reference-commands#rackset_macro_variation_excluded) | Exclude Macro from Variations | `edit` |  |  |
 | [`rack.set_mapped_value`](Command-reference-commands#rackset_mapped_value) | Change parameter | `edit` |  |  |
 | [`rack.set_mapping_range`](Command-reference-commands#rackset_mapping_range) | Change Macro Mapping | `edit` |  |  |
 | [`rack.set_view`](Command-reference-commands#rackset_view) | Show or Hide a Rack's View | `edit` | `Plus`; `Minus` | `Plus`; `Minus` |
 | [`rack.set_zone_editor`](Command-reference-commands#rackset_zone_editor) | Show a Rack's Zone Editor | `edit` |  |  |
+| [`rack.show_variations`](Command-reference-commands#rackshow_variations) | Show or Hide Macro Variations | `read` |  |  |
+| [`rack.store_variation`](Command-reference-commands#rackstore_variation) | Store Macro Variation | `edit` |  |  |
 | [`rack.switch_hot_swap_target`](Command-reference-commands#rackswitch_hot_swap_target) | Switch Hot-Swap Target | `read` | `D` | `D` |
 | [`rack.unmap_macro`](Command-reference-commands#rackunmap_macro) | Unmap Macro | `edit` |  |  |
 | [`routing.set_cue_out`](Command-reference-commands#routingset_cue_out) | Set Cue Out | `edit` |  |  |
@@ -810,21 +819,29 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`plugin.set_panel_param`](Command-reference-commands#pluginset_panel_param) | `device_view.state` | `devices` |
 | [`plugin.settings`](Command-reference-commands#pluginsettings) | `settings.state` | `plug_ins` |
 | [`plugin.unconfigure_param`](Command-reference-commands#pluginunconfigure_param) | `device.parameters` | `params` |
+| [`rack.delete_variation`](Command-reference-commands#rackdelete_variation) | `rack.macros` | `variations` |
+| [`rack.duplicate_variation`](Command-reference-commands#rackduplicate_variation) | `rack.macros` | `variations` |
 | [`rack.invert_mapping`](Command-reference-commands#rackinvert_mapping) | `rack.macros` | `macros` |
+| [`rack.launch_variation`](Command-reference-commands#racklaunch_variation) | `rack.macros` | `macros` |
 | [`rack.map_macro`](Command-reference-commands#rackmap_macro) | `rack.macros` | `macros` |
 | [`rack.map_mode`](Command-reference-commands#rackmap_mode) | `device_view.state` | `map_mode` |
+| [`rack.overwrite_variation`](Command-reference-commands#rackoverwrite_variation) | `rack.macros` | `variations` |
 | [`rack.randomize_macros`](Command-reference-commands#rackrandomize_macros) | `rack.macros` | `macros` |
 | [`rack.rename_macro`](Command-reference-commands#rackrename_macro) | `rack.macros` | `macros` |
+| [`rack.rename_variation`](Command-reference-commands#rackrename_variation) | `rack.macros` | `variations` |
 | [`rack.select_macro`](Command-reference-commands#rackselect_macro) | `rack.macros` | `macros` |
+| [`rack.select_variation`](Command-reference-commands#rackselect_variation) | `rack.macros` | `variations` |
 | [`rack.set_auto_select`](Command-reference-commands#rackset_auto_select) | `device_view.state` | `devices` |
 | [`rack.set_macro_colour`](Command-reference-commands#rackset_macro_colour) | `rack.macros` | `macros` |
 | [`rack.set_macro_count`](Command-reference-commands#rackset_macro_count) | `rack.macros` | `count` |
 | [`rack.set_macro_info_text`](Command-reference-commands#rackset_macro_info_text) | `rack.macros` | `macros` |
 | [`rack.set_macro_randomize_excluded`](Command-reference-commands#rackset_macro_randomize_excluded) | `rack.macros` | `macros` |
+| [`rack.set_macro_variation_excluded`](Command-reference-commands#rackset_macro_variation_excluded) | `rack.macros` | `macros` |
 | [`rack.set_mapped_value`](Command-reference-commands#rackset_mapped_value) | `rack.macros` | `macros` |
 | [`rack.set_mapping_range`](Command-reference-commands#rackset_mapping_range) | `rack.macros` | `macros` |
 | [`rack.set_view`](Command-reference-commands#rackset_view) | `device_view.state` | `devices` |
 | [`rack.set_zone_editor`](Command-reference-commands#rackset_zone_editor) | `device_view.state` | `devices` |
+| [`rack.store_variation`](Command-reference-commands#rackstore_variation) | `rack.macros` | `variations` |
 | [`rack.unmap_macro`](Command-reference-commands#rackunmap_macro) | `rack.macros` | `macros` |
 | [`routing.set_cue_out`](Command-reference-commands#routingset_cue_out) | the query tool's `track` | `routing.cue_out` |
 | [`routing.set_input`](Command-reference-commands#routingset_input) | the query tool's `track` | `routing.input` |
