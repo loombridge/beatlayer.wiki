@@ -3953,6 +3953,7 @@ A device in a track's chain: a native instrument or effect, or a plug-in.
 | `external` | [`External`](#external) or null | no | The device's routing to external hardware, if its type declares one (WP-5.34): an external instrument's output port and channel, the interface inputs it comes back on, and its Hardware Latency. Left out of the saved set for a device without one. |
 | `floating` | boolean | no | Whether the device floats in a window of its own rather than showing in the Device View (IMP-14, WP-2.5b), where its place in the chain shows as a strip. Only native devices float. Left out of the saved set while docked. Where its window sits isn't part of the document: moving or resizing a window isn't an undo step ([`WindowFrame`]). |
 | `layers` | [`Layers`](#layers) | no | A multisampler's layers and the options of its layer list (WP-5.13, the multisampler spec, R2). Left out of the saved set for a device that holds none. |
+| `macros` | [`RackMacros`](Command-reference-commands#rackmacros) | no | A rack's macros' settings and mappings (WP-5.4; the macros spec, R17). Left out of the saved set while it has neither. |
 | `mappings` | array of [`Mapping`](#mapping) | no | The parameters a modulator maps, one per slot (the modulation spec, R19). Left out of the saved set for a device that maps none. |
 | `media` | array of [`ContentHash`](#contenthash) or null | no | The media the device plays, by content hash, one entry per sample slot (WP-2.16, WP-5.17): the sampler's sample is slot 0, the eight-slot drum sampler's slots are 0 to 7. The media store holds each like a clip's audio (the sampler spec, R11). A slot with no sample is `None`, and the list never ends in one. Left out of the saved set for a device that plays none; a set saved before slots existed holds one hash, which loads as slot 0. |
 | `midi_sidechain` | [`MidiSidechain`](#midisidechain) or null | no | The device's MIDI sidechain input, if its type declares one (the routing spec, R32): a MIDI track whose notes and channel messages the device hears beside its audio. Left out of the saved set for a device without one. |
@@ -4024,6 +4025,10 @@ A device in a track's chain: a native instrument or effect, or a plug-in.
     "layers": {
       "$ref": "#/$defs/Layers",
       "description": "A multisampler's layers and the options of its layer list (WP-5.13, the multisampler spec, R2). Left out of the saved set for a device that holds none."
+    },
+    "macros": {
+      "$ref": "#/$defs/RackMacros",
+      "description": "A rack's macros' settings and mappings (WP-5.4; the macros spec, R17). Left out of the saved set while it has neither."
     },
     "mappings": {
       "description": "The parameters a modulator maps, one per slot (the modulation spec, R19). Left out of the saved set for a device that maps none.",
@@ -5156,6 +5161,7 @@ What `device_view.state` returns.
 | `can_paste_chain` | boolean | yes | Whether the chain clipboard holds chains to paste. |
 | `device_list` | array of [`DeviceListEntry`](#devicelistentry) | yes | Every device on the track as a hierarchy, each rack's devices under it chain by chain: the Device View selector's list (racks spec, R25). |
 | `armed_map` | [`ArmedMap`](#armedmap) or null | no | The Map button that is lit, on any track: a click on any parameter's control maps it to the slot (WP-5.10). |
+| `map_mode` | [`DeviceId`](#deviceid) or null | no | The rack whose Map mode is on, if one is (WP-5.4): the Macro Controls tint mappable parameters and show the mappings list. |
 
 <details><summary>JSON Schema</summary>
 
@@ -5208,6 +5214,17 @@ What `device_view.state` returns.
         }
       ],
       "description": "The device being hot-swapped, on any track, and what the browser's bar says (\"Swapping Audio Effect\")."
+    },
+    "map_mode": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DeviceId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The rack whose Map mode is on, if one is (WP-5.4): the Macro Controls tint mappable parameters and show the mappings list."
     },
     "selected": {
       "anyOf": [
@@ -9299,6 +9316,361 @@ Loudness, as EBU R 128 reports it (ITU-R BS.1770-4).
 
 </details>
 
+### `Macro`
+
+One macro's saved settings beside its value (macros spec, R10, R14 and R16). A macro's value is a parameter of its rack, in `Device::params`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `colour` | integer or null | no | A swatch of the palette of 5 rows of 14, from 0 to 69, or none. |
+| `info` | string | no | The info text the user gave it (Edit Info Text). |
+| `name` | string | no | The name Rename gave it; empty for its default name (R10). |
+| `randomize_excluded` | boolean | no | Whether Randomize leaves it alone (R16). |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One macro's saved settings beside its value (macros spec, R10, R14 and R16). A macro's value is a parameter of its rack, in `Device::params`.",
+  "properties": {
+    "colour": {
+      "description": "A swatch of the palette of 5 rows of 14, from 0 to 69, or none.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "info": {
+      "description": "The info text the user gave it (Edit Info Text).",
+      "type": "string"
+    },
+    "name": {
+      "description": "The name Rename gave it; empty for its default name (R10).",
+      "type": "string"
+    },
+    "randomize_excluded": {
+      "description": "Whether Randomize leaves it alone (R16).",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+</details>
+
+### `MacroInfo`
+
+One macro as `rack.macros` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `number` | integer from 0 to 255 | yes | Its number, from 1. |
+| `name` | string | yes | Its name: Rename's, its one parameter's, or "Macro N" (macros spec, R10). |
+| `colour` | integer or null | yes | Its colour: a swatch of the palette of 5 rows of 14, or null. |
+| `value` | number | yes | Its value, from 0 to 1. |
+| `text` | string | yes | How it reads: its parameter's value and unit, 0 to 127, or a shared unit (R10). |
+| `randomize_excluded` | boolean | yes | Whether Randomize leaves it alone (R16). |
+| `mappings` | array of [`MacroMappingInfo`](#macromappinginfo) | yes | What it drives, in the order the mappings were made (R9). |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One macro as `rack.macros` reports it.",
+  "properties": {
+    "colour": {
+      "description": "Its colour: a swatch of the palette of 5 rows of 14, or null.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "mappings": {
+      "description": "What it drives, in the order the mappings were made (R9).",
+      "items": {
+        "$ref": "#/$defs/MacroMappingInfo"
+      },
+      "type": "array"
+    },
+    "name": {
+      "description": "Its name: Rename's, its one parameter's, or \"Macro N\" (macros spec, R10).",
+      "type": "string"
+    },
+    "number": {
+      "description": "Its number, from 1.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "randomize_excluded": {
+      "description": "Whether Randomize leaves it alone (R16).",
+      "type": "boolean"
+    },
+    "text": {
+      "description": "How it reads: its parameter's value and unit, 0 to 127, or a shared unit (R10).",
+      "type": "string"
+    },
+    "value": {
+      "description": "Its value, from 0 to 1.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "number",
+    "name",
+    "colour",
+    "value",
+    "text",
+    "randomize_excluded",
+    "mappings"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `MacroMapping`
+
+One mapping: a macro drives a parameter over a range (macros spec, R9).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `target` | [`MacroTarget`](#macrotarget) | yes | What it drives. |
+| `min` | number | yes | The bottom of the range, as a position on the target's travel from 0 to 1 (R7). |
+| `max` | number | yes | The top of the range, as a position on the target's travel. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One mapping: a macro drives a parameter over a range (macros spec, R9).",
+  "properties": {
+    "macro_number": {
+      "description": "The macro, numbered from 1.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max": {
+      "description": "The top of the range, as a position on the target's travel.",
+      "format": "double",
+      "type": "number"
+    },
+    "min": {
+      "description": "The bottom of the range, as a position on the target's travel from 0 to 1 (R7).",
+      "format": "double",
+      "type": "number"
+    },
+    "target": {
+      "$ref": "#/$defs/MacroTarget",
+      "description": "What it drives."
+    }
+  },
+  "required": [
+    "macro_number",
+    "target",
+    "min",
+    "max"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `MacroMappingInfo`
+
+One mapping as `rack.macros` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `target` | [`MacroTarget`](#macrotarget) | yes | What it maps. |
+| `device` | string | yes | The device's or chain's name. |
+| `param` | string | yes | The parameter's name. |
+| `min` | number | yes | The bottom of the range, in the parameter's own units. |
+| `max` | number | yes | The top of the range, in the parameter's own units. |
+| `min_position` | number | yes | The bottom of the range as a position on the parameter's travel, 0 to 1. |
+| `max_position` | number | yes | The top of the range as a position on the parameter's travel. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One mapping as `rack.macros` reports it.",
+  "properties": {
+    "device": {
+      "description": "The device's or chain's name.",
+      "type": "string"
+    },
+    "max": {
+      "description": "The top of the range, in the parameter's own units.",
+      "format": "double",
+      "type": "number"
+    },
+    "max_position": {
+      "description": "The top of the range as a position on the parameter's travel.",
+      "format": "double",
+      "type": "number"
+    },
+    "min": {
+      "description": "The bottom of the range, in the parameter's own units.",
+      "format": "double",
+      "type": "number"
+    },
+    "min_position": {
+      "description": "The bottom of the range as a position on the parameter's travel, 0 to 1.",
+      "format": "double",
+      "type": "number"
+    },
+    "param": {
+      "description": "The parameter's name.",
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/MacroTarget",
+      "description": "What it maps."
+    }
+  },
+  "required": [
+    "target",
+    "device",
+    "param",
+    "min",
+    "max",
+    "min_position",
+    "max_position"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `MacroState`
+
+What `rack.macros` reports (macros spec, R19).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](#deviceid) | yes | The rack. |
+| `count` | integer from 0 to 255 | yes | How many macros the Macro Controls show. |
+| `macros` | array of [`MacroInfo`](#macroinfo) | yes | Each of the 16 macros, in number order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `rack.macros` reports (macros spec, R19).",
+  "properties": {
+    "count": {
+      "description": "How many macros the Macro Controls show.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "macros": {
+      "description": "Each of the 16 macros, in number order.",
+      "items": {
+        "$ref": "#/$defs/MacroInfo"
+      },
+      "type": "array"
+    },
+    "rack": {
+      "$ref": "#/$defs/DeviceId",
+      "description": "The rack."
+    }
+  },
+  "required": [
+    "rack",
+    "count",
+    "macros"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `MacroTarget`
+
+What a macro maps: `device` with the device and its `param`, or `chain` with a rack's chain and its mixer `param` (volume, pan, or mute, the Chain Activator).
+
+One of:
+
+- an object with `type` = `"device"`, `device` ([`DeviceId`](#deviceid)), `param` ([`ParamId`](#paramid)): A parameter of a device inside the rack, at any depth.
+- an object with `type` = `"chain"`, `chain` ([`ChainId`](#chainid)), `param` ([`MixerParam`](#mixerparam)): A control of a chain's mixer.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What a macro maps: `device` with the device and its `param`, or `chain` with a rack's chain and its mixer `param` (volume, pan, or mute, the Chain Activator).",
+  "oneOf": [
+    {
+      "description": "A parameter of a device inside the rack, at any depth.",
+      "properties": {
+        "device": {
+          "$ref": "#/$defs/DeviceId",
+          "description": "The device."
+        },
+        "param": {
+          "$ref": "#/$defs/ParamId",
+          "description": "Its parameter."
+        },
+        "type": {
+          "const": "device",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "device",
+        "param"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A control of a chain's mixer.",
+      "properties": {
+        "chain": {
+          "$ref": "#/$defs/ChainId",
+          "description": "The chain."
+        },
+        "param": {
+          "$ref": "#/$defs/MixerParam",
+          "description": "The control."
+        },
+        "type": {
+          "const": "chain",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "chain",
+        "param"
+      ],
+      "type": "object"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `Mapping`
 
 One slot's mapping: the parameter it modulates.
@@ -12746,6 +13118,7 @@ A rack as the Device View shows it (WP-5.2; the racks spec, R18 to R23): a view 
 | `selector` | integer from 0 to 255 | yes | The chain selector's value (racks spec, R33): 0 to 127. |
 | `filters_midi_ctrl` | boolean | yes | Chain Selector Filters MIDI Ctrl (racks spec, R31). |
 | `can_add_return` | boolean | yes | Whether a drum rack can take another return chain: it holds fewer than six (R7). |
+| `macros` | [`MacroState`](#macrostate) or null | no | The rack's macros and mappings (macros spec, R19); left out for a rack that isn't described. |
 | `note` | string or null | no | What the devices view says instead of devices while several chains are selected, such as `3 chains selected`. |
 | `pads` | [`PadFrame`](#padframe) or null | no | A drum rack's pad view (drum racks spec, R11); left out for any other rack. |
 | `return_tracks` | array of [`ReturnChoice`](#returnchoice) | no | A drum rack's return tracks, which a return chain's Audio To can choose, in order (R8). |
@@ -12786,6 +13159,17 @@ A rack as the Device View shows it (WP-5.2; the racks spec, R18 to R23): a view 
     "kind": {
       "$ref": "#/$defs/RackKind",
       "description": "Its kind."
+    },
+    "macros": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MacroState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The rack's macros and mappings (macros spec, R19); left out for a rack that isn't described."
     },
     "note": {
       "description": "What the devices view says instead of devices while several chains are selected, such as `3 chains selected`.",
@@ -12891,6 +13275,42 @@ One of:
 
 </details>
 
+### `RackMacros`
+
+A rack's macros' settings and mappings (macros spec, R17). The values themselves are the rack's parameters.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `mappings` | array of [`MacroMapping`](#macromapping) | no | The mappings, in the order they were made (R9). |
+| `settings` | array of [`Macro`](#macro) | no | Each macro's settings, in macro order; a macro left off keeps the defaults. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A rack's macros' settings and mappings (macros spec, R17). The values themselves are the rack's parameters.",
+  "properties": {
+    "mappings": {
+      "description": "The mappings, in the order they were made (R9).",
+      "items": {
+        "$ref": "#/$defs/MacroMapping"
+      },
+      "type": "array"
+    },
+    "settings": {
+      "description": "Each macro's settings, in macro order; a macro left off keeps the defaults.",
+      "items": {
+        "$ref": "#/$defs/Macro"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+</details>
+
 ### `RackView`
 
 One of the views a rack's frame can show (racks spec, R18).
@@ -12970,6 +13390,7 @@ Which views of a rack are shown: `macros` (the Macro Controls), `chain_list` and
 | `auto_select` | boolean | no | Auto Select: the chain list selects the chains that are processing (racks spec, R37; drum racks follow their notes). Off in a new rack. |
 | `first_pad` | integer from 0 to 255 | no | The lowest note the pad view shows: 36 (C1) in a new drum rack. |
 | `input_output` | boolean | no | A drum rack's Input/Output switch. |
+| `macro_count` | integer from 0 to 255 | no | How many macros the Macro Controls show, from 1 to 16 (macros spec, R2): 8 in a new rack. |
 | `pads` | boolean | no | A drum rack's pad view. |
 | `returns` | boolean | no | A drum rack's Return switch. |
 | `send` | boolean | no | A drum rack's Send switch. |
@@ -13005,6 +13426,13 @@ Which views of a rack are shown: `macros` (the Macro Controls), `chain_list` and
     "input_output": {
       "description": "A drum rack's Input/Output switch.",
       "type": "boolean"
+    },
+    "macro_count": {
+      "description": "How many macros the Macro Controls show, from 1 to 16 (macros spec, R2): 8 in a new rack.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
     },
     "macros": {
       "default": true,

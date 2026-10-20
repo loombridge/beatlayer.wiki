@@ -6679,6 +6679,74 @@ Result: [`DeviceParameters`](#deviceparameters).
 
 ### Area `rack`
 
+#### `rack.invert_mapping`
+
+**Invert Macro Mapping**. Permission: `edit`. Contexts: `device-view`.
+
+Swaps a mapping's Min and Max, as Invert Range does. The mapped parameter takes the value the macro gives it now. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `target` | [`MacroTarget`](Command-reference-types#macrotarget) | yes | The mapped parameter. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.macros`
+
+**Rack Macros**. Permission: `read`. Contexts: `device-view`.
+
+Reports a rack's macros and mappings: each macro's number, name, colour, value from 0 to 1, how it reads, and whether Randomize leaves it alone, with each mapping's target, device and parameter names and its range in the parameter's units and as positions on its travel, and how many macros show. The query tool's `device` reports the same in its `macros` field.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+
+Result: [`MacroState`](Command-reference-types#macrostate).
+
+#### `rack.map_macro`
+
+**Map to Macro**. Permission: `edit`. Contexts: `device-view`.
+
+Maps a parameter inside a rack to one of its macros, numbered 1 to 16, as Map mode's Map button does: `target` is `{"type": "device", "device": d, "param": p}` for a device inside the rack at any depth (or the rack's own chain selector), or `{"type": "chain", "chain": c, "param": "volume" | "pan" | "mute"}` for a chain's mixer. A parameter is mapped to one macro of a rack: mapping it to another moves its mapping there. A new mapping runs the whole of the parameter's travel. One undo step, `Map to Macro`. What it maps reads back in `rack.macros`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `target` | [`MacroTarget`](Command-reference-types#macrotarget) | yes | The parameter to map. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.map_mode`
+
+**Map Mode**. Permission: `edit`. Contexts: `device-view`.
+
+Turns a rack's Map mode on or off, the selected device's or `rack`'s: with it on, every parameter the rack can map is tinted, a Map button shows under each shown macro, and the mappings list takes the browser's place. Turning on another rack's Map mode turns this one's off. Map mode is view state: it isn't an undo step and the set doesn't keep it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Turn Map mode on (true) or off (false); switches if left out. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+
+Result: [`MacroState`](Command-reference-types#macrostate).
+
 #### `rack.move_pads`
 
 **Move the Pads**. Permission: `read`. Contexts: `device-view`.
@@ -6698,6 +6766,58 @@ Arguments:
 
 Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
 
+#### `rack.randomize_macros`
+
+**Randomize Macros**. Permission: `edit`. Contexts: `device-view`.
+
+Sets every macro of a rack that has a mapping and isn't excluded from Randomization to a random position from 0 to 1, as the rack's Rand button does. Macros with no mapping, and excluded ones, keep their values. `seed` makes the values repeatable: the same seed gives the same values, and without one a new seed is picked. Each macro moved is a hand move on it, so its automation envelope is overridden. One undo step, `Randomize Macros`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `seed` | integer or null | no | The seed; without one a new seed is picked. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.rename_macro`
+
+**Rename Macro**. Permission: `edit`. Contexts: `device-view`.
+
+Gives macro `macro_number` a `name` of its own; an empty name gives it its default name: its one parameter's name, or "Macro N". One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `name` | string | yes | The name, or empty. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.select_macro`
+
+**Select Macro**. Permission: `edit`. Contexts: `device-view`.
+
+Selects a macro in a rack's Macro Controls, or none, so Rename names it. It changes only the view: it isn't an undo step and the set doesn't keep it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `macro_number` | integer or null | no | The macro, numbered from 1; null, or left out, selects none. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+
+Result: [`MacroState`](Command-reference-types#macrostate).
+
 #### `rack.set_auto_select`
 
 **Auto Select**. Permission: `edit`. Contexts: `device-view`.
@@ -6714,6 +6834,113 @@ Arguments:
 | `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
 
 Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `rack.set_macro_colour`
+
+**Change Macro Color**. Permission: `edit`. Contexts: `device-view`.
+
+Colours macro `macro_number` with swatch `colour` of the palette of 5 rows of 14 (0 to 69), or clears its colour with null. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `colour` | integer or null | no | The swatch, or `null` for none. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.set_macro_count`
+
+**Show More or Fewer Macros**. Permission: `edit`. Contexts: `device-view`.
+
+Sets how many of a rack's 16 macros its Macro Controls show, from 1 to 16, always the lowest-numbered ones, as Show More and Show Fewer do. It changes only the view: it isn't an undo step, and the set keeps the count.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer from 0 to 255 | yes | How many macros show, from 1 to 16. |
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The rack; the selected device if left out, which must be a rack. |
+
+Result: [`MacroState`](Command-reference-types#macrostate).
+
+#### `rack.set_macro_info_text`
+
+**Change Macro Info Text**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the info text of macro `macro_number`, which the Info View shows while the pointer is over it. Empty clears it. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `info` | string | yes | The text. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.set_macro_randomize_excluded`
+
+**Exclude Macro from Randomization**. Permission: `edit`. Contexts: `device-view`.
+
+Leaves macro `macro_number` out of Randomize (`excluded` true), or puts it back (false). A new rack's macros aren't excluded. One undo step, saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `excluded` | boolean | yes | Whether it's left out. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.set_mapped_value`
+
+**Change parameter**. Permission: `edit`. Contexts: `device-view`.
+
+Sets a parameter a rack's macro drives to `value`, in the parameter's own units, without overriding its own automation envelope, which waits while the macro drives it. The macro commands run it inside their own undo step; run it directly only to correct a mapped value.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `target` | [`MacroTarget`](Command-reference-types#macrotarget) | yes | The mapped parameter. |
+| `value` | number | yes | The value, in the parameter's own units. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `rack.set_mapping_range`
+
+**Change Macro Mapping**. Permission: `edit`. Contexts: `device-view`.
+
+Sets the range of a mapping to `min` and `max`, each a position from 0 (the bottom of the parameter's travel) to 1 (its top); Min above Max inverts the mapping, so the parameter falls as the macro rises. The mapped parameter takes the value the macro gives it now. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `target` | [`MacroTarget`](Command-reference-types#macrotarget) | yes | The mapped parameter. |
+| `min` | number | yes | The bottom of the range. |
+| `max` | number | yes | The top of the range. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
 
 #### `rack.set_view`
 
@@ -6770,6 +6997,23 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
+
+#### `rack.unmap_macro`
+
+**Unmap Macro**. Permission: `edit`. Contexts: `device-view`.
+
+Unmaps `target` from its rack's macro, as the mappings list's Delete does. The parameter keeps the value it has then and refuses no more. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `target` | [`MacroTarget`](Command-reference-types#macrotarget) | yes | The parameter to unmap. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
 
 ### Area `routing`
 
