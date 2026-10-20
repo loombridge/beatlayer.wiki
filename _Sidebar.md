@@ -22,7 +22,7 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 104 specs</summary>
+<summary>All 105 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
@@ -60,6 +60,7 @@
 - [Device framework](Device-framework)
 - [Digital degradation](Digital-degradation)
 - [Disk streaming](Disk-streaming)
+- [Drum bus](Drum-bus)
 - [Drum racks](Drum-racks)
 - [Eight slot drum sampler](Eight-slot-drum-sampler)
 - [EQ](EQ)

@@ -61,6 +61,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Device framework](Device-framework) | The native device framework |
 | [Digital degradation](Digital-degradation) | Digital degradation |
 | [Disk streaming](Disk-streaming) | Disk streaming |
+| [Drum bus](Drum-bus) | The drum bus |
 | [Drum racks](Drum-racks) | Drum racks |
 | [Eight slot drum sampler](Eight-slot-drum-sampler) | The eight-slot drum sampler |
 | [EQ](EQ) | The parametric EQ |
