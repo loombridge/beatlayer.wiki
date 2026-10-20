@@ -2438,6 +2438,113 @@ A send to the return chain `to`, as linear gain (1 is 0 dB, 0 is -inf), taken af
 
 </details>
 
+### `ChainStrip`
+
+A chain folded out as a strip in the mixers (racks spec, R27): the chain, the rack it belongs to, and the mixer controls the chain list shows for it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](#trackid) | yes | The track the rack is on. |
+| `rack` | [`DeviceId`](#deviceid) | yes | The rack the chain belongs to. |
+| `rack_name` | string | yes | The rack's name. |
+| `chain` | [`ChainId`](#chainid) | yes | The chain. |
+| `name` | string | yes | The chain's name. |
+| `volume` | number | yes | The chain's Volume as linear gain: 1 is 0 dB. |
+| `pan` | number | yes | The chain's Pan, from −1 to 1. |
+| `has_mixer` | boolean | yes | Whether the chain has Volume and Pan: all but a MIDI effect rack's chains do. |
+| `enabled` | boolean | yes | Whether the chain's activator is on. |
+| `solo` | boolean | yes | Whether the chain is soloed. |
+| `colour` | integer or null | no | The chain's colour, a swatch of the palette of 5 rows of 14, if it has one. |
+| `nested` | [`RackFold`](#rackfold) or null | no | The rack inside this chain, if it has one whose chains fold out too (racks spec, R27): a fold button on this strip shows its chains. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A chain folded out as a strip in the mixers (racks spec, R27): the chain, the rack it belongs to, and the mixer controls the chain list shows for it.",
+  "properties": {
+    "chain": {
+      "$ref": "#/$defs/ChainId",
+      "description": "The chain."
+    },
+    "colour": {
+      "description": "The chain's colour, a swatch of the palette of 5 rows of 14, if it has one.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "enabled": {
+      "description": "Whether the chain's activator is on.",
+      "type": "boolean"
+    },
+    "has_mixer": {
+      "description": "Whether the chain has Volume and Pan: all but a MIDI effect rack's chains do.",
+      "type": "boolean"
+    },
+    "name": {
+      "description": "The chain's name.",
+      "type": "string"
+    },
+    "nested": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RackFold"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The rack inside this chain, if it has one whose chains fold out too (racks spec, R27): a fold button on this strip shows its chains."
+    },
+    "pan": {
+      "description": "The chain's Pan, from −1 to 1.",
+      "format": "double",
+      "type": "number"
+    },
+    "rack": {
+      "$ref": "#/$defs/DeviceId",
+      "description": "The rack the chain belongs to."
+    },
+    "rack_name": {
+      "description": "The rack's name.",
+      "type": "string"
+    },
+    "solo": {
+      "description": "Whether the chain is soloed.",
+      "type": "boolean"
+    },
+    "track": {
+      "$ref": "#/$defs/TrackId",
+      "description": "The track the rack is on."
+    },
+    "volume": {
+      "description": "The chain's Volume as linear gain: 1 is 0 dB.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "track",
+    "rack",
+    "rack_name",
+    "chain",
+    "name",
+    "volume",
+    "pan",
+    "has_mixer",
+    "enabled",
+    "solo"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ChainZones`
 
 A chain's zones, each `low`, `high` and the `fade_low` and `fade_high` values its fades span: `key` (0 to 127), `velocity` (1 to 127) and `select` (the chain select zone, 0 to 127). One left out passes everything: every note, every velocity, and chain select 0 alone.
@@ -10426,10 +10533,12 @@ What `mixer_view.state` and the other view commands return.
 | `in_out` | boolean | yes | Whether the In/Out section shows, in both mixers. |
 | `sends` | boolean | yes | Whether the Sends section shows. |
 | `volume` | boolean | yes | Whether the mixer strips (volume, pan, the meter, the activator, Solo, Arm) show. |
-| `crossfader` | boolean | yes | Whether the Crossfader section shows: the tracks' A/B assign buttons and Main's crossfader. Hidden in a new set. |
+| `crossfader` | boolean | yes | Whether the Crossfader section shows: the tracks' A and B assign buttons and Main's crossfader. Hidden in a new set. |
 | `scene_tempo` | boolean | yes | Whether the Session View's Main column shows the scenes' tempo and time signature fields (View > Scene Tempo and Time Signature). Hidden in a new set. |
 | `return_tracks` | boolean | yes | Whether the return tracks' columns show. |
 | `track_options` | boolean | yes | Whether the tracks' Track Options sections show (track delay and Keep Monitoring Latency). Shown only while this shows; hidden in a new set. |
+| `chains` | array of [`ChainStrip`](#chainstrip) | no | The chains folded out as strips, in the mixers' column order (racks spec, R27). |
+| `racks` | array of [`RackFold`](#rackfold) | no | The racks whose chains fold out in the mixers (racks spec, R27): the track each is on, the rack, and whether its chains are folded out. |
 
 <details><summary>JSON Schema</summary>
 
@@ -10441,13 +10550,27 @@ What `mixer_view.state` and the other view commands return.
       "$ref": "#/$defs/ViewMixerState",
       "description": "The Arrangement View's mixer."
     },
+    "chains": {
+      "description": "The chains folded out as strips, in the mixers' column order (racks spec, R27).",
+      "items": {
+        "$ref": "#/$defs/ChainStrip"
+      },
+      "type": "array"
+    },
     "crossfader": {
-      "description": "Whether the Crossfader section shows: the tracks' A/B assign buttons and Main's crossfader. Hidden in a new set.",
+      "description": "Whether the Crossfader section shows: the tracks' A and B assign buttons and Main's crossfader. Hidden in a new set.",
       "type": "boolean"
     },
     "in_out": {
       "description": "Whether the In/Out section shows, in both mixers.",
       "type": "boolean"
+    },
+    "racks": {
+      "description": "The racks whose chains fold out in the mixers (racks spec, R27): the track each is on, the rack, and whether its chains are folded out.",
+      "items": {
+        "$ref": "#/$defs/RackFold"
+      },
+      "type": "array"
     },
     "return_tracks": {
       "description": "Whether the return tracks' columns show.",
@@ -13120,6 +13243,52 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `RackFold`
+
+A rack whose chains fold out in the mixers as strips (racks spec, R27): the track it is on, the rack itself, and whether its chains are folded out now.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](#trackid) | yes | The track the rack is on. |
+| `rack` | [`DeviceId`](#deviceid) | yes | The rack. |
+| `name` | string | yes | The rack's name. |
+| `folded` | boolean | yes | Whether its chains are folded out as strips now. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A rack whose chains fold out in the mixers as strips (racks spec, R27): the track it is on, the rack itself, and whether its chains are folded out now.",
+  "properties": {
+    "folded": {
+      "description": "Whether its chains are folded out as strips now.",
+      "type": "boolean"
+    },
+    "name": {
+      "description": "The rack's name.",
+      "type": "string"
+    },
+    "rack": {
+      "$ref": "#/$defs/DeviceId",
+      "description": "The rack."
+    },
+    "track": {
+      "$ref": "#/$defs/TrackId",
+      "description": "The track the rack is on."
+    }
+  },
+  "required": [
+    "track",
+    "rack",
+    "name",
+    "folded"
+  ],
+  "type": "object"
 }
 ```
 

@@ -5782,6 +5782,23 @@ Arguments: none (send `{}`).
 
 Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
 
+#### `mixer_view.fold_chains`
+
+**Fold Rack Chains**. Permission: `read`. Contexts: `global`.
+
+Folds a rack's chains out in the mixers as strips after the track's, as the fold button in the track's title bar does, or folds them back in. `rack` is the rack: a rack of more than one chain, on a track or inside another rack's chain. A track's fold button is for the instrument or drum rack it holds; a chain's is for the rack inside it. A rack of one chain has no chains to fold out. Switches unless `shown` says which. Changes only the view, and isn't saved with the set; the chains it shows read back in `mixer_view.state`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack whose chains fold out. |
+| `shown` | boolean or null | no | Show them (true) or hide them (false); switches them if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
 #### `mixer_view.in_out`
 
 **Mixer In/Out**. Permission: `read`. Contexts: `global`.
