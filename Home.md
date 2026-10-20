@@ -78,11 +78,13 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Limiter](Limiter) | The limiter |
 | [Macros](Macros) | Macros: macro controls, Map mode, Randomize, and variations |
 | [Metronome](Metronome) | The metronome: switch, settings, click, and count-in |
+| [MIDI CC sender](MIDI-CC-sender) | CC Control, the MIDI controller sender |
 | [MIDI chord](MIDI-chord) | The chord MIDI effect |
 | [MIDI clips](MIDI-clips) | MIDI clips in the Arrangement: placement, region, loop, notes, and playback |
 | [MIDI controller data](MIDI-controller-data) | MIDI controller data in clips: MIDI Ctrl envelopes, per-note pressure, and recording them |
 | [MIDI echo](MIDI-echo) | The note-echo MIDI effect |
 | [MIDI io](MIDI-io) | MIDI I/O: ports, track inputs, monitoring, timestamps, and the computer MIDI keyboard |
+| [MIDI monitor](MIDI-monitor) | MIDI Monitor, the display-only MIDI effect |
 | [MIDI note length](MIDI-note-length) | The note-length MIDI effect |
 | [MIDI random pitch](MIDI-random-pitch) | The random-pitch MIDI effect |
 | [MIDI scale map](MIDI-scale-map) | The scale-map MIDI effect |
@@ -91,6 +93,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Mixer](Mixer) | Mixer: volume, pan, the activator, sends, solo, and meters |
 | [Mixer view](Mixer-view) | The Mixer view: faders, pan, meters, the activator, Solo, and Arm, in both views |
 | [Modulation](Modulation) | Modulation: relative modulation on top of automation, and the modulator devices |
+| [MPE shaper](MPE-shaper) | MPE Control, the MPE shaper |
 | [Multiband dynamics](Multiband-dynamics) | The multiband dynamics device |
 | [Multisampler](Multisampler) | The multisampler, sample editing in the sampler devices, and the autosampler |
 | [Musical time](Musical-time) | Musical time: positions, time signatures, and tempo changes |

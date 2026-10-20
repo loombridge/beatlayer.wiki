@@ -22,7 +22,7 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 101 specs</summary>
+<summary>All 104 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
@@ -77,11 +77,13 @@
 - [Limiter](Limiter)
 - [Macros](Macros)
 - [Metronome](Metronome)
+- [MIDI CC sender](MIDI-CC-sender)
 - [MIDI chord](MIDI-chord)
 - [MIDI clips](MIDI-clips)
 - [MIDI controller data](MIDI-controller-data)
 - [MIDI echo](MIDI-echo)
 - [MIDI io](MIDI-io)
+- [MIDI monitor](MIDI-monitor)
 - [MIDI note length](MIDI-note-length)
 - [MIDI random pitch](MIDI-random-pitch)
 - [MIDI scale map](MIDI-scale-map)
@@ -90,6 +92,7 @@
 - [Mixer](Mixer)
 - [Mixer view](Mixer-view)
 - [Modulation](Modulation)
+- [MPE shaper](MPE-shaper)
 - [Multiband dynamics](Multiband-dynamics)
 - [Multisampler](Multisampler)
 - [Musical time](Musical-time)
