@@ -3040,6 +3040,23 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `clip.set_tempo_leader`
+
+**Switch Lead/Follow**. Permission: `edit`. Contexts: `arrangement`.
+
+Switches a warped Arrangement clip's Lead/Follow switch (`data.audio.tempo_leader`, off for a new clip). Set to Lead, the set takes its tempo from the clip's warp markers over the clip's span and the clip plays as if unwarped, while the Control Bar's tempo field is off and the tempo commands are refused there; every other clip follows that tempo. Any number of clips may lead, and where leaders overlap the one on the track lowest in the track list sets the tempo. Refused for a Session clip and for an unwarped clip; switching a leader's Warp off makes it a follower in the same undo step. `song.unfollow_tempo_automation` makes every leader a follower.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped Arrangement audio clip. |
+| `leader` | boolean | yes | Whether the clip leads, or follows, the set's tempo. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `clip.set_velocity_amount`
 
 **Set Clip Velocity Amount**. Permission: `edit`. Contexts: `clip-view`.
@@ -3126,6 +3143,49 @@ Arguments:
 | `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clips: their files must be as long as each other's. |
 | `marker` | integer, at least 0 | yes | The marker, by its place in the map, the first being 0. |
 | `by` | number | yes | How far to move its time in the file, in seconds: negative moves it earlier. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.slide_contents`
+
+**Slide Clip Contents**. Permission: `edit`. Contexts: `arrangement`.
+
+Slides a warped audio clip's contents inside the clip, which stays where it is and keeps its length: `by` is how far the contents move in ticks, positive later. Its Start marker, its End marker and its loop brace move the other way through its contents by that much, so the same audio - its warp markers included - plays `by` ticks later (or earlier). Shift+Option-dragging a clip's contents in the Arrangement runs it, snapping to the grid unless Cmd is held as well. Refused for a clip that isn't warped, and for a slide that would take a marker out of the file. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-005 | `Shift+Option+drag` | `Shift+Alt+drag` | `arrangement` | Slide a clip's contents inside the clip | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio or MIDI clip. |
+| `by` | [`Ticks`](Command-reference-types#ticks) | yes | How far the contents move, in ticks: negative moves them earlier. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.stretch`
+
+**Stretch Clip**. Permission: `edit`. Contexts: `arrangement`.
+
+Stretches a warped audio clip so its dragged `edge` (left or right) lands on the tick `at`, the other edge staying put. Its length becomes the dragged one and every beat in its contents - its warp markers, its Start and End markers and its loop brace - scales by the new length over the old about the beat at the fixed edge, so the same audio fills the new length and its tempo changes with it. Shift-dragging a warped clip's title-bar edge in the Arrangement runs it; Shift-dragging an unwarped clip's edge resizes it as a plain drag does. One undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-006 | `Shift+drag the clip title bar` | `Shift+drag the clip title bar` | `arrangement` | Stretch a warped clip | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
+| `edge` | [`ClipEdge`](Command-reference-types#clipedge) | yes | The edge being dragged. |
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where that edge goes, in ticks: 0 (1.1.1) or later, and past the other edge. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -8192,6 +8252,18 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `time_signatures` | [`TimeSignatureMap`](Command-reference-types#timesignaturemap) | yes | The new time-signature map. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.unfollow_tempo_automation`
+
+**Unfollow Tempo Automation**. Permission: `edit`. Contexts: `global`.
+
+Makes every clip that leads the tempo a follower and writes the tempo they set into the Main track's Song Tempo envelope as ordinary breakpoints, so the song plays exactly as it did and the envelope becomes editable. One undo step, and changes nothing when no clip leads.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 

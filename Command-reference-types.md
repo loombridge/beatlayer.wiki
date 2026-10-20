@@ -703,6 +703,7 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
 | `signature` | [`TimeSignature`](#timesignature) or null | no | A warped clip's own time signature, the Clip View's Signature fields; `null` (or nothing) means the song's signature at the clip's start. |
 | `start` | number, at least 0 | no | The Start marker: where in the file, in seconds, the clip starts playing. 0 or more; 0 unless given. |
 | `tempo` | number or null | no | The clip's tempo in BPM, from 1 to 1,000: the speed of the file after the last warp marker (R2). Given whenever there are markers. |
+| `tempo_leader` | boolean | no | The Lead/Follow switch (the warping spec, R43): whether this Arrangement clip leads the set's tempo instead of following it. Off unless given, a follower. Only a warped Arrangement clip can lead. |
 | `transient_edits` | [`TransientEdits`](#transientedits) | no | The clip's edits to its file's detected transients (the warping spec, R23): none unless given. They belong to the file, so replacing the file drops them (R27). |
 | `warp` | boolean | no | The Warp switch (the warping spec, R1): off unless given. On, the clip follows the set's tempo through its warp map, and `start`, `end`, `loop_start` and `loop_end` are whole ticks of its contents, counted from the clip's 1.1.1, instead of seconds in the file. |
 | `warp_markers` | array of [`WarpMarker`](#warpmarker) | no | The warp markers, in increasing order of both fields: a warped clip has at least one. Switching Warp off keeps them (R3). |
@@ -797,6 +798,10 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
         "number",
         "null"
       ]
+    },
+    "tempo_leader": {
+      "description": "The Lead/Follow switch (the warping spec, R43): whether this Arrangement clip leads the set's tempo instead of following it. Off unless given, a follower. Only a warped Arrangement clip can lead.",
+      "type": "boolean"
     },
     "transient_edits": {
       "$ref": "#/$defs/TransientEdits",
@@ -2875,6 +2880,37 @@ An audio clip's saved defaults: its Warp switch, warp markers and tempo, warp mo
     "gain"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `ClipEdge`
+
+Which edge of a clip a stretch drag holds (the warping spec, R47): the dragged edge moves and the other stays put, and every beat of the clip's contents scales about the beat at the fixed edge.
+
+One of:
+
+- `"left"`: The left edge, so the right edge stays put.
+- `"right"`: The right edge, so the left edge stays put.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Which edge of a clip a stretch drag holds (the warping spec, R47): the dragged edge moves and the other stays put, and every beat of the clip's contents scales about the beat at the fixed edge.",
+  "oneOf": [
+    {
+      "const": "left",
+      "description": "The left edge, so the right edge stays put.",
+      "type": "string"
+    },
+    {
+      "const": "right",
+      "description": "The right edge, so the left edge stays put.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
