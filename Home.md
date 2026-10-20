@@ -93,6 +93,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Limiter](Limiter) | The limiter |
 | [Linked clips](Linked-clips) | Linked clips |
 | [Linked track editing](Linked-track-editing) | Linked-track editing: linking tracks so one edit reaches them all |
+| [Looper](Looper) | Looper |
 | [Macros](Macros) | Macros: macro controls, Map mode, Randomize, and variations |
 | [Metronome](Metronome) | The metronome: switch, settings, click, and count-in |
 | [MIDI CC sender](MIDI-CC-sender) | CC Control, the MIDI controller sender |

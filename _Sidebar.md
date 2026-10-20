@@ -22,7 +22,7 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 140 specs</summary>
+<summary>All 141 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
@@ -92,6 +92,7 @@
 - [Limiter](Limiter)
 - [Linked clips](Linked-clips)
 - [Linked track editing](Linked-track-editing)
+- [Looper](Looper)
 - [Macros](Macros)
 - [Metronome](Metronome)
 - [MIDI CC sender](MIDI-CC-sender)
