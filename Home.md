@@ -33,6 +33,8 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Arpeggiator](Arpeggiator) | The arpeggiator MIDI effect |
 | [Arrangement editing](Arrangement-editing) | Arrangement editing: selecting, moving, resizing, splitting, and the clipboard |
 | [Arrangement view](Arrangement-view) | The Arrangement View: layout, navigation, Follow, and the editing grid |
+| [Arranger track](Arranger-track) | The arranger track: sections of the song, moved, copied and deleted across every track |
+| [Articulation map](Articulation-map) | Articulation Map, a MIDI effect |
 | [Au hosting](Au-hosting) | Audio Unit hosting |
 | [Audio clip editing](Audio-clip-editing) | Audio clip editing: Reverse, Crop, Consolidate, and Consolidate Time to New Scene |
 | [Audio clips](Audio-clips) | Audio clips in the Arrangement: placement, region, loop, gain, and edge fades |
@@ -40,21 +42,31 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Auto filter](Auto-filter) | The Auto Filter |
 | [Auto pan tremolo](Auto-pan-tremolo) | Auto Pan-Tremolo |
 | [Automation](Automation) | Automation: envelopes, breakpoints, and playback |
+| [Automation editing](Automation-editing) | Automation editing: selections, the edit commands, Lock Envelopes, shapes, stretch and skew, Simplify Envelope, and the keyboard |
 | [Beat repeat](Beat-repeat) | Beat Repeat |
 | [Bit crusher](Bit-crusher) | The bit-crusher |
 | [Browser](Browser) | The browser: places, search, preview, and dragging files to the Arrangement |
+| [Browser tags](Browser-tags) | The browser's tags, collections, filters, saved labels, columns and history |
 | [Bus compressor](Bus-compressor) | The bus compressor |
 | [Capture MIDI](Capture-MIDI) | Capture MIDI: bringing back the notes just played |
 | [Channel EQ](Channel-EQ) | The channel EQ |
+| [Chord lane](Chord-lane) | The chord lane: a scale and a transposition for each section of the Arrangement |
 | [Chorus ensemble](Chorus-ensemble) | Chorus-Ensemble |
 | [CLAP hosting](CLAP-hosting) | CLAP hosting |
 | [Clip envelopes](Clip-envelopes) | Clip envelopes: the document and playback |
+| [Clip files](Clip-files) | Clip files: saving clips to the browser and placing them in a set |
+| [Clip properties](Clip-properties) | The Clip View's Main Properties panel: Start and End, the loop, Duplicate and the clip's Signature |
 | [Command bindings](Command-bindings) | Default bindings of the document's commands |
+| [Command palette](Command-palette) | Command search and track search |
+| [Comping](Comping) | Comping: take lanes, recording takes, auditioning, and building a comp |
 | [Compressor](Compressor) | The compressor |
 | [Control bar transport](Control-bar-transport) | The Control Bar's transport: Play, Stop, and the position, loop, tempo, and time-signature fields |
 | [Crash recovery](Crash-recovery) | Crash recovery and Save Continuously |
+| [Custom shortcuts](Custom-shortcuts) | Your own keyboard shortcuts |
+| [DAWproject](DAWproject) | DAWproject import and export |
 | [Delay](Delay) | The delay device |
 | [Delay compensation](Delay-compensation) | Plug-in delay compensation |
+| [Detail views](Detail-views) | The detail views: the Clip View and the Device View, shown alone or stacked, resized, and expanded |
 | [Device chains](Device-chains) | Device chains and the device frame |
 | [Device changes](Device-changes) | Device changes: unplugging, sample-rate changes, sleep and wake |
 | [Device compare](Device-compare) | Device A/B compare |
@@ -69,14 +81,18 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [External devices](External-devices) | External devices: MIDI out to hardware, the external instrument and effect, and exporting with hardware |
 | [File management](File-management) | Templates and file management |
 | [Filter delay](Filter-delay) | The filter delay device |
+| [Find and select notes](Find-and-select-notes) | Find and Select Notes: the note filters and Invert Selection |
 | [Follow actions](Follow-actions) | Follow actions on clips and scenes |
 | [Freeze and bounce](Freeze-and-bounce) | Freeze and bounce: Freeze Track, Bounce Track in Place, Bounce to New Track, Bounce Group, and Paste Bounced Audio |
 | [Gate](Gate) | The gate |
 | [Grain delay](Grain-delay) | The grain delay device |
+| [Grooves](Grooves) | Grooves: the Groove Pool, a clip's groove, and how a groove plays |
 | [Info view](Info-view) | Info View |
 | [Interface zoom](Interface-zoom) | Interface zoom |
 | [Launch quantisation](Launch-quantisation) | Session View: clip launching, launch quantisation and stop buttons |
 | [Limiter](Limiter) | The limiter |
+| [Linked clips](Linked-clips) | Linked clips |
+| [Linked track editing](Linked-track-editing) | Linked-track editing: linking tracks so one edit reaches them all |
 | [Macros](Macros) | Macros: macro controls, Map mode, Randomize, and variations |
 | [Metronome](Metronome) | The metronome: switch, settings, click, and count-in |
 | [MIDI CC sender](MIDI-CC-sender) | CC Control, the MIDI controller sender |
@@ -84,26 +100,35 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [MIDI clips](MIDI-clips) | MIDI clips in the Arrangement: placement, region, loop, notes, and playback |
 | [MIDI controller data](MIDI-controller-data) | MIDI controller data in clips: MIDI Ctrl envelopes, per-note pressure, and recording them |
 | [MIDI echo](MIDI-echo) | The note-echo MIDI effect |
+| [MIDI generators](MIDI-generators) | MIDI Tools: the generators |
 | [MIDI io](MIDI-io) | MIDI I/O: ports, track inputs, monitoring, timestamps, and the computer MIDI keyboard |
+| [MIDI meters](MIDI-meters) | MIDI meters: MIDI activity on MIDI tracks and between devices |
 | [MIDI monitor](MIDI-monitor) | MIDI Monitor, the display-only MIDI effect |
 | [MIDI note length](MIDI-note-length) | The note-length MIDI effect |
 | [MIDI random pitch](MIDI-random-pitch) | The random-pitch MIDI effect |
 | [MIDI scale map](MIDI-scale-map) | The scale-map MIDI effect |
+| [MIDI tools](MIDI-tools) | MIDI Tools: the Transform and Generate panels, applying a tool, what it acts on, and chains |
+| [MIDI transformations](MIDI-transformations) | MIDI Tools: the transformations |
 | [MIDI transpose](MIDI-transpose) | The transposing MIDI effect |
 | [MIDI velocity](MIDI-velocity) | The velocity MIDI effect |
 | [Mixer](Mixer) | Mixer: volume, pan, the activator, sends, solo, and meters |
 | [Mixer view](Mixer-view) | The Mixer view: faders, pan, meters, the activator, Solo, and Arm, in both views |
 | [Modulation](Modulation) | Modulation: relative modulation on top of automation, and the modulator devices |
+| [MPE](MPE) | MPE: per-note expression in clips, from controllers, to plug-ins, and the MPE tab |
 | [MPE shaper](MPE-shaper) | MPE Control, the MPE shaper |
+| [Multi clip editing](Multi-clip-editing) | Multi-clip editing: several MIDI clips in one note editor, the loop bars, and Focus Mode |
 | [Multiband dynamics](Multiband-dynamics) | The multiband dynamics device |
 | [Multisampler](Multisampler) | The multisampler, sample editing in the sampler devices, and the autosampler |
 | [Musical time](Musical-time) | Musical time: positions, time signatures, and tempo changes |
+| [Note editing](Note-editing) | Note editing: the expression lanes, deactivating notes, probability groups, and splitting, chopping, joining and stretching notes |
 | [Offline plugin renders](Offline-plugin-renders) | Offline renders with plug-ins (WP-2.6b, WP-4.21) |
 | [One shot drum sampler](One-shot-drum-sampler) | The one-shot drum sampler |
 | [Overdrive](Overdrive) | The overdrive |
 | [Phaser flanger](Phaser-flanger) | Phaser-Flanger |
 | [Piano roll](Piano-roll) | The MIDI Note Editor in the Clip View: drawing, selecting, moving, resizing, velocities, folding, quantising, transposing, and the loop region |
 | [Pitch and frequency shifter](Pitch-and-frequency-shifter) | The pitch and frequency shifter |
+| [Pitch and time utilities](Pitch-and-time-utilities) | Pitch and Time Utilities |
+| [Plugin list](Plugin-list) | The list of a set's plug-ins |
 | [Plugin scanning](Plugin-scanning) | Plug-in scanning |
 | [Polysynth](Polysynth) | The polysynth |
 | [Racks](Racks) | Racks |
@@ -113,18 +138,28 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Sample editor](Sample-editor) | The Sample Editor in the Clip View: the waveform, its markers, editing them by mouse and keys, and the Audio Utilities panel |
 | [Sampler](Sampler) | The sampler |
 | [Saturator](Saturator) | The saturator |
+| [Scales](Scales) | Scales: each clip's scale, the set's current scale, scale-aware devices, and the scale in the MIDI Note Editor |
+| [Second window](Second-window) | The second window: two main views at once, the detail views between windows, and clips between the Session and the Arrangement |
 | [Session automation](Session-automation) | Session automation: recording control moves into Session clips |
+| [Session context menus](Session-context-menus) | The Session View's context menus and the Clip View title bar's |
 | [Session recording](Session-recording) | Session recording: slots, overdub and the take |
 | [Session to arrangement](Session-to-arrangement) | Recording the Session into the Arrangement |
 | [Session view](Session-view) | Session View: clip slots and scenes |
+| [Set exchange](Set-exchange) | Merging sets, saving clips and tracks as sets, and packing a project |
 | [Slice to MIDI](Slice-to-MIDI) | Slice to New MIDI Track |
 | [Stem separation](Stem-separation) | Stem separation |
+| [Step recording](Step-recording) | Step recording: the Preview switch, MIDI step recording, and Step Input Mode |
+| [Themes](Themes) | Themes and colours: the Theme & Colors settings, theme files, and the colours of tracks, clips and scenes |
 | [Three band EQ](Three-band-EQ) | The three-band EQ |
+| [Time editing](Time-editing) | Locators and time editing: locators, the song start time, the scrub area, Insert Silence, the …Time commands, and time-signature changes |
 | [Track context menu](Track-context-menu) | The track header's context menu |
 | [Tracks and undo](Tracks-and-undo) | Tracks and undo: the shape of a song and how edits are undone |
 | [Transport](Transport) | Transport: play, stop, continue, the insert marker, and the Arrangement loop |
 | [Tube distortion](Tube-distortion) | The tube distortion |
+| [Tunings](Tunings) | Tuning systems: loading, the reference pitch and note range, per-track bypass, playing a tuning, and tunings in the browser and the editor |
+| [Undo history](Undo-history) | The Undo History: the panel, its list, and jumping back and forward through it |
 | [Utility](Utility) | Utility |
+| [View options](View-options) | View options: panning with the middle button, note colours, a mark on empty tracks, and the mouse wheel on controls |
 | [Vinyl distortion](Vinyl-distortion) | Vinyl distortion |
 | [VST3 hosting](VST3-hosting) | VST3 hosting |
 | [Warp modes](Warp-modes) | Warp modes: how a warped clip sounds |
