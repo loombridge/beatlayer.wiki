@@ -8833,6 +8833,22 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `track.clear_frozen`
+
+**Clear Tracks Frozen**. Permission: `edit`. Contexts: `track-headers`, `arrangement`, `session`.
+
+Plays tracks through their devices and clips again, dropping their frozen audio and restoring the clip data the freeze kept. `tracks` names them. `track.unfreeze` is the command a person and an agent run.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array of [`TrackId`](Command-reference-types#trackid) | yes | The tracks to unfreeze. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `track.create`
 
 **Insert Track**. Permission: `edit`. Contexts: `global`.
@@ -8894,6 +8910,26 @@ Arguments:
 | `tracks` | array or null | no | The tracks; the selected tracks if left out. |
 
 Result: [`TracksDuplicated`](Command-reference-types#tracksduplicated).
+
+#### `track.freeze`
+
+**Freeze Track**. Permission: `edit`. Contexts: `arrangement`, `session`, `track-headers`.
+
+Renders the selected tracks to audio and plays that instead of their devices: an audio or MIDI track's Arrangement from 1.1.1 to the end of its last tail, and each Session clip on its own, taken after the devices and before the mixer. `tracks` names them (left out, the selected tracks). A group renders its tracks through their mixers and devices and, for each return they send to, the sum of those sends; a return renders from 1.1.1 to the end of the set. The track keeps its mixer, and its clips keep their places; its devices and clip settings are locked while frozen. The freeze runs offline through the processed-file writer, one undo step when every file is whole. It's an edit.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-TRACK-017 | `Cmd+Option+Shift+F` | `Ctrl+Alt+Shift+F` | `track-headers` | Freeze or unfreeze the selected tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array or null | no | The tracks to freeze or unfreeze. Left out, the selected tracks. |
+
+Result: [`FreezeResult`](Command-reference-types#freezeresult).
 
 #### `track.group`
 
@@ -8970,6 +9006,38 @@ Arguments:
 | `tracks` | array or null | no | The tracks; the selected tracks if left out. |
 
 Result: [`DevicesEnabled`](Command-reference-types#devicesenabled).
+
+#### `track.set_frozen`
+
+**Set Tracks Frozen**. Permission: `edit`. Contexts: `track-headers`, `arrangement`, `session`.
+
+Marks tracks frozen with the files a freeze rendered, and makes their clips play those files instead of running the track's devices. `frozen` names each track and the audio its freeze rendered. `track.freeze` is the command a person and an agent run: it renders the files and applies this one. Used directly, it names files the caller has already written.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `frozen` | array of pair of [`TrackId`](Command-reference-types#trackid) and [`FrozenTrack`](Command-reference-types#frozentrack) | yes | Each track and the audio its freeze rendered. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.unfreeze`
+
+**Unfreeze Track**. Permission: `edit`. Contexts: `arrangement`, `session`, `track-headers`.
+
+Plays the selected frozen tracks through their devices and clips again, from the set as it now is, so edits made while frozen stay. Their freeze files stay on disk, so undoing the unfreeze freezes them again without rendering. `tracks` names them (left out, the selected tracks). It's an edit.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array or null | no | The tracks to freeze or unfreeze. Left out, the selected tracks. |
+
+Result: [`FreezeResult`](Command-reference-types#freezeresult).
 
 #### `track.ungroup`
 

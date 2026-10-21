@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-547 commands in 37 areas.
+551 commands in 37 areas.
 
 ## Permission classes
 
@@ -527,13 +527,17 @@ Each command has:
 | [`stems.separate`](Command-reference-commands#stemsseparate) | Separate Stems | `edit` |  |  |
 | [`stems.status`](Command-reference-commands#stemsstatus) | Stem Separation Status | `read` |  |  |
 | [`track.add_take_lane`](Command-reference-commands#trackadd_take_lane) | Add Take Lane | `edit` |  |  |
+| [`track.clear_frozen`](Command-reference-commands#trackclear_frozen) | Clear Tracks Frozen | `edit` |  |  |
 | [`track.create`](Command-reference-commands#trackcreate) | Insert Track | `edit` | `Cmd+T`; `Cmd+Shift+T`; `Cmd+Option+T` | `Ctrl+T`; `Ctrl+Shift+T`; `Ctrl+Alt+T` |
 | [`track.delete`](Command-reference-commands#trackdelete) | Delete Track | `destructive` | `Delete` | `Delete` |
 | [`track.duplicate_without_clips`](Command-reference-commands#trackduplicate_without_clips) | Duplicate Track Without Clips | `edit` |  |  |
+| [`track.freeze`](Command-reference-commands#trackfreeze) | Freeze Track | `edit` | `Cmd+Option+Shift+F` | `Ctrl+Alt+Shift+F` |
 | [`track.group`](Command-reference-commands#trackgroup) | Group Tracks | `edit` | `Cmd+G` | `Ctrl+G` |
 | [`track.move`](Command-reference-commands#trackmove) | Move Track | `edit` |  |  |
 | [`track.rename`](Command-reference-commands#trackrename) | Rename Track | `edit` | `Cmd+R` | `Ctrl+R` |
 | [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | Deactivate All Devices | `edit` |  |  |
+| [`track.set_frozen`](Command-reference-commands#trackset_frozen) | Set Tracks Frozen | `edit` |  |  |
+| [`track.unfreeze`](Command-reference-commands#trackunfreeze) | Unfreeze Track | `edit` |  |  |
 | [`track.ungroup`](Command-reference-commands#trackungroup) | Ungroup Tracks | `edit` | `Cmd+Shift+G` | `Ctrl+Shift+G` |
 | [`transport.continue`](Command-reference-commands#transportcontinue) | Continue Playback | `read` | `Shift+Space` | `Shift+Space` |
 | [`transport.insert_marker_to_playhead`](Command-reference-commands#transportinsert_marker_to_playhead) | Move Insert Marker To Playhead | `read` | `Cmd+Shift+Space` | `Ctrl+Shift+Space` |
@@ -913,13 +917,17 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`stems.install`](Command-reference-commands#stemsinstall) | `stems.status` | `install` |
 | [`stems.separate`](Command-reference-commands#stemsseparate) | the query tool's `song` | `tracks` |
 | [`track.add_take_lane`](Command-reference-commands#trackadd_take_lane) | the query tool's `track` | `take_lanes` |
+| [`track.clear_frozen`](Command-reference-commands#trackclear_frozen) | the query tool's `track` | `frozen` |
 | [`track.create`](Command-reference-commands#trackcreate) | the query tool's `song` | `tracks` |
 | [`track.delete`](Command-reference-commands#trackdelete) | the query tool's `song` | `tracks` |
 | [`track.duplicate_without_clips`](Command-reference-commands#trackduplicate_without_clips) | the query tool's `song` | `tracks` |
+| [`track.freeze`](Command-reference-commands#trackfreeze) | the query tool's `track` | `frozen` |
 | [`track.group`](Command-reference-commands#trackgroup) | the query tool's `song` | `tracks` |
 | [`track.move`](Command-reference-commands#trackmove) | the query tool's `song` | `tracks` |
 | [`track.rename`](Command-reference-commands#trackrename) | the query tool's `track` | `name` |
 | [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | the query tool's `track` | `devices` |
+| [`track.set_frozen`](Command-reference-commands#trackset_frozen) | the query tool's `track` | `frozen` |
+| [`track.unfreeze`](Command-reference-commands#trackunfreeze) | the query tool's `track` | `frozen` |
 | [`track.ungroup`](Command-reference-commands#trackungroup) | the query tool's `song` | `tracks` |
 | [`transport.set_loop`](Command-reference-commands#transportset_loop) | `transport.state` | `loop_start` |
 | [`transport.set_loop_enabled`](Command-reference-commands#transportset_loop_enabled) | `transport.state` | `loop_on` |

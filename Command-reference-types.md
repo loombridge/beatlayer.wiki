@@ -7239,6 +7239,304 @@ On a scene, `linked` is the Longest button: the time is the multiplier times the
 
 </details>
 
+### `FreezeResult`
+
+What a freeze did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `frozen` | array of [`TrackId`](#trackid) | yes | The tracks that were frozen. |
+| `files` | array of string | no | The files the freeze wrote. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What a freeze did.",
+  "properties": {
+    "files": {
+      "description": "The files the freeze wrote.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "frozen": {
+      "description": "The tracks that were frozen.",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "frozen"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FrozenClip`
+
+One clip's stretch of a freeze file: the file it plays, the second it starts at, and the second it ends at.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip in the set. |
+| `media` | [`ContentHash`](#contenthash) | yes | The freeze file, by content hash. |
+| `start` | number | yes | Where the clip starts in the file, in seconds. |
+| `end` | number | yes | Where it ends in the file, in seconds. |
+| `tempo` | number | yes | The tempo the clip was rendered at, in BPM: its warp map keeps the file on the beats it played then (R6). |
+| `length` | [`Ticks`](#ticks) | yes | The clip's length in ticks, for the warp map. |
+| `cycle` | number or null | no | For a frozen Session clip, the length of one turn of its loop in seconds; `null` for an Arrangement clip, or a clip that doesn't loop. |
+| `original` | [`ClipData`](#clipdata) | no | The clip's own data before the freeze, kept so unfreezing plays it again (R10). |
+| `scene` | [`SceneId`](#sceneid) or null | no | The Session slot it belongs to; `null` for an Arrangement clip. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One clip's stretch of a freeze file: the file it plays, the second it starts at, and the second it ends at.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip in the set."
+    },
+    "cycle": {
+      "description": "For a frozen Session clip, the length of one turn of its loop in seconds; `null` for an Arrangement clip, or a clip that doesn't loop.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "end": {
+      "description": "Where it ends in the file, in seconds.",
+      "format": "double",
+      "type": "number"
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The clip's length in ticks, for the warp map."
+    },
+    "media": {
+      "$ref": "#/$defs/ContentHash",
+      "description": "The freeze file, by content hash."
+    },
+    "original": {
+      "$ref": "#/$defs/ClipData",
+      "default": {
+        "midi": {
+          "notes": []
+        }
+      },
+      "description": "The clip's own data before the freeze, kept so unfreezing plays it again (R10)."
+    },
+    "scene": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SceneId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The Session slot it belongs to; `null` for an Arrangement clip."
+    },
+    "start": {
+      "description": "Where the clip starts in the file, in seconds.",
+      "format": "double",
+      "type": "number"
+    },
+    "tempo": {
+      "description": "The tempo the clip was rendered at, in BPM: its warp map keeps the file on the beats it played then (R6).",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "clip",
+    "media",
+    "start",
+    "end",
+    "tempo",
+    "length"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FrozenOutput`
+
+A frozen group or return track's output: its freeze file, the frame the render starts at, and how many frames it holds.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | [`ClipId`](#clipid) | yes | The clip ID the frozen output plays under in the Arrangement. |
+| `media` | [`ContentHash`](#contenthash) | yes | The freeze file, by content hash. |
+| `tempo` | number | yes | The tempo the render was taken at, in BPM. |
+| `start` | [`Ticks`](#ticks) | yes | The first song frame the file holds. |
+| `length` | [`Ticks`](#ticks) | yes | The song length the file covers. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A frozen group or return track's output: its freeze file, the frame the render starts at, and how many frames it holds.",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip ID the frozen output plays under in the Arrangement."
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The song length the file covers."
+    },
+    "media": {
+      "$ref": "#/$defs/ContentHash",
+      "description": "The freeze file, by content hash."
+    },
+    "start": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The first song frame the file holds."
+    },
+    "tempo": {
+      "description": "The tempo the render was taken at, in BPM.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "media",
+    "tempo",
+    "start",
+    "length"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FrozenTail`
+
+A frozen tail: the clip it follows, the clip ID the Arrangement draws it under, where it starts and how long it is, and the part of the freeze file it plays.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip the tail follows. |
+| `id` | [`ClipId`](#clipid) | yes | The ID the Arrangement gives the tail region. Tail regions aren't clips of the set. |
+| `start` | [`Ticks`](#ticks) | yes | Where it starts in the song. |
+| `length` | [`Ticks`](#ticks) | yes | How long it is. |
+| `media` | [`ContentHash`](#contenthash) | yes | The freeze file, by content hash. |
+| `file_start` | number | yes | Where it starts in the file, in seconds. |
+| `file_end` | number | yes | Where it ends in the file, in seconds. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A frozen tail: the clip it follows, the clip ID the Arrangement draws it under, where it starts and how long it is, and the part of the freeze file it plays.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip the tail follows."
+    },
+    "file_end": {
+      "description": "Where it ends in the file, in seconds.",
+      "format": "double",
+      "type": "number"
+    },
+    "file_start": {
+      "description": "Where it starts in the file, in seconds.",
+      "format": "double",
+      "type": "number"
+    },
+    "id": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The ID the Arrangement gives the tail region. Tail regions aren't clips of the set."
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "How long it is."
+    },
+    "media": {
+      "$ref": "#/$defs/ContentHash",
+      "description": "The freeze file, by content hash."
+    },
+    "start": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Where it starts in the song."
+    }
+  },
+  "required": [
+    "clip",
+    "id",
+    "start",
+    "length",
+    "media",
+    "file_start",
+    "file_end"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FrozenTrack`
+
+A frozen track: the freeze file stretch of each clip, its tail regions, and the whole-Arrangement output of a frozen group or return track.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`FrozenClip`](#frozenclip) | no | The stretch of frozen audio each clip plays, in clip order. |
+| `output` | [`FrozenOutput`](#frozenoutput) or null | no | A frozen group or return track's output over the whole Arrangement (R14, R15); `None` for an audio or MIDI track. |
+| `tails` | array of [`FrozenTail`](#frozentail) | no | The tails that follow the Arrangement clips (R3). |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A frozen track: the freeze file stretch of each clip, its tail regions, and the whole-Arrangement output of a frozen group or return track.",
+  "properties": {
+    "clips": {
+      "description": "The stretch of frozen audio each clip plays, in clip order.",
+      "items": {
+        "$ref": "#/$defs/FrozenClip"
+      },
+      "type": "array"
+    },
+    "output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FrozenOutput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "A frozen group or return track's output over the whole Arrangement (R14, R15); `None` for an audio or MIDI track."
+    },
+    "tails": {
+      "description": "The tails that follow the Arrangement clips (R3).",
+      "items": {
+        "$ref": "#/$defs/FrozenTail"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+</details>
+
 ### `GridState`
 
 The editing grid, as the Arrangement View uses it now.
