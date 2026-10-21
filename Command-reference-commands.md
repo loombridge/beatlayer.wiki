@@ -2396,6 +2396,22 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `clip.edit_sample`
+
+**Edit Sample**. Permission: `external`. Contexts: `clip-view`.
+
+Opens an audio clip's file in the external sample editor, as the Edit button in the Clip View's Audio Utilities panel does: the editor the File & Folder page's Sample Editor row names, or that page itself when it names none. The file's content is checked when Beatlayer comes to the front again: if it has changed, every clip of the set that played the old file plays the new one, in one undo step, each keeping its warp markers only if the file kept its length. Opens a program outside the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Clip View shows. |
+
+Result: [`EditedSample`](Command-reference-types#editedsample).
+
 #### `clip.insert_transient`
 
 **Insert Transient**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
@@ -2631,6 +2647,23 @@ Arguments:
 | `name` | string | yes | The new name. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.replace_sample`
+
+**Replace Sample**. Permission: `edit`. Contexts: `clip-view`.
+
+Replaces an audio clip's file with the file at `path`, as dropping a file from the browser on the Clip View does: the clip keeps its gain and pitch, and its warp markers only if the new file is exactly as long as the old one. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The file the clip plays instead. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, the one the Clip View shows. |
+
+Result: [`ReplacedSample`](Command-reference-types#replacedsample).
 
 #### `clip.reset_transients`
 
@@ -8450,6 +8483,22 @@ Arguments:
 | `tracks` | [`SessionAutomationTracks`](Command-reference-types#sessionautomationtracks) | yes | `armed_tracks` or `all_tracks`. |
 
 Result: nothing (`null`).
+
+#### `settings.set_sample_editor`
+
+**Sample Editor**. Permission: `edit`. Contexts: `settings`.
+
+Chooses the sample editor on the Settings window's File & Folder page: the command the Edit button in the Clip View's Audio Utilities panel opens a clip's file in. `path` is the command: the program, its arguments, and the clip's file as the last one, or `null` for none, when Edit opens the File & Folder page instead. Run by a person from the Browse button without a `path`, it asks for a program. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `path` is the editor in use afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string or null | no | The editor's command: the program, its arguments, and the clip's file as the last one. `null` for none, when Edit opens the File & Folder page instead. |
+
+Result: [`SampleEditorResult`](Command-reference-types#sampleeditorresult).
 
 #### `settings.set_select_next_scene_on_launch`
 

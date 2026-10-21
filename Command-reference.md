@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-551 commands in 37 areas.
+554 commands in 37 areas.
 
 ## Permission classes
 
@@ -162,6 +162,7 @@ Each command has:
 | [`clip.delete_envelope_breakpoint`](Command-reference-commands#clipdelete_envelope_breakpoint) | Delete Envelope Breakpoint | `edit` |  |  |
 | [`clip.delete_transients`](Command-reference-commands#clipdelete_transients) | Delete Transients | `edit` | `Cmd+Shift+Delete` | `Ctrl+Shift+Delete` |
 | [`clip.delete_warp_markers`](Command-reference-commands#clipdelete_warp_markers) | Delete Warp Markers | `edit` | `Delete` | `Delete` |
+| [`clip.edit_sample`](Command-reference-commands#clipedit_sample) | Edit Sample | `external` |  |  |
 | [`clip.insert_transient`](Command-reference-commands#clipinsert_transient) | Insert Transient | `edit` | `Cmd+Shift+I` | `Ctrl+Shift+I` |
 | [`clip.insert_warp_marker`](Command-reference-commands#clipinsert_warp_marker) | Insert Warp Marker | `edit` | `Cmd+I` | `Ctrl+I` |
 | [`clip.insert_warp_markers`](Command-reference-commands#clipinsert_warp_markers) | Insert Warp Markers | `edit` |  |  |
@@ -174,6 +175,7 @@ Each command has:
 | [`clip.open_slice_dialog`](Command-reference-commands#clipopen_slice_dialog) | Slice to New MIDI Track | `read` |  |  |
 | [`clip.quantize_audio`](Command-reference-commands#clipquantize_audio) | Quantize | `edit` | `Cmd+U` | `Ctrl+U` |
 | [`clip.rename`](Command-reference-commands#cliprename) | Rename Clip | `edit` | `Cmd+R` | `Ctrl+R` |
+| [`clip.replace_sample`](Command-reference-commands#clipreplace_sample) | Replace Sample | `edit` |  |  |
 | [`clip.reset_transients`](Command-reference-commands#clipreset_transients) | Reset Transients | `edit` |  |  |
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | Save Default Clip | `external` |  |  |
 | [`clip.scale_tempo`](Command-reference-commands#clipscale_tempo) | Scale Clip Tempo | `edit` |  |  |
@@ -503,6 +505,7 @@ Each command has:
 | [`settings.set_loop_warp_short_samples`](Command-reference-commands#settingsset_loop_warp_short_samples) | Loop/Warp Short Samples | `edit` |  |  |
 | [`settings.set_outline_view_in_focus`](Command-reference-commands#settingsset_outline_view_in_focus) | Outline View in Focus | `edit` |  |  |
 | [`settings.set_record_session_automation_in`](Command-reference-commands#settingsset_record_session_automation_in) | Record Session Automation in | `edit` |  |  |
+| [`settings.set_sample_editor`](Command-reference-commands#settingsset_sample_editor) | Sample Editor | `edit` |  |  |
 | [`settings.set_select_next_scene_on_launch`](Command-reference-commands#settingsset_select_next_scene_on_launch) | Select Next Scene on Launch | `edit` |  |  |
 | [`settings.set_select_on_launch`](Command-reference-commands#settingsset_select_on_launch) | Select on Launch | `edit` |  |  |
 | [`settings.set_start_recording_on_scene_launch`](Command-reference-commands#settingsset_start_recording_on_scene_launch) | Start Recording on Scene Launch | `edit` |  |  |
@@ -659,6 +662,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.delete_envelope_breakpoint`](Command-reference-commands#clipdelete_envelope_breakpoint) | the query tool's `clip` | `envelopes` |
 | [`clip.delete_transients`](Command-reference-commands#clipdelete_transients) | `clip.transients` | `transients` |
 | [`clip.delete_warp_markers`](Command-reference-commands#clipdelete_warp_markers) | the query tool's `clip` | `data.audio.warp_markers` |
+| [`clip.edit_sample`](Command-reference-commands#clipedit_sample) | the query tool's `clip` | `data.audio.media` |
 | [`clip.insert_transient`](Command-reference-commands#clipinsert_transient) | `clip.transients` | `transients` |
 | [`clip.insert_warp_marker`](Command-reference-commands#clipinsert_warp_marker) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.insert_warp_markers`](Command-reference-commands#clipinsert_warp_markers) | the query tool's `clip` | `data.audio.warp_markers` |
@@ -670,6 +674,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.move_warp_markers`](Command-reference-commands#clipmove_warp_markers) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.quantize_audio`](Command-reference-commands#clipquantize_audio) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.rename`](Command-reference-commands#cliprename) | the query tool's `clip` | `name` |
+| [`clip.replace_sample`](Command-reference-commands#clipreplace_sample) | the query tool's `clip` | `data.audio.media` |
 | [`clip.reset_transients`](Command-reference-commands#clipreset_transients) | `clip.transients` | `transients` |
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | `clip.defaults` | `defaults` |
 | [`clip.scale_tempo`](Command-reference-commands#clipscale_tempo) | the query tool's `clip` | `data.audio.tempo` |
@@ -897,6 +902,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_loop_warp_short_samples`](Command-reference-commands#settingsset_loop_warp_short_samples) | `settings.state` | `warp.loop_warp_short_samples` |
 | [`settings.set_outline_view_in_focus`](Command-reference-commands#settingsset_outline_view_in_focus) | `settings.state` | `display_input.outline_view_in_focus` |
 | [`settings.set_record_session_automation_in`](Command-reference-commands#settingsset_record_session_automation_in) | `settings.state` | `record_session_automation_in` |
+| [`settings.set_sample_editor`](Command-reference-commands#settingsset_sample_editor) | `settings.state` | `file_folder.sample_editor` |
 | [`settings.set_select_next_scene_on_launch`](Command-reference-commands#settingsset_select_next_scene_on_launch) | `settings.state` | `launch.select_next_scene_on_launch` |
 | [`settings.set_select_on_launch`](Command-reference-commands#settingsset_select_on_launch) | `settings.state` | `launch.select_on_launch` |
 | [`settings.set_start_recording_on_scene_launch`](Command-reference-commands#settingsset_start_recording_on_scene_launch) | `settings.state` | `launch.start_recording_on_scene_launch` |

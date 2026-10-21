@@ -6266,6 +6266,52 @@ What an edit did, and what's selected afterwards.
 
 </details>
 
+### `EditedSample`
+
+What `clip.edit_sample` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip whose file was opened. |
+| `file` | string | yes | The file that was opened. |
+| `editor` | string | yes | The editor the file was opened in, or the Settings page that was opened instead, when the File & Folder page names no editor. |
+| `opened` | boolean | yes | Whether the editor was found and started. `false` when the File & Folder page names no editor, so the Settings page was opened instead. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `clip.edit_sample` returns.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip whose file was opened."
+    },
+    "editor": {
+      "description": "The editor the file was opened in, or the Settings page that was opened instead, when the File & Folder page names no editor.",
+      "type": "string"
+    },
+    "file": {
+      "description": "The file that was opened.",
+      "type": "string"
+    },
+    "opened": {
+      "description": "Whether the editor was found and started. `false` when the File & Folder page names no editor, so the Settings page was opened instead.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "clip",
+    "file",
+    "editor",
+    "opened"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `EditorSize`
 
 How tall the zone editor's rows are (R10): a right-click offers Small, Medium and Large, which change only the view.
@@ -6778,6 +6824,7 @@ File & Folder's settings in `settings.state`.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `temporary_folder` | string | yes | The Temporary Folder in use: the setting, or the default. |
+| `sample_editor` | string | yes | The sample editor the Edit button in the Clip View's Audio Utilities panel opens a clip's file in: its path, empty when none is named. |
 
 <details><summary>JSON Schema</summary>
 
@@ -6785,13 +6832,18 @@ File & Folder's settings in `settings.state`.
 {
   "description": "File & Folder's settings in `settings.state`.",
   "properties": {
+    "sample_editor": {
+      "description": "The sample editor the Edit button in the Clip View's Audio Utilities panel opens a clip's file in: its path, empty when none is named.",
+      "type": "string"
+    },
     "temporary_folder": {
       "description": "The Temporary Folder in use: the setting, or the default.",
       "type": "string"
     }
   },
   "required": [
-    "temporary_folder"
+    "temporary_folder",
+    "sample_editor"
   ],
   "type": "object"
 }
@@ -14702,6 +14754,46 @@ One of:
 
 </details>
 
+### `ReplacedSample`
+
+What `clip.replace_sample` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip. |
+| `file` | string | yes | The file the clip plays now. |
+| `media` | [`ContentHash`](#contenthash) | yes | The media it plays, by its content hash. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `clip.replace_sample` returns.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip."
+    },
+    "file": {
+      "description": "The file the clip plays now.",
+      "type": "string"
+    },
+    "media": {
+      "$ref": "#/$defs/ContentHash",
+      "description": "The media it plays, by its content hash."
+    }
+  },
+  "required": [
+    "clip",
+    "file",
+    "media"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ReturnChoice`
 
 An entry of a return chain's Audio To chooser.
@@ -14972,6 +15064,34 @@ What `device.edit_sample` returns.
     "device",
     "edits",
     "length"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `SampleEditorResult`
+
+What `settings.set_sample_editor` returns: the editor in use afterwards.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The sample editor's path, empty when none is named. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `settings.set_sample_editor` returns: the editor in use afterwards.",
+  "properties": {
+    "path": {
+      "description": "The sample editor's path, empty when none is named.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
   ],
   "type": "object"
 }
