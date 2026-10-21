@@ -6298,6 +6298,40 @@ A driver type this build and machine offer.
 
 </details>
 
+### `Dropout`
+
+A dropout a real-time render found.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `position` | [`Ticks`](#ticks) | yes | The song position it happened at, in ticks from 1.1.1. |
+| `kind` | string | yes | What it was: the device's report, or a ring too full. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A dropout a real-time render found.",
+  "properties": {
+    "kind": {
+      "description": "What it was: the device's report, or a ring too full.",
+      "type": "string"
+    },
+    "position": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The song position it happened at, in ticks from 1.1.1."
+    }
+  },
+  "required": [
+    "position",
+    "kind"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `DrumRow`
 
 A drum chain's row in the chain list (drum racks spec, R21).
@@ -6666,8 +6700,11 @@ What `export.audio` returns.
 | `took_seconds` | number | yes | How long the export took, in seconds. |
 | `speed` | number | yes | How many times faster than real time it ran. |
 | `missing_media` | array of string | yes | Media that clips name and that couldn't be found, by content hash: those clips are silent in the export. |
+| `real_time` | boolean | yes | Whether the export rendered in real time, on the running engine, because its path runs through external hardware. |
+| `attempts` | integer, at least 0 | yes | How many times the render started: more than one when a dropout spoiled it and it started again. |
+| `dropouts` | array of [`Dropout`](#dropout) | no | The dropouts the render found, each with the song position it happened at. |
 | `files` | array of string | no | Every file written by the export: one for Main or a single track, or one per track for all-tracks or selected-tracks exports. |
-| `silenced_external_devices` | array of string | no | The devices that work with hardware (an external instrument), by the name their title bar shows and their ID: they send nothing to hardware in an offline render and bring back silence. |
+| `silenced_external_devices` | array of string | no | The devices that work with hardware (an external instrument or an external effect), by the name their title bar shows and their ID: they send nothing to hardware in an offline render and bring back silence. |
 
 <details><summary>JSON Schema</summary>
 
@@ -6675,6 +6712,13 @@ What `export.audio` returns.
 {
   "description": "What `export.audio` returns.",
   "properties": {
+    "attempts": {
+      "default": 0,
+      "description": "How many times the render started: more than one when a dropout spoiled it and it started again.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
     "bit_depth": {
       "description": "Bits per sample.",
       "format": "uint8",
@@ -6692,6 +6736,13 @@ What `export.audio` returns.
     "dither": {
       "$ref": "#/$defs/Dither",
       "description": "The dither used: `none` at 32 bits."
+    },
+    "dropouts": {
+      "description": "The dropouts the render found, each with the song position it happened at.",
+      "items": {
+        "$ref": "#/$defs/Dropout"
+      },
+      "type": "array"
     },
     "end": {
       "$ref": "#/$defs/Ticks",
@@ -6742,6 +6793,11 @@ What `export.audio` returns.
       "$ref": "#/$defs/RangeSource",
       "description": "Where the range came from."
     },
+    "real_time": {
+      "default": false,
+      "description": "Whether the export rendered in real time, on the running engine, because its path runs through external hardware.",
+      "type": "boolean"
+    },
     "render_rate": {
       "description": "The rate the engine rendered at (describes the first file in a multi-file export), which is higher than the file's when the file's is below the engine's.",
       "format": "uint32",
@@ -6760,7 +6816,7 @@ What `export.audio` returns.
       "type": "number"
     },
     "silenced_external_devices": {
-      "description": "The devices that work with hardware (an external instrument), by the name their title bar shows and their ID: they send nothing to hardware in an offline render and bring back silence.",
+      "description": "The devices that work with hardware (an external instrument or an external effect), by the name their title bar shows and their ID: they send nothing to hardware in an offline render and bring back silence.",
       "items": {
         "type": "string"
       },
@@ -6798,7 +6854,9 @@ What `export.audio` returns.
     "render_rate",
     "took_seconds",
     "speed",
-    "missing_media"
+    "missing_media",
+    "real_time",
+    "attempts"
   ],
   "type": "object"
 }
@@ -6841,6 +6899,7 @@ An external device's routing: `port` (MIDI To, the MIDI output port's name as th
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `audio_from` | [`Channel`](#channel) | no | Audio From: the interface's inputs the sound comes back on, the first pair on a new device. |
+| `audio_to` | [`Channel`](#channel) or null | no | Audio To: the interface's outputs an external effect sends its signal to, the first pair on a new effect. `None` for an external instrument: it sends notes, not audio. |
 | `channel` | integer from 0 to 255 | no | The MIDI channel, 1 to 16: 1 on a new device. |
 | `hardware_latency` | [`HardwareLatency`](#hardwarelatency) | no | Hardware Latency: 0 ms on a new device. |
 | `port` | string or null | no | MIDI To: the output port, by name, or `None` for No Output (a new device's). The device keeps the name while the port is away. |
@@ -6854,6 +6913,17 @@ An external device's routing: `port` (MIDI To, the MIDI output port's name as th
     "audio_from": {
       "$ref": "#/$defs/Channel",
       "description": "Audio From: the interface's inputs the sound comes back on, the first pair on a new device."
+    },
+    "audio_to": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Channel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Audio To: the interface's outputs an external effect sends its signal to, the first pair on a new effect. `None` for an external instrument: it sends notes, not audio."
     },
     "channel": {
       "description": "The MIDI channel, 1 to 16: 1 on a new device.",
@@ -6942,6 +7012,8 @@ An external device's routing section, drawn at the left of its body (WP-5.34; th
 | `channel` | integer from 0 to 255 | yes | The MIDI channel, 1 to 16. |
 | `audio_from` | string | yes | What Audio From shows: a channel `3` or a pair `3/4`. |
 | `hardware_latency` | [`HardwareLatency`](#hardwarelatency) | yes | Hardware Latency, in the unit its switch is on. |
+| `audio_to` | string or null | no | What Audio To shows: a channel `3` or a pair `3/4`, for a device that sends its signal to the interface's outputs. |
+| `output` | boolean | no | Whether the device sends its signal to the interface's outputs and hears it back, as the External Audio Effect does: it has an Audio To and no MIDI To (WP-5.35). |
 
 <details><summary>JSON Schema</summary>
 
@@ -6953,6 +7025,13 @@ An external device's routing section, drawn at the left of its body (WP-5.34; th
       "description": "What Audio From shows: a channel `3` or a pair `3/4`.",
       "type": "string"
     },
+    "audio_to": {
+      "description": "What Audio To shows: a channel `3` or a pair `3/4`, for a device that sends its signal to the interface's outputs.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "channel": {
       "description": "The MIDI channel, 1 to 16.",
       "format": "uint8",
@@ -6963,6 +7042,10 @@ An external device's routing section, drawn at the left of its body (WP-5.34; th
     "hardware_latency": {
       "$ref": "#/$defs/HardwareLatency",
       "description": "Hardware Latency, in the unit its switch is on."
+    },
+    "output": {
+      "description": "Whether the device sends its signal to the interface's outputs and hears it back, as the External Audio Effect does: it has an Audio To and no MIDI To (WP-5.35).",
+      "type": "boolean"
     },
     "port": {
       "description": "MIDI To: the output port's name, or none for No Output.",
@@ -14518,6 +14601,110 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `RealtimePhase`
+
+What the real-time render is doing now (the external devices spec, R23).
+
+One of:
+
+- `"idle"`: Nothing is rendering.
+- an object with `waiting` (object with `seconds` (number)): Waiting for the hardware's sound to die away, with the seconds left.
+- `"rendering"`: Rendering the range.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the real-time render is doing now (the external devices spec, R23).",
+  "oneOf": [
+    {
+      "const": "idle",
+      "description": "Nothing is rendering.",
+      "type": "string"
+    },
+    {
+      "additionalProperties": false,
+      "description": "Waiting for the hardware's sound to die away, with the seconds left.",
+      "properties": {
+        "waiting": {
+          "properties": {
+            "seconds": {
+              "description": "The seconds left before the render starts.",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "seconds"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "waiting"
+      ],
+      "type": "object"
+    },
+    {
+      "const": "rendering",
+      "description": "Rendering the range.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `RealtimeStatus`
+
+What `export.realtime.status` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `phase` | [`RealtimePhase`](#realtimephase) | yes | What the render is doing now. |
+| `progress` | number | yes | How much of the range is written, from 0 to 1, while it renders. |
+| `attempts` | integer, at least 0 | yes | How many times the render has started. |
+| `auto_restart` | boolean | yes | Whether the render starts again when a dropout spoils it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `export.realtime.status` returns.",
+  "properties": {
+    "attempts": {
+      "description": "How many times the render has started.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "auto_restart": {
+      "description": "Whether the render starts again when a dropout spoils it.",
+      "type": "boolean"
+    },
+    "phase": {
+      "$ref": "#/$defs/RealtimePhase",
+      "description": "What the render is doing now."
+    },
+    "progress": {
+      "description": "How much of the range is written, from 0 to 1, while it renders.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "phase",
+    "progress",
+    "attempts",
+    "auto_restart"
+  ],
+  "type": "object"
 }
 ```
 

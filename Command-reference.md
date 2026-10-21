@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-567 commands in 37 areas.
+572 commands in 37 areas.
 
 ## Permission classes
 
@@ -321,6 +321,11 @@ Each command has:
 | [`edit.redo`](Command-reference-commands#editredo) | Redo | `edit` | `Cmd+Shift+Z` | `Ctrl+Y` |
 | [`edit.undo`](Command-reference-commands#editundo) | Undo | `edit` | `Cmd+Z` | `Ctrl+Z` |
 | [`export.audio`](Command-reference-commands#exportaudio) | Export Audio | `external` |  |  |
+| [`export.realtime.auto_restart`](Command-reference-commands#exportrealtimeauto_restart) | Set Auto-Restart on Drop-Outs | `edit` |  |  |
+| [`export.realtime.cancel`](Command-reference-commands#exportrealtimecancel) | Cancel Real-time Rendering | `edit` |  |  |
+| [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | Restart Real-time Rendering | `edit` |  |  |
+| [`export.realtime.skip`](Command-reference-commands#exportrealtimeskip) | Skip Real-time Rendering Wait | `edit` |  |  |
+| [`export.realtime.status`](Command-reference-commands#exportrealtimestatus) | Real-time Rendering Status | `read` |  |  |
 | [`focus.arrangement`](Command-reference-commands#focusarrangement) | Arrangement View | `read` | `Option+2` | `Alt+2` |
 | [`focus.browser`](Command-reference-commands#focusbrowser) | Browser | `read` | `Option+5` | `Alt+5` |
 | [`focus.control_bar`](Command-reference-commands#focuscontrol_bar) | Control Bar | `read` | `Option+0` | `Alt+0` |
@@ -802,6 +807,10 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.wrap_in_rack`](Command-reference-commands#devicewrap_in_rack) | the query tool's `track` | `devices` |
 | [`edit.redo`](Command-reference-commands#editredo) | the query tool's `song` | `undo.next_redo` |
 | [`edit.undo`](Command-reference-commands#editundo) | the query tool's `song` | `undo.next_undo` |
+| [`export.realtime.auto_restart`](Command-reference-commands#exportrealtimeauto_restart) | `export.realtime.status` | `auto_restart` |
+| [`export.realtime.cancel`](Command-reference-commands#exportrealtimecancel) | `export.realtime.status` | `phase` |
+| [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | `export.realtime.status` | `phase` |
+| [`export.realtime.skip`](Command-reference-commands#exportrealtimeskip) | `export.realtime.status` | `phase` |
 | [`midi.capture`](Command-reference-commands#midicapture) | the query tool's `track` | `slots` |
 | [`midi.import_file`](Command-reference-commands#midiimport_file) | the query tool's `track` | `clips` |
 | [`midi.set_port`](Command-reference-commands#midiset_port) | `midi.ports` | `ports` |

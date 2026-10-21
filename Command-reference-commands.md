@@ -4632,7 +4632,7 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 **Set External Device**. Permission: `edit`. Contexts: `device-view`.
 
-Sets the routing of a device that works with hardware outside the computer (the External Instrument), as the choosers in its title bar do; give only the settings to change. `midi_to` is `{ "type": "none" }` (No Output, a new device's) or `{ "type": "port", "name": ... }` with a MIDI output port's name as `midi.ports` lists it, with its Track switch on; `channel` is the MIDI channel to send on, 1 to 16 (1 on a new device); `audio_from` is the audio interface's inputs the hardware's sound comes back on, a channel or a pair (`{ "type": "pair", "channel": 1 }`, the first pair on a new device); `hardware_latency` is the delay the hardware adds that the computer can't detect, in the unit the unit switch is on: `{ "unit": "milliseconds", "value": 12.5 }` (0 to 1000, kept in milliseconds when the sample rate changes) or `{ "unit": "samples", "value": 600 }` (0 to 192000, kept in samples); to switch the unit, send the converted value. Each change recompiles the song's audio, so these are settings, not parameters. Read them back in the query tool's `device` result, under `external`.
+Sets the routing of a device that works with hardware outside the computer (the External Instrument and the External Audio Effect), as the choosers in its title bar do; give only the settings to change. `midi_to` is `{ "type": "none" }` (No Output, a new device's) or `{ "type": "port", "name": ... }` with a MIDI output port's name as `midi.ports` lists it, with its Track switch on; `channel` is the MIDI channel to send on, 1 to 16 (1 on a new device); `audio_from` is the audio interface's inputs the hardware's sound comes back on, a channel or a pair (`{ "type": "pair", "channel": 1 }`, the first pair on a new device); `audio_to` is the audio interface's outputs an External Audio Effect sends its signal to, a channel or a pair (the first pair on a new device); `hardware_latency` is the delay the hardware adds that the computer can't detect, in the unit the unit switch is on: `{ "unit": "milliseconds", "value": 12.5 }` (0 to 1000, kept in milliseconds when the sample rate changes) or `{ "unit": "samples", "value": 600 }` (0 to 192000, kept in samples); to switch the unit, send the converted value. Each change recompiles the song's audio, so these are settings, not parameters. Read them back in the query tool's `device` result, under `external`.
 
 Default keys: none.
 
@@ -4642,6 +4642,7 @@ Arguments:
 |---|---|---|---|
 | `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
 | `audio_from` | [`Channel`](Command-reference-types#channel) or null | no | Audio From: the audio interface's inputs it comes back on. |
+| `audio_to` | [`Channel`](Command-reference-types#channel) or null | no | Audio To: the audio interface's outputs an external effect sends its signal to. |
 | `channel` | integer or null | no | The MIDI channel, 1 to 16. |
 | `hardware_latency` | [`HardwareLatency`](Command-reference-types#hardwarelatency) or null | no | Hardware Latency with its unit: the unit switch is the unit given, so switching the unit sends the converted value. |
 | `midi_to` | [`ExternalPort`](Command-reference-types#externalport) or null | no | MIDI To: `none` for No Output, or `port` with the MIDI output port's name. |
@@ -5289,7 +5290,7 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 **Export Audio**. Permission: `external`. Contexts: `global`.
 
-Renders the set's Main output (what you hear) or individual tracks to audio files, offline and faster than real time, as the File menu's Export Audio/Video does. `path` is the file to write; `bit_depth` (16, 24, or 32) and `sample_rate` are required. `rendered_track` chooses `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. With an individual track, `include_return_and_main_effects` includes return tracks and Main devices (unavailable for `main`). Multi-track exports write one file per track beside `path`. The file type follows the extension (`.wav`, `.aif`/`.aiff`, `.flac`, `.mp3`; FLAC holds 16 or 24 bits only) or `file_type`. MP3 writes 320 kbps CBR at one of MP3's sample rates, and ignores `bit_depth` and `dither`. `render_as_loop` adds the tail the song leaves after the range's end onto the file's start, so the file loops without a cut tail. The range is `start` and `length` if given, otherwise the Arrangement's time selection, otherwise the whole set from 1.1.1 to the end of the last clip; it plays straight through, without the Arrangement loop. Below 32 bits, `dither` adds `triangular` noise unless told `rectangular` or `none`. `normalize` brings the highest peak to 0 dBFS. A rate below the engine's is rendered at the engine's and converted down. Files are written under temporary names and appear only when complete. Existing files are refused unless `replace` is true. Playback stops first, and plug-in devices render through the plug-ins the engine plays, lent to the export and handed back afterwards. Changes nothing in the set.
+Renders the set's Main output (what you hear) or individual tracks to audio files, offline and faster than real time, as the File menu's Export Audio/Video does. `path` is the file to write; `bit_depth` (16, 24, or 32) and `sample_rate` are required. `rendered_track` chooses `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. With an individual track, `include_return_and_main_effects` includes return tracks and Main devices (unavailable for `main`). Multi-track exports write one file per track beside `path`. The file type follows the extension (`.wav`, `.aif`/`.aiff`, `.flac`, `.mp3`; FLAC holds 16 or 24 bits only) or `file_type`. MP3 writes 320 kbps CBR at one of MP3's sample rates, and ignores `bit_depth` and `dither`. `render_as_loop` adds the tail the song leaves after the range's end onto the file's start, so the file loops without a cut tail. The range is `start` and `length` if given, otherwise the Arrangement's time selection, otherwise the whole set from 1.1.1 to the end of the last clip; it plays straight through, without the Arrangement loop. Below 32 bits, `dither` adds `triangular` noise unless told `rectangular` or `none`. `normalize` brings the highest peak to 0 dBFS. A rate below the engine's is rendered at the engine's and converted down. Files are written under temporary names and appear only when complete. Existing files are refused unless `replace` is true. Playback stops first, and plug-in devices render through the plug-ins the engine plays, lent to the export and handed back afterwards. An export whose path runs through external hardware renders in real time, on the running engine, after waiting `wait_seconds` seconds (10 unless given) so the hardware's sound dies away; `auto_restart` (on unless told otherwise) starts it again when a dropout spoils it, up to `max_attempts` times, and with it off the dropouts are listed. Changes nothing in the set.
 
 Default keys: none.
 
@@ -5300,17 +5301,84 @@ Arguments:
 | `path` | string | yes | The file to write, absolute or relative to the app's working directory, such as `/Music/Mix.wav`. Its folder must exist. |
 | `bit_depth` | one of `16`, `24`, `32` | yes | Bits per sample: 16 or 24 (integers), or 32 (floating point; WAV and AIFF only). MP3 has no bit depth, so it ignores this. |
 | `sample_rate` | integer from 8000 to 384000 | yes | The file's sample rate in hertz, from 8,000 to 384,000, such as 44100 or 48000. MP3 holds 8,000, 11,025, 12,000, 16,000, 22,050, 24,000, 32,000, 44,100, or 48,000 Hz. |
+| `auto_restart` | boolean or null | no | Whether the render starts again when a dropout spoils it: on unless told otherwise. With it off, the render carries on and the dropouts are listed. |
 | `dither` | [`Dither`](Command-reference-types#dither) or null | no | The dither below 32 bits. Left out, `triangular`. MP3 ignores it. |
 | `file_type` | [`FileType`](Command-reference-types#filetype) or null | no | The file type. Left out, the path's extension decides: `.wav`; `.aif` or `.aiff`; `.flac`; `.mp3`. Given, it must agree with the extension. |
 | `include_return_and_main_effects` | boolean | no | Include return and Main effects when rendering individual tracks. Unavailable (refused) when `rendered_track` is `main`. |
 | `length` | [`Ticks`](Command-reference-types#ticks) or null | no | How long the range is, in ticks (705,600 to the quarter note). Left out, to the end of the time selection, or without one to the end of the set's last clip. |
+| `max_attempts` | integer or null | no | The most times the render may start again after a dropout: no limit when left out. |
 | `normalize` | boolean | no | Normalize: raise or lower the whole export so its highest peak is at full scale (0 dBFS). |
 | `render_as_loop` | boolean | no | Render as Loop: the song goes on past the range's end as if Stop were pressed there, until the output has stayed below -120 dBFS for 100 ms or 60 s have passed, and that tail is added onto the file's start, wrapping round if it's longer than the range. The file is still exactly the range long. Off unless given. |
 | `rendered_track` | [`RenderedTrack`](Command-reference-types#renderedtrack) or null | no | Which track(s) to render: `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. |
 | `replace` | boolean | no | Replace a file already at `path`. Without it, an existing file is left alone and the export refused. |
 | `start` | [`Position`](Command-reference-types#position) or null | no | Where the range starts. Left out, the start of the Arrangement's time selection, or 1.1.1 without one. |
+| `wait_seconds` | integer or null | no | How long the render waits before it starts, in seconds, so the hardware's last sound dies away: 10 unless given, and longer if the seconds are given. |
 
 Result: [`ExportResult`](Command-reference-types#exportresult).
+
+#### `export.realtime.auto_restart`
+
+**Set Auto-Restart on Drop-Outs**. Permission: `edit`. Contexts: `global`.
+
+Turns Auto-Restart on Drop-Outs on or off for the real-time render of an export with external hardware: on, the render starts again when a dropout spoils it; off, it carries on and the dropouts are listed. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `auto_restart` | boolean | yes | Whether the render starts again when a dropout spoils it. |
+
+Result: [`RealtimeStatus`](Command-reference-types#realtimestatus).
+
+#### `export.realtime.cancel`
+
+**Cancel Real-time Rendering**. Permission: `edit`. Contexts: `global`.
+
+Stops the real-time render of an export with external hardware and deletes its partial file. The export fails and the file it was writing is left as it was. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`RealtimeStatus`](Command-reference-types#realtimestatus).
+
+#### `export.realtime.restart`
+
+**Restart Real-time Rendering**. Permission: `edit`. Contexts: `global`.
+
+Starts the waiting period of the real-time render of an export with external hardware again, so the hardware's sound has the whole period to die away. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`RealtimeStatus`](Command-reference-types#realtimestatus).
+
+#### `export.realtime.skip`
+
+**Skip Real-time Rendering Wait**. Permission: `edit`. Contexts: `global`.
+
+Starts the real-time render of an export with external hardware at once, without waiting for the waiting period to run out. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`RealtimeStatus`](Command-reference-types#realtimestatus).
+
+#### `export.realtime.status`
+
+**Real-time Rendering Status**. Permission: `read`. Contexts: `global`.
+
+What the real-time render of an export with external hardware is doing now: `idle` when nothing is rendering, `waiting` with the seconds left before the render starts, or `rendering`. It also says how much of the range is written, how many times the render has started, and whether Auto-Restart on Drop-Outs is on.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`RealtimeStatus`](Command-reference-types#realtimestatus).
 
 ### Area `focus`
 
