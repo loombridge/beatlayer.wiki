@@ -7176,6 +7176,25 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `rack.set_macro_style`
+
+**Change Macro Style**. Permission: `edit`. Contexts: `device-view`.
+
+Sets how macro `macro_number` is drawn and which positions it takes: `style` is `knob`, Live's continuous control, `stepped`, a knob that takes `steps` steps, or `radio_buttons`, a stepped macro drawn as its steps' buttons. A stepped macro takes from 2 to 16 steps, 8 by default, and only the positions `k / (steps - 1)`: a drag, an arrow key and `device.set_param` all move it a step at a time. A macro that becomes stepped moves to its nearest step. One undo step, saved with the set and with the rack in a preset.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `rack` | [`DeviceId`](Command-reference-types#deviceid) | yes | The rack. |
+| `macro_number` | integer from 0 to 255 | yes | The macro, numbered from 1. |
+| `style` | [`MacroStyle`](Command-reference-types#macrostyle) | yes | The style. |
+| `steps` | integer or null | no | How many steps a stepped macro takes, from 2 to 16; the macro's own number of steps when left out. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `rack.set_macro_variation_excluded`
 
 **Exclude Macro from Variations**. Permission: `edit`. Contexts: `device-view`.

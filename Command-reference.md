@@ -427,6 +427,7 @@ Each command has:
 | [`rack.set_macro_count`](Command-reference-commands#rackset_macro_count) | Show More or Fewer Macros | `edit` |  |  |
 | [`rack.set_macro_info_text`](Command-reference-commands#rackset_macro_info_text) | Change Macro Info Text | `edit` |  |  |
 | [`rack.set_macro_randomize_excluded`](Command-reference-commands#rackset_macro_randomize_excluded) | Exclude Macro from Randomization | `edit` |  |  |
+| [`rack.set_macro_style`](Command-reference-commands#rackset_macro_style) | Change Macro Style | `edit` |  |  |
 | [`rack.set_macro_variation_excluded`](Command-reference-commands#rackset_macro_variation_excluded) | Exclude Macro from Variations | `edit` |  |  |
 | [`rack.set_mapped_value`](Command-reference-commands#rackset_mapped_value) | Change parameter | `edit` |  |  |
 | [`rack.set_mapping_range`](Command-reference-commands#rackset_mapping_range) | Change Macro Mapping | `edit` |  |  |
@@ -857,6 +858,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`rack.set_macro_count`](Command-reference-commands#rackset_macro_count) | `rack.macros` | `count` |
 | [`rack.set_macro_info_text`](Command-reference-commands#rackset_macro_info_text) | `rack.macros` | `macros` |
 | [`rack.set_macro_randomize_excluded`](Command-reference-commands#rackset_macro_randomize_excluded) | `rack.macros` | `macros` |
+| [`rack.set_macro_style`](Command-reference-commands#rackset_macro_style) | `rack.macros` | `macros` |
 | [`rack.set_macro_variation_excluded`](Command-reference-commands#rackset_macro_variation_excluded) | `rack.macros` | `macros` |
 | [`rack.set_mapped_value`](Command-reference-commands#rackset_mapped_value) | `rack.macros` | `macros` |
 | [`rack.set_mapping_range`](Command-reference-commands#rackset_mapping_range) | `rack.macros` | `macros` |
