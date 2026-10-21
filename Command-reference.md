@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-564 commands in 37 areas.
+567 commands in 37 areas.
 
 ## Permission classes
 
@@ -401,6 +401,7 @@ Each command has:
 | [`perception.preview`](Command-reference-commands#perceptionpreview) | Preview Audio | `read` |  |  |
 | [`plugin.configure`](Command-reference-commands#pluginconfigure) | Configure Plug-In | `edit` |  |  |
 | [`plugin.configure_param`](Command-reference-commands#pluginconfigure_param) | Configure Plug-In Parameter | `edit` |  |  |
+| [`plugin.export_list`](Command-reference-commands#pluginexport_list) | Export the Set's Plug-In List | `external` |  |  |
 | [`plugin.info`](Command-reference-commands#plugininfo) | Plug-In Info | `read` |  |  |
 | [`plugin.list`](Command-reference-commands#pluginlist) | List Plug-Ins in the Set | `read` |  |  |
 | [`plugin.load`](Command-reference-commands#pluginload) | Load Plug-In | `external` |  |  |
@@ -580,6 +581,7 @@ Each command has:
 | [`view.fold_notes`](Command-reference-commands#viewfold_notes) | Fold to Notes | `read` | `F` | `F` |
 | [`view.full_screen`](Command-reference-commands#viewfull_screen) | Full Screen | `read` | `Ctrl+Cmd+F` | `F11` |
 | [`view.lane`](Command-reference-commands#viewlane) | Note Editor Lane | `read` |  |  |
+| [`view.set_plugin_list_only_missing`](Command-reference-commands#viewset_plugin_list_only_missing) | Show Only Missing Plug-Ins | `read` |  |  |
 | [`view.set_zoom`](Command-reference-commands#viewset_zoom) | Zoom | `edit` |  |  |
 | [`view.state`](Command-reference-commands#viewstate) | View State | `read` |  |  |
 | [`view.toggle_assistant`](Command-reference-commands#viewtoggle_assistant) | Assistant | `read` |  |  |
@@ -587,6 +589,7 @@ Each command has:
 | [`view.toggle_clip_view`](Command-reference-commands#viewtoggle_clip_view) | Clip View | `read` | `Cmd+Option+3` | `Ctrl+Alt+3` |
 | [`view.toggle_info_view`](Command-reference-commands#viewtoggle_info_view) | Info | `read` | `Shift+Slash` | `Shift+Slash` |
 | [`view.toggle_plug_in_windows`](Command-reference-commands#viewtoggle_plug_in_windows) | Plug-In Windows | `read` | `Cmd+Option+P` | `Ctrl+Alt+P` |
+| [`view.toggle_plugin_list`](Command-reference-commands#viewtoggle_plugin_list) | Plug-In List | `read` |  |  |
 | [`view.toggle_session_arrangement`](Command-reference-commands#viewtoggle_session_arrangement) | Toggle Arrangement/Session View | `read` | `Tab` | `Tab` |
 | [`view.zoom_in`](Command-reference-commands#viewzoom_in) | Zoom In | `edit` | `Cmd+Plus` | `Ctrl+Plus` |
 | [`view.zoom_out`](Command-reference-commands#viewzoom_out) | Zoom Out | `edit` | `Cmd+Minus` | `Ctrl+Minus` |
@@ -994,6 +997,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`export.audio`](Command-reference-commands#exportaudio) | writes a file outside the set; the set doesn't change |
 | [`midi.export_clip`](Command-reference-commands#midiexport_clip) | writes a file outside the set; the set doesn't change |
 | [`pad.save_default`](Command-reference-commands#padsave_default) | the default pad is the shell's, kept in memory and in the User Library, not in the set; the next `pad.drop` on an empty pad makes its chain from it |
+| [`plugin.export_list`](Command-reference-commands#pluginexport_list) | writes a file outside the set; the set doesn't change |
 | [`set.discard_recovery`](Command-reference-commands#setdiscard_recovery) | deletes a recovery file outside the set |
 | [`set.relink_missing`](Command-reference-commands#setrelink_missing) | finds files outside the set; the clips that use them read their media |
 | [`set.save_as_default`](Command-reference-commands#setsave_as_default) | writes a file outside the set; the set doesn't change |

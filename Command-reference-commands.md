@@ -6725,6 +6725,22 @@ Arguments:
 
 Result: [`DeviceParameters`](#deviceparameters).
 
+#### `plugin.export_list`
+
+**Export the Set's Plug-In List**. Permission: `external`. Contexts: `global`.
+
+Writes the set's plug-in list to a text file, as the list's Export… button does: the set's name and the date, a header line, and one line per plug-in with its name, format, vendor, version, preset names, tracks, and `Missing` where this computer doesn't have it, separated by tabs. `path` is the file to write it to; left out, the app asks where to save it. The file is written outside the set, so an agent asks first. Returns the file written.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string or null | no | The file to write the list to. Left out, the app asks where to save it, as the list's Export… button does. |
+
+Result: [`ExportedList`](Command-reference-types#exportedlist).
+
 #### `plugin.info`
 
 **Plug-In Info**. Permission: `read`. Contexts: `device-view`.
@@ -6745,7 +6761,7 @@ Result: [`PluginInfo`](#plugininfo).
 
 **List Plug-Ins in the Set**. Permission: `read`. Contexts: `global`.
 
-Lists every plug-in the set uses, grouped by plug-in: its format, its identifier, name, the file the set says it came from, its vendor and version when the scanner knows them, the devices and tracks that use it, and whether this machine has it (missing when the scanner hasn't seen it, or says why it is blocklisted). Changes nothing.
+Lists every plug-in the set uses, grouped by plug-in: its format, its identifier, name, the file the set says it came from, its vendor and version when the scanner knows them, the devices and tracks that use it, the preset names its devices hold, and whether this machine has it (missing when the scanner hasn't seen it, or says why it is blocklisted). Changes nothing.
 
 Default keys: none.
 
@@ -9737,6 +9753,22 @@ Arguments:
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
+#### `view.set_plugin_list_only_missing`
+
+**Show Only Missing Plug-Ins**. Permission: `read`. Contexts: `global`.
+
+Switches Show Only Missing in the list of the set's plug-ins: while it is on, only the plug-ins this computer doesn't have show. `only_missing` says which way; left out, it switches. Changes only the view: it isn't saved with the set and isn't an undo step. The result says whether it shows and whether Show Only Missing is on.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `only_missing` | boolean or null | no | Show only the plug-ins this computer doesn't have (true) or all of them (false); switches if left out. |
+
+Result: [`PluginListState`](Command-reference-types#pluginliststate).
+
 #### `view.set_zoom`
 
 **Zoom**. Permission: `edit`. Contexts: `global`, `settings`.
@@ -9845,6 +9877,18 @@ Arguments:
 | `shown` | boolean or null | no | Show (true) or hide (false) them; switches if left out. |
 
 Result: [`SwitchResult`](Command-reference-types#switchresult).
+
+#### `view.toggle_plugin_list`
+
+**Plug-In List**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the list of the set's plug-ins in the detail area's place, where the File Manager opens (L-OTH-002), in front of the Clip or Device View. The list holds every plug-in the set uses, with its format, vendor, version, the preset names its devices hold, the tracks it is on, and whether this computer has it. Whether it shows is view state: it isn't saved with the set and isn't an undo step. The result says whether it shows and whether Show Only Missing is on.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`PluginListState`](Command-reference-types#pluginliststate).
 
 #### `view.toggle_session_arrangement`
 
