@@ -5953,6 +5953,22 @@ Arguments:
 
 Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
 
+#### `mixer_view.performance_impact`
+
+**Performance Impact**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the mixers' Performance Impact section, as View > Mixer Controls > Performance Impact does: under each strip, the six segments that light up from the left with the track's share of the set's processing time. Hidden in a new set. Switches unless `shown` says which. Changes only the view; the shares themselves are in `mixer_view.state`, as `performance_impact_values`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
 #### `mixer_view.return_tracks`
 
 **Return Tracks**. Permission: `read`. Contexts: `global`.
@@ -6030,7 +6046,7 @@ Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
 
 **Mixer View State**. Permission: `read`. Contexts: `global`.
 
-Reports what the mixers show: whether the Session View's and the Arrangement View's mixers are shown and how far each is scrolled, and which sections (In/Out, Sends, the volume strips, the return tracks) show. Track values (volume, pan, the activator, Solo, Arm, routing, sends, the crossfader assignment) are in the set; read them with the query tool: a track with `detail: "full"` returns them as the set saves them. Changes nothing.
+Reports what the mixers show: whether the Session View's and the Arrangement View's mixers are shown and how far each is scrolled, and which sections (In/Out, Sends, the volume strips, the return tracks, the Performance Impact) show. The Performance Impact values are the engine's last, one entry per track: how many of the six segments are lit and the track's share of the set's processing time. Track values (volume, pan, the activator, Solo, Arm, routing, sends, the crossfader assignment) are in the set; read them with the query tool: a track with `detail: "full"` returns them as the set saves them. Changes nothing.
 
 Default keys: none.
 

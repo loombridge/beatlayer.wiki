@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-557 commands in 37 areas.
+558 commands in 37 areas.
 
 ## Permission classes
 
@@ -359,6 +359,7 @@ Each command has:
 | [`mixer_view.focus`](Command-reference-commands#mixer_viewfocus) | Move Focus to Mixer | `read` | `Option+Shift+M` | `Alt+Shift+M` |
 | [`mixer_view.fold_chains`](Command-reference-commands#mixer_viewfold_chains) | Fold Rack Chains | `read` |  |  |
 | [`mixer_view.in_out`](Command-reference-commands#mixer_viewin_out) | Mixer In/Out | `read` | `Cmd+Option+I` | `Ctrl+Alt+I` |
+| [`mixer_view.performance_impact`](Command-reference-commands#mixer_viewperformance_impact) | Performance Impact | `read` |  |  |
 | [`mixer_view.return_tracks`](Command-reference-commands#mixer_viewreturn_tracks) | Return Tracks | `read` | `Cmd+Option+R` | `Ctrl+Alt+R` |
 | [`mixer_view.scene_tempo`](Command-reference-commands#mixer_viewscene_tempo) | Scene Tempo and Time Signature | `read` |  |  |
 | [`mixer_view.scroll`](Command-reference-commands#mixer_viewscroll) | Scroll Mixer | `read` |  |  |

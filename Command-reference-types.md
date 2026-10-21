@@ -11162,6 +11162,8 @@ What `mixer_view.state` and the other view commands return.
 | `scene_tempo` | boolean | yes | Whether the Session View's Main column shows the scenes' tempo and time signature fields (View > Scene Tempo and Time Signature). Hidden in a new set. |
 | `return_tracks` | boolean | yes | Whether the return tracks' columns show. |
 | `track_options` | boolean | yes | Whether the tracks' Track Options sections show (track delay and Keep Monitoring Latency). Shown only while this shows; hidden in a new set. |
+| `performance_impact` | boolean | yes | Whether the Performance Impact section shows: under each strip, the six segments that light up from the left with the track's share of the set's processing time. Hidden in a new set. |
+| `performance_impact_values` | array of [`TrackImpact`](#trackimpact) | yes | Each track's Performance Impact, as the engine last published it: the track, how many of its six segments are lit, and its share of the set's processing time (the mixer spec, R31). |
 | `gain_reduction` | array of [`TrackGainReduction`](#trackgainreduction) | yes | Each track's gain reduction, in the order the tracks run (IMP-25, R40); empty when no engine has published meters. |
 | `chains` | array of [`ChainStrip`](#chainstrip) | no | The chains folded out as strips, in the mixers' column order (racks spec, R27). |
 | `racks` | array of [`RackFold`](#rackfold) | no | The racks whose chains fold out in the mixers (racks spec, R27): the track each is on, the rack, and whether its chains are folded out. |
@@ -11198,6 +11200,18 @@ What `mixer_view.state` and the other view commands return.
     "in_out": {
       "description": "Whether the In/Out section shows, in both mixers.",
       "type": "boolean"
+    },
+    "performance_impact": {
+      "description": "Whether the Performance Impact section shows: under each strip, the six segments that light up from the left with the track's share of the set's processing time. Hidden in a new set.",
+      "type": "boolean"
+    },
+    "performance_impact_values": {
+      "default": [],
+      "description": "Each track's Performance Impact, as the engine last published it: the track, how many of its six segments are lit, and its share of the set's processing time (the mixer spec, R31).",
+      "items": {
+        "$ref": "#/$defs/TrackImpact"
+      },
+      "type": "array"
     },
     "racks": {
       "description": "The racks whose chains fold out in the mixers (racks spec, R27): the track each is on, the rack, and whether its chains are folded out.",
@@ -11241,6 +11255,8 @@ What `mixer_view.state` and the other view commands return.
     "scene_tempo",
     "return_tracks",
     "track_options",
+    "performance_impact",
+    "performance_impact_values",
     "gain_reduction"
   ],
   "type": "object"
@@ -18138,6 +18154,50 @@ Type: integer, at least 1.
   "format": "uint64",
   "minimum": 1,
   "type": "integer"
+}
+```
+
+</details>
+
+### `TrackImpact`
+
+One track's Performance Impact: the six segments the mixer draws under its strip, and the share of the set's processing time they show (the mixer spec, R31).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](#trackid) | yes | The track. |
+| `segments` | integer from 0 to 255 | yes | How many of the six segments are lit, from 0 to 6. |
+| `share` | number | yes | The track's share of the set's processing time, from 0 to 1. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One track's Performance Impact: the six segments the mixer draws under its strip, and the share of the set's processing time they show (the mixer spec, R31).",
+  "properties": {
+    "segments": {
+      "description": "How many of the six segments are lit, from 0 to 6.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "share": {
+      "description": "The track's share of the set's processing time, from 0 to 1.",
+      "format": "float",
+      "type": "number"
+    },
+    "track": {
+      "$ref": "#/$defs/TrackId",
+      "description": "The track."
+    }
+  },
+  "required": [
+    "track",
+    "segments",
+    "share"
+  ],
+  "type": "object"
 }
 ```
 
