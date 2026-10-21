@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-572 commands in 37 areas.
+576 commands in 38 areas.
 
 ## Permission classes
 
@@ -335,6 +335,10 @@ Each command has:
 | [`focus.previous_neighbor`](Command-reference-commands#focusprevious_neighbor) | Previous Neighbor | `read` | `Option+Shift+Tab` | `Ctrl+Shift+Tab` |
 | [`focus.toggle_tab_navigation`](Command-reference-commands#focustoggle_tab_navigation) | Use Tab Key to Move Focus | `read` |  |  |
 | [`focus.toggle_wrap_navigation`](Command-reference-commands#focustoggle_wrap_navigation) | Wrap Keyboard Navigation | `read` |  |  |
+| [`keymap.bind`](Command-reference-commands#keymapbind) | Bind Keys | `edit` |  |  |
+| [`keymap.reset`](Command-reference-commands#keymapreset) | Reset Keys | `edit` |  |  |
+| [`keymap.state`](Command-reference-commands#keymapstate) | Keymap State | `read` |  |  |
+| [`keymap.unbind`](Command-reference-commands#keymapunbind) | Unbind Keys | `edit` |  |  |
 | [`midi.capture`](Command-reference-commands#midicapture) | Capture MIDI | `edit` |  |  |
 | [`midi.computer_keyboard_key`](Command-reference-commands#midicomputer_keyboard_key) | Computer Keyboard Key | `read` |  |  |
 | [`midi.computer_keyboard_octave`](Command-reference-commands#midicomputer_keyboard_octave) | Computer Keyboard Octave | `read` |  |  |
@@ -811,6 +815,9 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`export.realtime.cancel`](Command-reference-commands#exportrealtimecancel) | `export.realtime.status` | `phase` |
 | [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | `export.realtime.status` | `phase` |
 | [`export.realtime.skip`](Command-reference-commands#exportrealtimeskip) | `export.realtime.status` | `phase` |
+| [`keymap.bind`](Command-reference-commands#keymapbind) | `keymap.state` | `shortcuts` |
+| [`keymap.reset`](Command-reference-commands#keymapreset) | `keymap.state` | `shortcuts` |
+| [`keymap.unbind`](Command-reference-commands#keymapunbind) | `keymap.state` | `shortcuts` |
 | [`midi.capture`](Command-reference-commands#midicapture) | the query tool's `track` | `slots` |
 | [`midi.import_file`](Command-reference-commands#midiimport_file) | the query tool's `track` | `clips` |
 | [`midi.set_port`](Command-reference-commands#midiset_port) | `midi.ports` | `ports` |
