@@ -9216,6 +9216,47 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `track.bounce_in_place`
+
+**Bounce Track in Place**. Permission: `destructive`. Contexts: `arrangement`, `session`, `track-headers`.
+
+Renders the selected tracks to audio and replaces each with an audio track holding it: no devices, the track's name with " (Bounce)" after it, its volume, pan, sends, activator, solo, output routing, and mixer automation, and its clips playing the bounced audio. `tracks` names them (left out, the selected tracks). A group is bounced as one track, after its mixer. The files go into Samples/Processed/Bounce. It is destructive, since it deletes the track's devices and clips, and undoing it gives the source track back exactly.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `channels` | [`Channels`](Command-reference-types#channels) | no | How many channels the bounced files hold. |
+| `tracks` | array or null | no | The tracks to bounce. Left out, the selected tracks. |
+
+Result: [`BounceResult`](Command-reference-types#bounceresult).
+
+#### `track.bounce_to_new_track`
+
+**Bounce to New Track**. Permission: `edit`. Contexts: `arrangement`, `session`, `track-headers`.
+
+Renders the selected clips, or the time selection on the selected tracks, to audio on a new track directly after each source track, and switches the source material off. `tracks` names the source tracks (left out, the selected ones), `clips` the clips to bounce (left out, the selected clips, or the time selection), and `start` and `end` the time selection. The new track takes its source's name with " (Bounce)" after it, its colour, and its mixer settings, and the files go into Samples/Processed/Bounce. It is an edit.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BOUNCE-001 | `Cmd+B` | `Ctrl+B` | `global` | Bounce the selection to a new audio track | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `channels` | [`Channels`](Command-reference-types#channels) | no | How many channels the bounced files hold. |
+| `clips` | array or null | no | The clips to bounce. Left out, the selected clips, or the time selection on the tracks. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the time selection ends. Left out, the Arrangement's time selection. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the time selection starts. Left out, the Arrangement's time selection. |
+| `tracks` | array or null | no | The tracks to bounce. Left out, the selected tracks. |
+
+Result: [`BounceResult`](Command-reference-types#bounceresult).
+
 #### `track.clear_frozen`
 
 **Clear Tracks Frozen**. Permission: `edit`. Contexts: `track-headers`, `arrangement`, `session`.
@@ -9255,6 +9296,24 @@ Arguments:
 | `name` | string | yes | Its name. |
 | `index` | integer, at least 0 | yes | Where it goes in its list, from 0 to the list's length. |
 | `parent` | [`TrackId`](Command-reference-types#trackid) or null | no | The group to put it in, or `null` (or nothing) for the top level. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.create_bounced_track`
+
+**Create Bounced Track**. Permission: `edit`. Contexts: `track-headers`, `arrangement`, `session`.
+
+Makes a new audio track directly after the track that was bounced, holding the bounced audio. `bounced` is what the new track holds. `track.bounce_to_new_track` is the command a person and an agent run: it renders the file and applies this one. Used directly, it names a file the caller has already written.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `source` | [`TrackId`](Command-reference-types#trackid) | yes | The track that was bounced. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The new track's ID. |
+| `bounced` | [`BouncedTrack`](Command-reference-types#bouncedtrack) | yes | What the new track holds. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -9352,6 +9411,29 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `track.paste_bounced_audio`
+
+**Paste Bounced Audio**. Permission: `edit`. Contexts: `arrangement`, `session`, `track-headers`.
+
+Renders what Copy last put on the clipboard as it is at the moment of pasting, and places it as Paste places clips: on the track, or in the slot, named. The destination is an audio track, an empty MIDI track, which becomes an audio track, or a take lane. The audio replaces what it covers. With nothing copied, or with the copied source deleted, the command is unavailable. It is an edit, and destructive when it would replace or shorten a clip.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BOUNCE-002 | `Cmd+Option+V` | `Ctrl+Alt+V` | `arrangement` | Paste bounced audio into the lane or slot | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Position`](Command-reference-types#position) or null | no | Where the audio goes in the Arrangement. Left out, the time selection's start, or the insert marker. |
+| `channels` | [`Channels`](Command-reference-types#channels) | no | How many channels the pasted file holds. |
+| `scene` | [`SceneId`](Command-reference-types#sceneid) or null | no | The Session slot to paste into. Left out, the Arrangement. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track to paste onto. Left out, the selected track. |
+
+Result: [`BounceResult`](Command-reference-types#bounceresult).
+
 #### `track.rename`
 
 **Rename Track**. Permission: `edit`. Contexts: `track-headers`.
@@ -9370,6 +9452,23 @@ Arguments:
 |---|---|---|---|
 | `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
 | `name` | string | yes | The new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.set_bounced`
+
+**Set Track Bounced**. Permission: `destructive`. Contexts: `track-headers`, `arrangement`, `session`.
+
+Replaces a track with the audio track a bounce made: no devices, the track's name with " (Bounce)" after it, its mixer settings, and its clips playing the bounce file. `bounced` is what the new track holds. `track.bounce_in_place` is the command a person and an agent run: it renders the file and applies this one. Used directly, it names a file the caller has already written.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track that was bounced. |
+| `bounced` | [`BouncedTrack`](Command-reference-types#bouncedtrack) | yes | What the bounced track holds. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 

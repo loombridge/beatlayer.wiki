@@ -1885,6 +1885,194 @@ A plug-in that failed a scan, and why.
 
 </details>
 
+### `BounceResult`
+
+What a bounce did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array of [`TrackId`](#trackid) | yes | The tracks the bounce made or changed. |
+| `clips` | array of [`ClipId`](#clipid) | no | The clips it made. |
+| `files` | array of string | no | The files it wrote. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What a bounce did.",
+  "properties": {
+    "clips": {
+      "description": "The clips it made.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    },
+    "files": {
+      "description": "The files it wrote.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tracks": {
+      "description": "The tracks the bounce made or changed.",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "tracks"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `BouncedAutomation`
+
+One automated mixer control of a bounced track: the control it drives and its envelope.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `target` | [`AutomationTarget`](#automationtarget) | yes | The control: a mixer control or a send. |
+| `envelope` | [`Envelope`](#envelope) | yes | Its envelope. |
+| `enabled` | boolean | yes | Whether the envelope drove the control. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One automated mixer control of a bounced track: the control it drives and its envelope.",
+  "properties": {
+    "enabled": {
+      "description": "Whether the envelope drove the control.",
+      "type": "boolean"
+    },
+    "envelope": {
+      "$ref": "#/$defs/Envelope",
+      "description": "Its envelope."
+    },
+    "target": {
+      "$ref": "#/$defs/AutomationTarget",
+      "description": "The control: a mixer control or a send."
+    }
+  },
+  "required": [
+    "target",
+    "envelope",
+    "enabled"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `BouncedTrack`
+
+The audio track a bounce made: its name, its mixer settings, its sends, its output routing, its mixer automation, and its clips.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The track's name: its source's name with " (Bounce)" after it. |
+| `automation` | array of [`BouncedAutomation`](#bouncedautomation) | no | Its mixer automation: one envelope per automated mixer control. |
+| `clips` | array of [`Clip`](#clip) | no | The clips on its Arrangement lane. |
+| `mixer` | [`Mixer`](#mixer) | no | Its mixer settings: its source's volume, pan, activator, and solo. |
+| `output` | [`Output`](#output) | no | Where its audio goes. |
+| `sends` | array of pair of [`TrackId`](#trackid) and number | no | Its sends, by return track: the level of each send that isn't at −∞ dB. |
+| `slots` | array of pair of [`SceneId`](#sceneid) and [`Clip`](#clip) | no | The clips in its Session slots, by scene. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The audio track a bounce made: its name, its mixer settings, its sends, its output routing, its mixer automation, and its clips.",
+  "properties": {
+    "automation": {
+      "description": "Its mixer automation: one envelope per automated mixer control.",
+      "items": {
+        "$ref": "#/$defs/BouncedAutomation"
+      },
+      "type": "array"
+    },
+    "clips": {
+      "description": "The clips on its Arrangement lane.",
+      "items": {
+        "$ref": "#/$defs/Clip"
+      },
+      "type": "array"
+    },
+    "mixer": {
+      "$ref": "#/$defs/Mixer",
+      "default": {
+        "arm": false,
+        "mute": false,
+        "pan": 0.0,
+        "solo": false,
+        "volume": 1.0
+      },
+      "description": "Its mixer settings: its source's volume, pan, activator, and solo."
+    },
+    "name": {
+      "description": "The track's name: its source's name with \" (Bounce)\" after it.",
+      "type": "string"
+    },
+    "output": {
+      "$ref": "#/$defs/Output",
+      "default": {
+        "type": "default"
+      },
+      "description": "Where its audio goes."
+    },
+    "sends": {
+      "description": "Its sends, by return track: the level of each send that isn't at −∞ dB.",
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "$ref": "#/$defs/TrackId"
+          },
+          {
+            "format": "double",
+            "type": "number"
+          }
+        ],
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "slots": {
+      "description": "The clips in its Session slots, by scene.",
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "$ref": "#/$defs/SceneId"
+          },
+          {
+            "$ref": "#/$defs/Clip"
+          }
+        ],
+        "type": "array"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `Bpm`
 
 A tempo in quarter notes per minute, whatever the time signature.
@@ -3022,6 +3210,43 @@ One channel's levels.
     "rms_dbfs"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `Channels`
+
+How many channels a bounce's files hold: `auto` (the default) one channel when the render's two channels are equal at every frame and two otherwise, `mono` one channel, the mean of the two, and `stereo` two channels, a mono render's in both.
+
+One of:
+
+- `"auto"`: One channel when the render's two channels are equal at every frame, two otherwise.
+- `"mono"`: One channel: the mean of the two.
+- `"stereo"`: Two channels: a mono render's in both.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "How many channels a bounce's files hold: `auto` (the default) one channel when the render's two channels are equal at every frame and two otherwise, `mono` one channel, the mean of the two, and `stereo` two channels, a mono render's in both.",
+  "oneOf": [
+    {
+      "const": "auto",
+      "description": "One channel when the render's two channels are equal at every frame, two otherwise.",
+      "type": "string"
+    },
+    {
+      "const": "mono",
+      "description": "One channel: the mean of the two.",
+      "type": "string"
+    },
+    {
+      "const": "stereo",
+      "description": "Two channels: a mono render's in both.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
@@ -11340,6 +11565,87 @@ One of:
     }
   ],
   "description": "Where a MIDI track's MIDI goes: another MIDI track (its ID), or an output port, `{ \"name\": \"Synth\", \"channel\": 1 }`: the MIDI output port's name as the MIDI settings list it, and the channel to send on, 1 to 16."
+}
+```
+
+</details>
+
+### `Mixer`
+
+A track's mixer settings: its volume, pan, and switches. Its sends are [`Track::sends`]. The rules are in the mixer spec.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `volume` | number | yes | Linear gain: 1.0 is unity (0 dB) and 0.0 is silence (−∞ dB). Finite and never negative. |
+| `pan` | number | yes | Stereo position from −1.0 (left) to 1.0 (right). |
+| `mute` | boolean | yes | Whether the track is muted: its Track Activator is off. Always off on the Main track. |
+| `solo` | boolean | yes | Whether the track is soloed, or, in Cue mode, cue-switched. Always off on the Main track. |
+| `arm` | boolean | yes | Whether the track is armed for recording. Only audio and MIDI tracks can be armed. |
+| `crossfade` | [`CrossfadeAssign`](#crossfadeassign) | no | Which side of the crossfader the track plays on, set by its A and B assign buttons; [`CrossfadeAssign::None`] (the default) plays through at every position. Always `None` on the Main track, which carries the crossfader itself (the mixer spec, R23). Saved only when it's assigned, so a set saved before WP-3.17 loads unchanged. |
+| `pan_mode` | [`PanMode`](#panmode) | no | The pan mode (the mixer spec, manual 18.1). Saved only where it isn't the default Stereo Pan Mode. |
+| `split_left` | number | no | In Split Stereo Pan Mode, the left input channel's position, from −1 (left) to 1 (right), on the constant-power law. Saved only where it differs from the default (centre). |
+| `split_right` | number | no | In Split Stereo Pan Mode, the right input channel's position, as [`Mixer::split_left`]. Saved only where it differs from the default. |
+| `tap` | [`SendTap`](#sendtap) | no | Where sends to this track take their signal from: only a return track's can be [`SendTap::Pre`]. Saved only when it's `Pre`, so a set saved before WP-1.6 loads unchanged. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A track's mixer settings: its volume, pan, and switches. Its sends are [`Track::sends`]. The rules are in the mixer spec.",
+  "properties": {
+    "arm": {
+      "description": "Whether the track is armed for recording. Only audio and MIDI tracks can be armed.",
+      "type": "boolean"
+    },
+    "crossfade": {
+      "$ref": "#/$defs/CrossfadeAssign",
+      "description": "Which side of the crossfader the track plays on, set by its A and B assign buttons; [`CrossfadeAssign::None`] (the default) plays through at every position. Always `None` on the Main track, which carries the crossfader itself (the mixer spec, R23). Saved only when it's assigned, so a set saved before WP-3.17 loads unchanged."
+    },
+    "mute": {
+      "description": "Whether the track is muted: its Track Activator is off. Always off on the Main track.",
+      "type": "boolean"
+    },
+    "pan": {
+      "description": "Stereo position from −1.0 (left) to 1.0 (right).",
+      "format": "double",
+      "type": "number"
+    },
+    "pan_mode": {
+      "$ref": "#/$defs/PanMode",
+      "description": "The pan mode (the mixer spec, manual 18.1). Saved only where it isn't the default Stereo Pan Mode."
+    },
+    "solo": {
+      "description": "Whether the track is soloed, or, in Cue mode, cue-switched. Always off on the Main track.",
+      "type": "boolean"
+    },
+    "split_left": {
+      "description": "In Split Stereo Pan Mode, the left input channel's position, from −1 (left) to 1 (right), on the constant-power law. Saved only where it differs from the default (centre).",
+      "format": "double",
+      "type": "number"
+    },
+    "split_right": {
+      "description": "In Split Stereo Pan Mode, the right input channel's position, as [`Mixer::split_left`]. Saved only where it differs from the default.",
+      "format": "double",
+      "type": "number"
+    },
+    "tap": {
+      "$ref": "#/$defs/SendTap",
+      "description": "Where sends to this track take their signal from: only a return track's can be [`SendTap::Pre`]. Saved only when it's `Pre`, so a set saved before WP-1.6 loads unchanged."
+    },
+    "volume": {
+      "description": "Linear gain: 1.0 is unity (0 dB) and 0.0 is silence (−∞ dB). Finite and never negative.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "volume",
+    "pan",
+    "mute",
+    "solo",
+    "arm"
+  ],
+  "type": "object"
 }
 ```
 

@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-576 commands in 38 areas.
+581 commands in 38 areas.
 
 ## Permission classes
 
@@ -550,14 +550,19 @@ Each command has:
 | [`stems.separate`](Command-reference-commands#stemsseparate) | Separate Stems | `edit` |  |  |
 | [`stems.status`](Command-reference-commands#stemsstatus) | Stem Separation Status | `read` |  |  |
 | [`track.add_take_lane`](Command-reference-commands#trackadd_take_lane) | Add Take Lane | `edit` |  |  |
+| [`track.bounce_in_place`](Command-reference-commands#trackbounce_in_place) | Bounce Track in Place | `destructive` |  |  |
+| [`track.bounce_to_new_track`](Command-reference-commands#trackbounce_to_new_track) | Bounce to New Track | `edit` | `Cmd+B` | `Ctrl+B` |
 | [`track.clear_frozen`](Command-reference-commands#trackclear_frozen) | Clear Tracks Frozen | `edit` |  |  |
 | [`track.create`](Command-reference-commands#trackcreate) | Insert Track | `edit` | `Cmd+T`; `Cmd+Shift+T`; `Cmd+Option+T` | `Ctrl+T`; `Ctrl+Shift+T`; `Ctrl+Alt+T` |
+| [`track.create_bounced_track`](Command-reference-commands#trackcreate_bounced_track) | Create Bounced Track | `edit` |  |  |
 | [`track.delete`](Command-reference-commands#trackdelete) | Delete Track | `destructive` | `Delete` | `Delete` |
 | [`track.duplicate_without_clips`](Command-reference-commands#trackduplicate_without_clips) | Duplicate Track Without Clips | `edit` |  |  |
 | [`track.freeze`](Command-reference-commands#trackfreeze) | Freeze Track | `edit` | `Cmd+Option+Shift+F` | `Ctrl+Alt+Shift+F` |
 | [`track.group`](Command-reference-commands#trackgroup) | Group Tracks | `edit` | `Cmd+G` | `Ctrl+G` |
 | [`track.move`](Command-reference-commands#trackmove) | Move Track | `edit` |  |  |
+| [`track.paste_bounced_audio`](Command-reference-commands#trackpaste_bounced_audio) | Paste Bounced Audio | `edit` | `Cmd+Option+V` | `Ctrl+Alt+V` |
 | [`track.rename`](Command-reference-commands#trackrename) | Rename Track | `edit` | `Cmd+R` | `Ctrl+R` |
+| [`track.set_bounced`](Command-reference-commands#trackset_bounced) | Set Track Bounced | `destructive` |  |  |
 | [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | Deactivate All Devices | `edit` |  |  |
 | [`track.set_frozen`](Command-reference-commands#trackset_frozen) | Set Tracks Frozen | `edit` |  |  |
 | [`track.unfreeze`](Command-reference-commands#trackunfreeze) | Unfreeze Track | `edit` |  |  |
@@ -959,14 +964,19 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`stems.install`](Command-reference-commands#stemsinstall) | `stems.status` | `install` |
 | [`stems.separate`](Command-reference-commands#stemsseparate) | the query tool's `song` | `tracks` |
 | [`track.add_take_lane`](Command-reference-commands#trackadd_take_lane) | the query tool's `track` | `take_lanes` |
+| [`track.bounce_in_place`](Command-reference-commands#trackbounce_in_place) | the query tool's `song` | `tracks` |
+| [`track.bounce_to_new_track`](Command-reference-commands#trackbounce_to_new_track) | the query tool's `song` | `tracks` |
 | [`track.clear_frozen`](Command-reference-commands#trackclear_frozen) | the query tool's `track` | `frozen` |
 | [`track.create`](Command-reference-commands#trackcreate) | the query tool's `song` | `tracks` |
+| [`track.create_bounced_track`](Command-reference-commands#trackcreate_bounced_track) | the query tool's `song` | `tracks` |
 | [`track.delete`](Command-reference-commands#trackdelete) | the query tool's `song` | `tracks` |
 | [`track.duplicate_without_clips`](Command-reference-commands#trackduplicate_without_clips) | the query tool's `song` | `tracks` |
 | [`track.freeze`](Command-reference-commands#trackfreeze) | the query tool's `track` | `frozen` |
 | [`track.group`](Command-reference-commands#trackgroup) | the query tool's `song` | `tracks` |
 | [`track.move`](Command-reference-commands#trackmove) | the query tool's `song` | `tracks` |
+| [`track.paste_bounced_audio`](Command-reference-commands#trackpaste_bounced_audio) | the query tool's `track` | `clips` |
 | [`track.rename`](Command-reference-commands#trackrename) | the query tool's `track` | `name` |
+| [`track.set_bounced`](Command-reference-commands#trackset_bounced) | the query tool's `song` | `tracks` |
 | [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | the query tool's `track` | `devices` |
 | [`track.set_frozen`](Command-reference-commands#trackset_frozen) | the query tool's `track` | `frozen` |
 | [`track.unfreeze`](Command-reference-commands#trackunfreeze) | the query tool's `track` | `frozen` |
