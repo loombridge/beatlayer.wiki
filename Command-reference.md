@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-563 commands in 37 areas.
+564 commands in 37 areas.
 
 ## Permission classes
 
@@ -294,6 +294,7 @@ Each command has:
 | [`device.set_multisampler_view`](Command-reference-commands#deviceset_multisampler_view) | Set Multisampler View | `read` |  |  |
 | [`device.set_param`](Command-reference-commands#deviceset_param) | Set Device Parameter | `edit` |  |  |
 | [`device.set_processed_layer_sample`](Command-reference-commands#deviceset_processed_layer_sample) | Replace With Processed Copy | `edit` |  |  |
+| [`device.set_role`](Command-reference-commands#deviceset_role) | Use as MIDI Effect | `edit` |  |  |
 | [`device.set_sample`](Command-reference-commands#deviceset_sample) | Set Sample | `edit` |  |  |
 | [`device.set_sample_bpm`](Command-reference-commands#deviceset_sample_bpm) | Set Device Sample BPM | `edit` |  |  |
 | [`device.set_show_preset_name`](Command-reference-commands#deviceset_show_preset_name) | Show Preset Name | `edit` |  |  |
@@ -776,6 +777,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.set_midi_sidechain_source`](Command-reference-commands#deviceset_midi_sidechain_source) | the query tool's `device` | `midi_sidechain.source` |
 | [`device.set_param`](Command-reference-commands#deviceset_param) | the query tool's `device` | `params` |
 | [`device.set_processed_layer_sample`](Command-reference-commands#deviceset_processed_layer_sample) | the query tool's `device` | `layers` |
+| [`device.set_role`](Command-reference-commands#deviceset_role) | the query tool's `device` | `role` |
 | [`device.set_sample`](Command-reference-commands#deviceset_sample) | the query tool's `device` | `media` |
 | [`device.set_sample_bpm`](Command-reference-commands#deviceset_sample_bpm) | the query tool's `device` | `warp.bpm` |
 | [`device.set_show_preset_name`](Command-reference-commands#deviceset_show_preset_name) | the query tool's `device` | `show_preset_name` |

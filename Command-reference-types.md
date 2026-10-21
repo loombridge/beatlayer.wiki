@@ -15936,6 +15936,7 @@ A plug-in the scanner found.
 | `plugin_id` | string | yes | Its identifier within its format (a CLAP ID, or a VST3 class ID). |
 | `name` | string | yes | Its name. |
 | `role` | [`DeviceRole`](#devicerole) | yes | What it is in a chain. |
+| `note_output` | boolean | yes | Whether it sends notes on from a note output (IMP-24): such a plug-in can sit in the MIDI-effect position of a MIDI track's chain. |
 | `hidden` | boolean | yes | Whether the browser hides it (IMP-07). |
 | `vendor` | string or null | no | Its vendor, if it gives one. |
 | `version` | string or null | no | Its version, if it gives one. |
@@ -15957,6 +15958,10 @@ A plug-in the scanner found.
     "name": {
       "description": "Its name.",
       "type": "string"
+    },
+    "note_output": {
+      "description": "Whether it sends notes on from a note output (IMP-24): such a plug-in can sit in the MIDI-effect position of a MIDI track's chain.",
+      "type": "boolean"
     },
     "path": {
       "description": "The file or bundle it's in.",
@@ -15991,6 +15996,7 @@ A plug-in the scanner found.
     "plugin_id",
     "name",
     "role",
+    "note_output",
     "hidden"
   ],
   "type": "object"

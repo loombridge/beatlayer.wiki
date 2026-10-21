@@ -4839,6 +4839,23 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `device.set_role`
+
+**Use as MIDI Effect**. Permission: `edit`. Contexts: `device-view`.
+
+Places a device in another position of its chain (IMP-24): a plug-in that sends notes on from a note output can sit in the MIDI-effect position, before the instrument; `role` is where it goes (`midi_effect`, `instrument` or `audio_effect`), or left out to take the other position. A plug-in without a note output is refused, as is a role that breaks the chain's order (MIDI effects, then the instrument, then audio effects). The device keeps where it was placed, saved with the set. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) | yes | The device. |
+| `role` | [`DeviceRole`](Command-reference-types#devicerole) or null | no | Where it goes in the chain; the other position if left out. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `device.set_sample`
 
 **Set Sample**. Permission: `edit`. Contexts: `device-view`.
