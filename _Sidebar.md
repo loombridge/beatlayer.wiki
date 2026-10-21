@@ -22,7 +22,7 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 141 specs</summary>
+<summary>All 144 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
@@ -123,6 +123,7 @@
 - [Note editing](Note-editing)
 - [Offline plugin renders](Offline-plugin-renders)
 - [One shot drum sampler](One-shot-drum-sampler)
+- [Oscilloscope](Oscilloscope)
 - [Overdrive](Overdrive)
 - [Phaser flanger](Phaser-flanger)
 - [Piano roll](Piano-roll)
@@ -147,6 +148,7 @@
 - [Session view](Session-view)
 - [Set exchange](Set-exchange)
 - [Slice to MIDI](Slice-to-MIDI)
+- [Spectrum analyser](Spectrum-analyser)
 - [Stem separation](Stem-separation)
 - [Step recording](Step-recording)
 - [Themes](Themes)
@@ -156,6 +158,7 @@
 - [Tracks and undo](Tracks-and-undo)
 - [Transport](Transport)
 - [Tube distortion](Tube-distortion)
+- [Tuner](Tuner)
 - [Tunings](Tunings)
 - [Undo history](Undo-history)
 - [Utility](Utility)

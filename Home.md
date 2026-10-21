@@ -124,6 +124,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Note editing](Note-editing) | Note editing: the expression lanes, deactivating notes, probability groups, and splitting, chopping, joining and stretching notes |
 | [Offline plugin renders](Offline-plugin-renders) | Offline renders with plug-ins (WP-2.6b, WP-4.21) |
 | [One shot drum sampler](One-shot-drum-sampler) | The one-shot drum sampler |
+| [Oscilloscope](Oscilloscope) | Oscilloscope |
 | [Overdrive](Overdrive) | The overdrive |
 | [Phaser flanger](Phaser-flanger) | Phaser-Flanger |
 | [Piano roll](Piano-roll) | The MIDI Note Editor in the Clip View: drawing, selecting, moving, resizing, velocities, folding, quantising, transposing, and the loop region |
@@ -148,6 +149,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Session view](Session-view) | Session View: clip slots and scenes |
 | [Set exchange](Set-exchange) | Merging sets, saving clips and tracks as sets, and packing a project |
 | [Slice to MIDI](Slice-to-MIDI) | Slice to New MIDI Track |
+| [Spectrum analyser](Spectrum-analyser) | Spectrum |
 | [Stem separation](Stem-separation) | Stem separation |
 | [Step recording](Step-recording) | Step recording: the Preview switch, MIDI step recording, and Step Input Mode |
 | [Themes](Themes) | Themes and colours: the Theme & Colors settings, theme files, and the colours of tracks, clips and scenes |
@@ -157,6 +159,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Tracks and undo](Tracks-and-undo) | Tracks and undo: the shape of a song and how edits are undone |
 | [Transport](Transport) | Transport: play, stop, continue, the insert marker, and the Arrangement loop |
 | [Tube distortion](Tube-distortion) | The tube distortion |
+| [Tuner](Tuner) | Tuner |
 | [Tunings](Tunings) | Tuning systems: loading, the reference pitch and note range, per-track bypass, playing a tuning, and tunings in the browser and the editor |
 | [Undo history](Undo-history) | The Undo History: the panel, its list, and jumping back and forward through it |
 | [Utility](Utility) | Utility |
