@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-545 commands in 37 areas.
+547 commands in 37 areas.
 
 ## Permission classes
 
@@ -533,6 +533,7 @@ Each command has:
 | [`track.group`](Command-reference-commands#trackgroup) | Group Tracks | `edit` | `Cmd+G` | `Ctrl+G` |
 | [`track.move`](Command-reference-commands#trackmove) | Move Track | `edit` |  |  |
 | [`track.rename`](Command-reference-commands#trackrename) | Rename Track | `edit` | `Cmd+R` | `Ctrl+R` |
+| [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | Deactivate All Devices | `edit` |  |  |
 | [`track.ungroup`](Command-reference-commands#trackungroup) | Ungroup Tracks | `edit` | `Cmd+Shift+G` | `Ctrl+Shift+G` |
 | [`transport.continue`](Command-reference-commands#transportcontinue) | Continue Playback | `read` | `Shift+Space` | `Shift+Space` |
 | [`transport.insert_marker_to_playhead`](Command-reference-commands#transportinsert_marker_to_playhead) | Move Insert Marker To Playhead | `read` | `Cmd+Shift+Space` | `Ctrl+Shift+Space` |
@@ -557,6 +558,7 @@ Each command has:
 | [`transport.stop_recording`](Command-reference-commands#transportstop_recording) | Stop Recording | `read` |  |  |
 | [`view.clip_envelope`](Command-reference-commands#viewclip_envelope) | Clip View Envelope | `read` |  |  |
 | [`view.clip_tab`](Command-reference-commands#viewclip_tab) | Clip View Tab | `read` | `Option+Tab`; `Option+Tab`; `Option+Shift+1`; `Option+Shift+2` | `Ctrl+Tab`; `Ctrl+Tab`; `Alt+Shift+1`; `Alt+Shift+2` |
+| [`view.close_plug_in_windows`](Command-reference-commands#viewclose_plug_in_windows) | Close All Plug-in Windows | `read` |  |  |
 | [`view.draw_mode`](Command-reference-commands#viewdraw_mode) | Draw Mode | `read` | `B` | `B` |
 | [`view.fold_notes`](Command-reference-commands#viewfold_notes) | Fold to Notes | `read` | `F` | `F` |
 | [`view.full_screen`](Command-reference-commands#viewfull_screen) | Full Screen | `read` | `Ctrl+Cmd+F` | `F11` |
@@ -917,6 +919,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`track.group`](Command-reference-commands#trackgroup) | the query tool's `song` | `tracks` |
 | [`track.move`](Command-reference-commands#trackmove) | the query tool's `song` | `tracks` |
 | [`track.rename`](Command-reference-commands#trackrename) | the query tool's `track` | `name` |
+| [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | the query tool's `track` | `devices` |
 | [`track.ungroup`](Command-reference-commands#trackungroup) | the query tool's `song` | `tracks` |
 | [`transport.set_loop`](Command-reference-commands#transportset_loop) | `transport.state` | `loop_start` |
 | [`transport.set_loop_enabled`](Command-reference-commands#transportset_loop_enabled) | `transport.state` | `loop_on` |

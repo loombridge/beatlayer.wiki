@@ -8954,6 +8954,23 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `track.set_devices_enabled`
+
+**Deactivate All Devices**. Permission: `edit`. Contexts: `global`, `arrangement`, `session`, `track-headers`.
+
+Switches every top-level device on the tracks (`tracks`, or the selected tracks) off, or on with `enabled`: true, as the track context menu's Deactivate All Devices does. It reaches only the tracks' own devices, not the devices inside a rack. With `enabled` left out it switches: off, unless every top-level device on the tracks is already off and there is one, when it turns them on. One undo step either way, named Deactivate All Devices or Activate All Devices.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean or null | no | Switch the devices on (true) or off (false); when left out, off unless every top-level device on the tracks is already off, when on. |
+| `tracks` | array or null | no | The tracks; the selected tracks if left out. |
+
+Result: [`DevicesEnabled`](Command-reference-types#devicesenabled).
+
 #### `track.ungroup`
 
 **Ungroup Tracks**. Permission: `edit`. Contexts: `global`, `arrangement`, `session`, `track-headers`.
@@ -9341,6 +9358,18 @@ Arguments:
 | `tab` | [`ClipTab`](Command-reference-types#cliptab) or null | no | The tab to show. Left out, the Clip View goes on to the next one. |
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.close_plug_in_windows`
+
+**Close All Plug-in Windows**. Permission: `read`. Contexts: `global`.
+
+Closes every open plug-in editor window at once, as View ▸ Close All Plug-in Windows does. It closes editors only: floating native device windows stay as they are, so it changes nothing in the set, isn't an undo step, and is in the read class. It has no key. Returns how many editor windows it closed.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ClosedPlugInWindows`](Command-reference-types#closedpluginwindows).
 
 #### `view.draw_mode`
 

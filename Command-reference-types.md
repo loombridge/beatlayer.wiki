@@ -3411,6 +3411,36 @@ What `arrangement.copy` put on the clipboard.
 
 </details>
 
+### `ClosedPlugInWindows`
+
+What `view.close_plug_in_windows` returns: how many editor windows it closed.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `closed` | integer, at least 0 | yes | The editor windows it closed. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `view.close_plug_in_windows` returns: how many editor windows it closed.",
+  "properties": {
+    "closed": {
+      "description": "The editor windows it closed.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "closed"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ComplexProSettings`
 
 Complex Pro's controls.
@@ -5423,6 +5453,43 @@ Warp settings for a device that plays media (WP-5.15b, Simpler).
       "type": "boolean"
     }
   },
+  "type": "object"
+}
+```
+
+</details>
+
+### `DevicesEnabled`
+
+What `track.set_devices_enabled` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array of [`TrackId`](#trackid) | yes | The tracks it reached, in the order given. |
+| `enabled` | boolean | yes | Whether their devices are on afterwards. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `track.set_devices_enabled` returns.",
+  "properties": {
+    "enabled": {
+      "description": "Whether their devices are on afterwards.",
+      "type": "boolean"
+    },
+    "tracks": {
+      "description": "The tracks it reached, in the order given.",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "tracks",
+    "enabled"
+  ],
   "type": "object"
 }
 ```
@@ -10537,6 +10604,7 @@ What `mixer_view.state` and the other view commands return.
 | `scene_tempo` | boolean | yes | Whether the Session View's Main column shows the scenes' tempo and time signature fields (View > Scene Tempo and Time Signature). Hidden in a new set. |
 | `return_tracks` | boolean | yes | Whether the return tracks' columns show. |
 | `track_options` | boolean | yes | Whether the tracks' Track Options sections show (track delay and Keep Monitoring Latency). Shown only while this shows; hidden in a new set. |
+| `gain_reduction` | array of [`TrackGainReduction`](#trackgainreduction) | yes | Each track's gain reduction, in the order the tracks run (IMP-25, R40); empty when no engine has published meters. |
 | `chains` | array of [`ChainStrip`](#chainstrip) | no | The chains folded out as strips, in the mixers' column order (racks spec, R27). |
 | `racks` | array of [`RackFold`](#rackfold) | no | The racks whose chains fold out in the mixers (racks spec, R27): the track each is on, the rack, and whether its chains are folded out. |
 
@@ -10560,6 +10628,14 @@ What `mixer_view.state` and the other view commands return.
     "crossfader": {
       "description": "Whether the Crossfader section shows: the tracks' A and B assign buttons and Main's crossfader. Hidden in a new set.",
       "type": "boolean"
+    },
+    "gain_reduction": {
+      "default": [],
+      "description": "Each track's gain reduction, in the order the tracks run (IMP-25, R40); empty when no engine has published meters.",
+      "items": {
+        "$ref": "#/$defs/TrackGainReduction"
+      },
+      "type": "array"
     },
     "in_out": {
       "description": "Whether the In/Out section shows, in both mixers.",
@@ -10606,7 +10682,8 @@ What `mixer_view.state` and the other view commands return.
     "crossfader",
     "scene_tempo",
     "return_tracks",
-    "track_options"
+    "track_options",
+    "gain_reduction"
   ],
   "type": "object"
 }
@@ -17381,6 +17458,41 @@ One of:
       "type": "object"
     }
   ]
+}
+```
+
+</details>
+
+### `TrackGainReduction`
+
+One track's gain reduction, as `mixer_view.state` reports it (IMP-25, the mixer view spec R40).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](#trackid) | yes | The track. |
+| `reduction` | number | yes | The most reduction any of the track's compressors or limiters reported for the last block, in dB, as a compressor's Gain Reduction reads it: zero when none of them reduced. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One track's gain reduction, as `mixer_view.state` reports it (IMP-25, the mixer view spec R40).",
+  "properties": {
+    "reduction": {
+      "description": "The most reduction any of the track's compressors or limiters reported for the last block, in dB, as a compressor's Gain Reduction reads it: zero when none of them reduced.",
+      "format": "float",
+      "type": "number"
+    },
+    "track": {
+      "$ref": "#/$defs/TrackId",
+      "description": "The track."
+    }
+  },
+  "required": [
+    "track",
+    "reduction"
+  ],
+  "type": "object"
 }
 ```
 
