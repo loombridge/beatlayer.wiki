@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-558 commands in 37 areas.
+563 commands in 37 areas.
 
 ## Permission classes
 
@@ -60,6 +60,7 @@ Each command has:
 | [`arrangement.overview`](Command-reference-commands#arrangementoverview) | Overview | `read` | `Cmd+Option+O` | `Ctrl+Alt+O` |
 | [`arrangement.paste`](Command-reference-commands#arrangementpaste) | Paste | `edit` | `Cmd+V` | `Ctrl+V` |
 | [`arrangement.resize_clips`](Command-reference-commands#arrangementresize_clips) | Resize Clips | `edit` | `Enter then Left`, `Right` | `Enter then Left`, `Right` |
+| [`arrangement.reverse`](Command-reference-commands#arrangementreverse) | Reverse Clip(s) | `edit` | `R` | `R` |
 | [`arrangement.scroll`](Command-reference-commands#arrangementscroll) | Scroll Arrangement | `read` | `Shift+scroll`; `Cmd+Option+drag`; `Cmd+Option+drag` | `Shift+scroll`; `Ctrl+Alt+drag`; `Ctrl+Alt+drag` |
 | [`arrangement.select_all`](Command-reference-commands#arrangementselect_all) | Select All | `read` | `Cmd+A` | `Ctrl+A` |
 | [`arrangement.select_clips`](Command-reference-commands#arrangementselect_clips) | Select Clips | `read` | `Cmd+click`; `Cmd+click`; `Shift+click`; `Shift+click`; `Shift+click`, `Shift+drag` | `Ctrl+click`; `Ctrl+click`; `Shift+click`; `Shift+click`; `Shift+click`, `Shift+drag` |
@@ -177,6 +178,8 @@ Each command has:
 | [`clip.rename`](Command-reference-commands#cliprename) | Rename Clip | `edit` | `Cmd+R` | `Ctrl+R` |
 | [`clip.replace_sample`](Command-reference-commands#clipreplace_sample) | Replace Sample | `edit` |  |  |
 | [`clip.reset_transients`](Command-reference-commands#clipreset_transients) | Reset Transients | `edit` |  |  |
+| [`clip.reverse`](Command-reference-commands#clipreverse) | Reverse Clip | `edit` |  |  |
+| [`clip.reverse_file`](Command-reference-commands#clipreverse_file) | Reverse Clip | `edit` |  |  |
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | Save Default Clip | `external` |  |  |
 | [`clip.scale_tempo`](Command-reference-commands#clipscale_tempo) | Scale Clip Tempo | `edit` |  |  |
 | [`clip.set_1_1_1_here`](Command-reference-commands#clipset_1_1_1_here) | Set 1.1.1 Here | `edit` |  |  |
@@ -197,6 +200,7 @@ Each command has:
 | [`clip.set_midi_loop`](Command-reference-commands#clipset_midi_loop) | Set MIDI Clip Loop | `edit` |  |  |
 | [`clip.set_midi_region`](Command-reference-commands#clipset_midi_region) | Set MIDI Clip Start and End | `edit` |  |  |
 | [`clip.set_mute`](Command-reference-commands#clipset_mute) | Activate/Deactivate Clip | `edit` | `0` | `0` |
+| [`clip.set_pitch`](Command-reference-commands#clipset_pitch) | Set Clip Pitch | `edit` |  |  |
 | [`clip.set_ram_mode`](Command-reference-commands#clipset_ram_mode) | Set Clip RAM Mode | `edit` |  |  |
 | [`clip.set_region`](Command-reference-commands#clipset_region) | Set Clip Start and End | `edit` |  |  |
 | [`clip.set_segment_bpm`](Command-reference-commands#clipset_segment_bpm) | Set Warp Segment BPM | `edit` |  |  |
@@ -612,6 +616,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`arrangement.nudge`](Command-reference-commands#arrangementnudge) | the query tool's `track` | `clips` |
 | [`arrangement.paste`](Command-reference-commands#arrangementpaste) | the query tool's `track` | `clips` |
 | [`arrangement.resize_clips`](Command-reference-commands#arrangementresize_clips) | the query tool's `track` | `clips` |
+| [`arrangement.reverse`](Command-reference-commands#arrangementreverse) | the query tool's `track` | `clips` |
 | [`arrangement.split`](Command-reference-commands#arrangementsplit) | the query tool's `track` | `clips` |
 | [`assistant.forget_key`](Command-reference-commands#assistantforget_key) | `settings.state` | `assistant.key_set` |
 | [`assistant.set_base_url`](Command-reference-commands#assistantset_base_url) | `settings.state` | `assistant.base_url` |
@@ -681,6 +686,8 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.rename`](Command-reference-commands#cliprename) | the query tool's `clip` | `name` |
 | [`clip.replace_sample`](Command-reference-commands#clipreplace_sample) | the query tool's `clip` | `data.audio.media` |
 | [`clip.reset_transients`](Command-reference-commands#clipreset_transients) | `clip.transients` | `transients` |
+| [`clip.reverse`](Command-reference-commands#clipreverse) | the query tool's `clip` | `data` |
+| [`clip.reverse_file`](Command-reference-commands#clipreverse_file) | the query tool's `clip` | `data` |
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | `clip.defaults` | `defaults` |
 | [`clip.scale_tempo`](Command-reference-commands#clipscale_tempo) | the query tool's `clip` | `data.audio.tempo` |
 | [`clip.set_1_1_1_here`](Command-reference-commands#clipset_1_1_1_here) | the query tool's `clip` | `data.audio.warp_markers` |
@@ -701,6 +708,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.set_midi_loop`](Command-reference-commands#clipset_midi_loop) | the query tool's `clip` | `data.midi.loop_start` |
 | [`clip.set_midi_region`](Command-reference-commands#clipset_midi_region) | the query tool's `clip` | `data.midi.start` |
 | [`clip.set_mute`](Command-reference-commands#clipset_mute) | the query tool's `clip` | `mute` |
+| [`clip.set_pitch`](Command-reference-commands#clipset_pitch) | the query tool's `clip` | `data.audio` |
 | [`clip.set_ram_mode`](Command-reference-commands#clipset_ram_mode) | the query tool's `clip` | `data.audio.ram` |
 | [`clip.set_region`](Command-reference-commands#clipset_region) | the query tool's `clip` | `data.audio.start` |
 | [`clip.set_segment_bpm`](Command-reference-commands#clipset_segment_bpm) | the query tool's `clip` | `data.audio.warp_markers` |

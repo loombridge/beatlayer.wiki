@@ -691,6 +691,7 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `media` | [`ContentHash`](#contenthash) | yes | The media file the clip plays, by content hash. |
+| `detune` | number from -50 to 50 | no | The clip's Detune, in cents, from −50 to 50 (R2): 0 unless given. It shifts the clip's pitch in every mode but Re-Pitch (R10, R26). |
 | `end` | number or null | no | The End marker: where in the file, in seconds, a clip whose loop is off stops playing, after the Start marker; `null` (or nothing) for the end of the file. |
 | `fade_in` | number, at least 0 | no | The fade-in's length in seconds, from the clip's start in the Arrangement: 0 (no fade) unless given. |
 | `fade_out` | number, at least 0 | no | The fade-out's length in seconds, up to the clip's end in the Arrangement: 0 (no fade) unless given. |
@@ -705,6 +706,7 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
 | `tempo` | number or null | no | The clip's tempo in BPM, from 1 to 1,000: the speed of the file after the last warp marker (R2). Given whenever there are markers. |
 | `tempo_leader` | boolean | no | The Lead/Follow switch (the warping spec, R43): whether this Arrangement clip leads the set's tempo instead of following it. Off unless given, a follower. Only a warped Arrangement clip can lead. |
 | `transient_edits` | [`TransientEdits`](#transientedits) | no | The clip's edits to its file's detected transients (the warping spec, R23): none unless given. They belong to the file, so replacing the file drops them (R27). |
+| `transpose` | integer from -48 to 48 | no | The clip's Transpose, in whole semitones, from −48 to 48 (R2): 0 unless given. It shifts the clip's pitch in every mode but Re-Pitch (R10, R26). |
 | `warp` | boolean | no | The Warp switch (the warping spec, R1): off unless given. On, the clip follows the set's tempo through its warp map, and `start`, `end`, `loop_start` and `loop_end` are whole ticks of its contents, counted from the clip's 1.1.1, instead of seconds in the file. |
 | `warp_markers` | array of [`WarpMarker`](#warpmarker) | no | The warp markers, in increasing order of both fields: a warped clip has at least one. Switching Warp off keeps them (R3). |
 | `warp_mode` | [`WarpMode`](#warpmode) | no | The warp mode (the warp modes spec, R1): Beats unless given. An unwarped clip keeps it for when Warp goes back on. |
@@ -716,6 +718,13 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
 {
   "description": "An audio clip's data: the audio file it plays, named by content hash, and how it plays it. Times are seconds into the file. Every field but `media` is optional: a new clip plays the whole file once, at 0 dB, with no fades.",
   "properties": {
+    "detune": {
+      "description": "The clip's Detune, in cents, from −50 to 50 (R2): 0 unless given. It shifts the clip's pitch in every mode but Re-Pitch (R10, R26).",
+      "format": "double",
+      "maximum": 50.0,
+      "minimum": -50.0,
+      "type": "number"
+    },
     "end": {
       "description": "The End marker: where in the file, in seconds, a clip whose loop is off stops playing, after the Start marker; `null` (or nothing) for the end of the file.",
       "format": "double",
@@ -806,6 +815,13 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
     "transient_edits": {
       "$ref": "#/$defs/TransientEdits",
       "description": "The clip's edits to its file's detected transients (the warping spec, R23): none unless given. They belong to the file, so replacing the file drops them (R27)."
+    },
+    "transpose": {
+      "description": "The clip's Transpose, in whole semitones, from −48 to 48 (R2): 0 unless given. It shifts the clip's pitch in every mode but Re-Pitch (R10, R26).",
+      "format": "int32",
+      "maximum": 48,
+      "minimum": -48,
+      "type": "integer"
     },
     "warp": {
       "description": "The Warp switch (the warping spec, R1): off unless given. On, the clip follows the set's tempo through its warp map, and `start`, `end`, `loop_start` and `loop_end` are whole ticks of its contents, counted from the clip's 1.1.1, instead of seconds in the file.",
@@ -15151,6 +15167,102 @@ A return chain's output (drum racks spec, R8).
   "required": [
     "audio_to",
     "audio_to_label"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ReverseRangeResult`
+
+What `arrangement.reverse` did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](#clipid) | yes | The clips it reversed. |
+| `tracks` | array of [`TrackId`](#trackid) | yes | The tracks they sit on. |
+| `files` | array of string | no | The new files, one per reversed clip, and where each is. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `arrangement.reverse` did.",
+  "properties": {
+    "clips": {
+      "description": "The clips it reversed.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    },
+    "files": {
+      "description": "The new files, one per reversed clip, and where each is.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tracks": {
+      "description": "The tracks they sit on.",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "clips",
+    "tracks"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ReverseResult`
+
+What `clip.reverse` did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip, reversed. |
+| `media` | [`ContentHash`](#contenthash) or null | no | The new file the clip plays, named by its content hash; `null` for a MIDI clip, which isn't reversed. |
+| `path` | string or null | no | Where the new file is. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `clip.reverse` did.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip, reversed."
+    },
+    "media": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContentHash"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The new file the clip plays, named by its content hash; `null` for a MIDI clip, which isn't reversed."
+    },
+    "path": {
+      "description": "Where the new file is.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "clip"
   ],
   "type": "object"
 }

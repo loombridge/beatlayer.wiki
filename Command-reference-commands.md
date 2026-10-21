@@ -615,6 +615,28 @@ Arguments:
 
 Result: [`EditResult`](Command-reference-types#editresult).
 
+#### `arrangement.reverse`
+
+**Reverse Clip(s)**. Permission: `edit`. Contexts: `arrangement`.
+
+Reverses the audio in a span of the Arrangement, across several clips: the time selection, or the span of the selected clips (`tracks`, with `start` and `end`). The clips the span's edges cross are split there first, each part inside is reversed, and the parts are mirrored within the span on their tracks, so the span plays backwards as a whole. A span holding a MIDI clip isn't reversed, and nothing changes. R (Ctrl-R) runs it on the selection.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-029 | `R` | `R` | `arrangement` | Reverse the selected clips | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`ReverseRangeResult`](Command-reference-types#reverserangeresult).
+
 #### `arrangement.scroll`
 
 **Scroll Arrangement**. Permission: `read`. Contexts: `arrangement`.
@@ -2681,6 +2703,40 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `clip.reverse`
+
+**Reverse Clip**. Permission: `edit`. Contexts: `arrangement`, `session`, `clip-view`.
+
+Gives an audio clip a backwards copy of its file: the copy is written through the processed-file writer, and the clip plays it, with its Start and End markers, loop brace and warp markers mirrored about the file, so it plays the same stretch of sound backwards. The clip's envelopes stay where they are, and its loop switch, gain, transpose, detune, warp mode and fades don't change. Reversing a clip whose file is already a reversed copy gives it back the file it was made from, writing nothing. `clip` names the clip (left out, the selected one). A MIDI clip isn't reversed, and nothing changes.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The clip to reverse. Left out, the one clip the Arrangement or the Session View has selected. |
+
+Result: [`ReverseResult`](Command-reference-types#reverseresult).
+
+#### `clip.reverse_file`
+
+**Reverse Clip**. Permission: `edit`. Contexts: `clip-view`.
+
+Reverses an audio clip's file: the clip plays `media`, a reversed copy of its file, with its Start and End markers, loop brace and warp markers mirrored about the file, so it plays the same stretch of sound backwards. Its clip envelopes stay where they are, and its loop switch, gain, transpose, detune, warp mode and fades don't change. `seconds` is the length of the file the markers are mirrored about. `clip.reverse` is the command a person and an agent run: it writes the new file through the processed-file writer and applies this one.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
+| `seconds` | number | yes | The length of the file in seconds, which the markers are mirrored about. |
+| `media` | [`ContentHash`](Command-reference-types#contenthash) or null | no | The file it plays now: the reversed copy. `null` (or nothing) leaves the file as it is, for a clip whose file is already a reversed copy and goes back to the one it was made from. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `clip.save_default`
 
 **Save Default Clip**. Permission: `external`. Contexts: `clip-view`.
@@ -3044,6 +3100,24 @@ Arguments:
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
 | `mute` | boolean | yes | Whether it's muted. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_pitch`
+
+**Set Clip Pitch**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets an audio clip's pitch: `transpose`, in whole semitones from -48 to 48, and `detune`, in cents from -50 to 50 (`data.audio.transpose` and `data.audio.detune`; a new clip has neither). Give either of them, or both, in one undo step; a value out of range refuses the whole command. The clip's pitch moves by the sum, and its timing stays with its warp map. In Re-Pitch the two are drawn switched off and don't act, and their values stay with the clip. With Warp off the clip's speed changes with its pitch, as a tape running faster does.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
+| `detune` | number or null | no | The Detune, in cents, from −50 to 50. |
+| `transpose` | integer or null | no | The Transpose, in whole semitones, from −48 to 48. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
