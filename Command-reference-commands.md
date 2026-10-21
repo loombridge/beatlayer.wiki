@@ -3628,6 +3628,60 @@ Arguments:
 
 Result: [`Auditioned`](Command-reference-types#auditioned).
 
+#### `device.autosample`
+
+**Autosample**. Permission: `external`. Contexts: `device-view`.
+
+Samples an instrument across a range of notes and velocities into a new multisampler on a new MIDI track: the native instrument, the plug-in instrument, or the external instrument, rendered alone with its current settings. The notes are the lowest one and every `step` above it up to the highest, which is always sampled; each is played at `velocity_layers` velocities, held for `note_length` seconds and followed by `release_tail` seconds of render, and sampled `round_robins` times for the round robins. The samples are 32-bit floating-point WAVs in the project's `Samples/Processed/Autosample` folder, named for the instrument, the note and the velocity, and they join the set's media. With `detect_loops` on, each sample gets a sustain loop so a sustained sound holds past the note. The result is a new MIDI track straight after the source's, holding a multisampler with one layer per sample, its zones spread between the sampled notes, Round Robin on in Forward mode where there are round robins, and the volume envelope's release as long as the release tail. One undo step; undoing it leaves the files on disk. It writes files, and plays hardware for the external instrument.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `detect_loops` | boolean or null | no | Whether a loop is found in each sample. Off by default. |
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The instrument to sample: a native instrument, a plug-in instrument, or the external instrument. The one selected in the Device View when it is left out. |
+| `highest` | integer or null | no | The highest note sampled, from 0 to 127 (C-2 to G8). C6 by default. |
+| `lowest` | integer or null | no | The lowest note sampled, from 0 to 127 (C-2 to G8). C1 by default. |
+| `name` | string or null | no | The name of the instrument the samples are named for, and of the new track. The instrument's own name by default. |
+| `note_length` | number or null | no | How long each note is held, in seconds, from 0.1 to 30. 2 by default. |
+| `release_tail` | number or null | no | How long the render goes on after the note is released, in seconds, from 0 to 30. 1 by default. |
+| `round_robins` | integer or null | no | How many times each note is sampled, from 1 to 8, for the round robins. 1 by default. |
+| `step` | integer or null | no | How many semitones between the sampled notes, from 1 to 12. 3 by default. |
+| `velocity_layers` | integer or null | no | How many velocity layers each note is sampled at, from 1 to 16. 1 by default. |
+| `wait` | boolean or null | no | Whether to wait for the samples to be made before returning. True by default; with it off the command starts the samples and returns at once, and the progress is read from the dialog. |
+
+Result: [`Autosampled`](Command-reference-types#autosampled).
+
+#### `device.autosample_cancel`
+
+**Stop Autosampling**. Permission: `edit`. Contexts: `device-view`.
+
+Stops a running autosample: the files it wrote are deleted and the set is left as it was. It does nothing when no autosample is running.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`AutosampleCancelled`](Command-reference-types#autosamplecancelled).
+
+#### `device.autosample_open`
+
+**Autosample…**. Permission: `read`. Contexts: `device-view`.
+
+Opens the autosampler's dialog for an instrument: the notes and velocities to sample, the note length and release tail, the round robins, whether a loop is found in each sample, and the name the samples are given. It changes nothing in the set; the dialog's Autosample button runs `device.autosample`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](Command-reference-types#deviceid) or null | no | The instrument to sample. The one selected in the Device View when it is left out. |
+
+Result: [`AutosamplerOpened`](Command-reference-types#autosampleropened).
+
 #### `device.clear_sample_edits`
 
 **Revert Edits**. Permission: `edit`. Contexts: `device-view`.

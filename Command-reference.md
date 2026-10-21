@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-554 commands in 37 areas.
+557 commands in 37 areas.
 
 ## Permission classes
 
@@ -228,6 +228,9 @@ Each command has:
 | [`device.add_sample_edit`](Command-reference-commands#deviceadd_sample_edit) | Edit Sample | `edit` |  |  |
 | [`device.add_slice`](Command-reference-commands#deviceadd_slice) | Add Slice | `edit` |  |  |
 | [`device.audition_sample`](Command-reference-commands#deviceaudition_sample) | Audition Sample | `read` |  |  |
+| [`device.autosample`](Command-reference-commands#deviceautosample) | Autosample | `external` |  |  |
+| [`device.autosample_cancel`](Command-reference-commands#deviceautosample_cancel) | Stop Autosampling | `edit` |  |  |
+| [`device.autosample_open`](Command-reference-commands#deviceautosample_open) | Autosample… | `read` |  |  |
 | [`device.clear_sample_edits`](Command-reference-commands#deviceclear_sample_edits) | Revert Edits | `edit` |  |  |
 | [`device.compare_copy`](Command-reference-commands#devicecompare_copy) | Compare: Copy | `edit` |  |  |
 | [`device.compare_switch`](Command-reference-commands#devicecompare_switch) | Compare: Switch | `edit` | `P` | `P` |
@@ -717,6 +720,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.add_preset`](Command-reference-commands#deviceadd_preset) | the query tool's `track` | `devices` |
 | [`device.add_sample_edit`](Command-reference-commands#deviceadd_sample_edit) | the query tool's `device` | `sample_edits` |
 | [`device.add_slice`](Command-reference-commands#deviceadd_slice) | the query tool's `device` | `slices` |
+| [`device.autosample`](Command-reference-commands#deviceautosample) | the query tool's `track` | `devices` |
 | [`device.clear_sample_edits`](Command-reference-commands#deviceclear_sample_edits) | the query tool's `device` | `sample_edits` |
 | [`device.compare_copy`](Command-reference-commands#devicecompare_copy) | the query tool's `device` | `compare` |
 | [`device.compare_switch`](Command-reference-commands#devicecompare_switch) | the query tool's `device` | `compare` |
@@ -971,6 +975,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`browser.show_file`](Command-reference-commands#browsershow_file) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.state`](Command-reference-commands#browserstate) | a query of its own: it reads the Browser, and is `external` for the files it lists |
 | [`chain.save_preset`](Command-reference-commands#chainsave_preset) | writes a file outside the set; the set doesn't change |
+| [`device.autosample_cancel`](Command-reference-commands#deviceautosample_cancel) | it stops a running autosample |
 | [`device.save_default_preset`](Command-reference-commands#devicesave_default_preset) | writes a file outside the set; the set doesn't change |
 | [`device.save_preset`](Command-reference-commands#devicesave_preset) | writes a file outside the set; the set doesn't change |
 | [`export.audio`](Command-reference-commands#exportaudio) | writes a file outside the set; the set doesn't change |

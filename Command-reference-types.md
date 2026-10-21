@@ -1472,6 +1472,214 @@ One of:
 
 </details>
 
+### `AutosampleCancelled`
+
+What `device.autosample_cancel` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `cancelled` | boolean | yes | Whether a sample was running and has been stopped. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `device.autosample_cancel` returns.",
+  "properties": {
+    "cancelled": {
+      "description": "Whether a sample was running and has been stopped.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "cancelled"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `AutosampleFile`
+
+One sample the autosampler made.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | Where the file is. |
+| `note` | integer from 0 to 255 | yes | The note it holds. |
+| `velocity` | integer from 0 to 255 | yes | The velocity it was played at. |
+| `round_robin` | integer from 0 to 255 | yes | Which round robin of them it is, from 1. |
+| `layer` | [`LayerId`](#layerid) | yes | The layer it became. |
+| `loop_end` | integer or null | no | Where its loop ends, in frames, when it has one. |
+| `loop_start` | integer or null | no | Where its loop begins, in frames, when it has one. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One sample the autosampler made.",
+  "properties": {
+    "layer": {
+      "$ref": "#/$defs/LayerId",
+      "description": "The layer it became."
+    },
+    "loop_end": {
+      "description": "Where its loop ends, in frames, when it has one.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "loop_start": {
+      "description": "Where its loop begins, in frames, when it has one.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "note": {
+      "description": "The note it holds.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "path": {
+      "description": "Where the file is.",
+      "type": "string"
+    },
+    "round_robin": {
+      "description": "Which round robin of them it is, from 1.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "velocity": {
+      "description": "The velocity it was played at.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "path",
+    "note",
+    "velocity",
+    "round_robin",
+    "layer"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `Autosampled`
+
+What `device.autosample` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `files` | array of [`AutosampleFile`](#autosamplefile) | yes | The samples made, in note, velocity and round robin order. |
+| `without_loops` | array of string | yes | The samples left without a loop, named. |
+| `took` | number | yes | How long it took, in seconds. |
+| `device` | [`DeviceId`](#deviceid) or null | no | The multisampler, once the samples are made. |
+| `track` | [`TrackId`](#trackid) or null | no | The MIDI track the multisampler is on, once the samples are made. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `device.autosample` returns.",
+  "properties": {
+    "device": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DeviceId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The multisampler, once the samples are made."
+    },
+    "files": {
+      "description": "The samples made, in note, velocity and round robin order.",
+      "items": {
+        "$ref": "#/$defs/AutosampleFile"
+      },
+      "type": "array"
+    },
+    "took": {
+      "description": "How long it took, in seconds.",
+      "format": "double",
+      "type": "number"
+    },
+    "track": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TrackId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The MIDI track the multisampler is on, once the samples are made."
+    },
+    "without_loops": {
+      "description": "The samples left without a loop, named.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "files",
+    "without_loops",
+    "took"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `AutosamplerOpened`
+
+What `device.autosample_open` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `device` | [`DeviceId`](#deviceid) | yes | The instrument the dialog is open for. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `device.autosample_open` returns.",
+  "properties": {
+    "device": {
+      "$ref": "#/$defs/DeviceId",
+      "description": "The instrument the dialog is open for."
+    }
+  },
+  "required": [
+    "device"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `BandResult`
 
 One octave band.
