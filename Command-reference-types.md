@@ -16109,6 +16109,181 @@ A device's sidechain section, as its left strip and the section show it (WP-2.19
 
 </details>
 
+### `SliceBy`
+
+How the dialog's Slice By chooser cuts the clip (R2, R4): a beat division, the clip's transients, or its warp markers.
+
+One of:
+
+- `"eight_bars"`: A slice every 8 bars.
+- `"four_bars"`: A slice every 4 bars.
+- `"two_bars"`: A slice every 2 bars.
+- `"one_bar"`: A slice every bar.
+- `"half"`: A slice every half note.
+- `"quarter"`: A slice every quarter note.
+- `"eighth"`: A slice every eighth note.
+- `"sixteenth"`: A slice every sixteenth note: the dialog's default (R2).
+- `"thirty_second"`: A slice every thirty-second note.
+- `"transients"`: A slice at each of the clip's file's transients inside the region.
+- `"warp_markers"`: A slice at each of the clip's warp markers inside the region.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "How the dialog's Slice By chooser cuts the clip (R2, R4): a beat division, the clip's transients, or its warp markers.",
+  "oneOf": [
+    {
+      "const": "eight_bars",
+      "description": "A slice every 8 bars.",
+      "type": "string"
+    },
+    {
+      "const": "four_bars",
+      "description": "A slice every 4 bars.",
+      "type": "string"
+    },
+    {
+      "const": "two_bars",
+      "description": "A slice every 2 bars.",
+      "type": "string"
+    },
+    {
+      "const": "one_bar",
+      "description": "A slice every bar.",
+      "type": "string"
+    },
+    {
+      "const": "half",
+      "description": "A slice every half note.",
+      "type": "string"
+    },
+    {
+      "const": "quarter",
+      "description": "A slice every quarter note.",
+      "type": "string"
+    },
+    {
+      "const": "eighth",
+      "description": "A slice every eighth note.",
+      "type": "string"
+    },
+    {
+      "const": "sixteenth",
+      "description": "A slice every sixteenth note: the dialog's default (R2).",
+      "type": "string"
+    },
+    {
+      "const": "thirty_second",
+      "description": "A slice every thirty-second note.",
+      "type": "string"
+    },
+    {
+      "const": "transients",
+      "description": "A slice at each of the clip's file's transients inside the region.",
+      "type": "string"
+    },
+    {
+      "const": "warp_markers",
+      "description": "A slice at each of the clip's warp markers inside the region.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `SliceDialogStatus`
+
+The slicing dialog's state, as `clip.open_slice_dialog` returns it and the window draws it (R1, R2).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean | yes | Whether the dialog is open. |
+| `clip` | [`ClipId`](#clipid) or null | no | The clip it would slice, if one is chosen. |
+| `presets` | array of string | no | The Slicing Preset chooser's entries, in order: Beatlayer's factory presets, then the user's presets in `Defaults/Slicing/` (R11). |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The slicing dialog's state, as `clip.open_slice_dialog` returns it and the window draws it (R1, R2).",
+  "properties": {
+    "clip": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClipId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The clip it would slice, if one is chosen."
+    },
+    "open": {
+      "description": "Whether the dialog is open.",
+      "type": "boolean"
+    },
+    "presets": {
+      "description": "The Slicing Preset chooser's entries, in order: Beatlayer's factory presets, then the user's presets in `Defaults/Slicing/` (R11).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "open"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `SliceResult`
+
+What `clip.slice_to_midi_track` made (R13).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](#trackid) | yes | The new MIDI track, directly after the clip's track (R7). |
+| `clip` | [`ClipId`](#clipid) | yes | The MIDI clip on it, at the audio clip's place (R9). |
+| `slices` | integer, at least 0 | yes | How many slices it made. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `clip.slice_to_midi_track` made (R13).",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The MIDI clip on it, at the audio clip's place (R9)."
+    },
+    "slices": {
+      "description": "How many slices it made.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "track": {
+      "$ref": "#/$defs/TrackId",
+      "description": "The new MIDI track, directly after the clip's track (R7)."
+    }
+  },
+  "required": [
+    "track",
+    "clip",
+    "slices"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `SlotGroup`
 
 The parameters of a device's sample slots: slot `k`'s copy of a parameter is the first slot's number plus `k` times `stride` (WP-5.17).

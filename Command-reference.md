@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-542 commands in 37 areas.
+545 commands in 37 areas.
 
 ## Permission classes
 
@@ -150,6 +150,7 @@ Each command has:
 | [`chain.set_solo`](Command-reference-commands#chainset_solo) | Solo Chain | `edit` |  |  |
 | [`chain.set_zone`](Command-reference-commands#chainset_zone) | Change Chain Zone | `edit` |  |  |
 | [`chain.solo`](Command-reference-commands#chainsolo) | Solo Chain | `edit` | `S` | `S` |
+| [`clip.close_slice_dialog`](Command-reference-commands#clipclose_slice_dialog) | Close Slice to New MIDI Track | `read` |  |  |
 | [`clip.create`](Command-reference-commands#clipcreate) | Create Clip | `edit` |  |  |
 | [`clip.create_in_slot`](Command-reference-commands#clipcreate_in_slot) | Create Clip in Slot | `edit` |  |  |
 | [`clip.crop`](Command-reference-commands#clipcrop) | Crop Clip | `edit` | `Cmd+Shift+J`; `Cmd+Shift+J` | `Ctrl+Shift+J`; `Ctrl+Shift+J` |
@@ -170,6 +171,7 @@ Each command has:
 | [`clip.move_to_slot`](Command-reference-commands#clipmove_to_slot) | Move Clip to Slot | `edit` |  |  |
 | [`clip.move_transient`](Command-reference-commands#clipmove_transient) | Move Transient | `edit` |  |  |
 | [`clip.move_warp_markers`](Command-reference-commands#clipmove_warp_markers) | Move Warp Markers | `edit` |  |  |
+| [`clip.open_slice_dialog`](Command-reference-commands#clipopen_slice_dialog) | Slice to New MIDI Track | `read` |  |  |
 | [`clip.quantize_audio`](Command-reference-commands#clipquantize_audio) | Quantize | `edit` | `Cmd+U` | `Ctrl+U` |
 | [`clip.rename`](Command-reference-commands#cliprename) | Rename Clip | `edit` | `Cmd+R` | `Ctrl+R` |
 | [`clip.reset_transients`](Command-reference-commands#clipreset_transients) | Reset Transients | `edit` |  |  |
@@ -202,6 +204,7 @@ Each command has:
 | [`clip.set_warp_mode`](Command-reference-commands#clipset_warp_mode) | Set Warp Mode | `edit` |  |  |
 | [`clip.set_warp_settings`](Command-reference-commands#clipset_warp_settings) | Set Warp Settings | `edit` |  |  |
 | [`clip.shift_warp_marker`](Command-reference-commands#clipshift_warp_marker) | Shift Warp Marker | `edit` |  |  |
+| [`clip.slice_to_midi_track`](Command-reference-commands#clipslice_to_midi_track) | Slice to New MIDI Track | `edit` |  |  |
 | [`clip.slide_contents`](Command-reference-commands#clipslide_contents) | Slide Clip Contents | `edit` | `Shift+Option+drag` | `Shift+Alt+drag` |
 | [`clip.stretch`](Command-reference-commands#clipstretch) | Stretch Clip | `edit` | `Shift+drag the clip title bar` | `Shift+drag the clip title bar` |
 | [`clip.transients`](Command-reference-commands#cliptransients) | Clip Transients | `read` |  |  |
@@ -691,6 +694,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.set_warp_mode`](Command-reference-commands#clipset_warp_mode) | the query tool's `clip` | `data.audio.warp_mode` |
 | [`clip.set_warp_settings`](Command-reference-commands#clipset_warp_settings) | the query tool's `clip` | `data.audio.warp_settings` |
 | [`clip.shift_warp_marker`](Command-reference-commands#clipshift_warp_marker) | the query tool's `clip` | `data.audio.warp_markers` |
+| [`clip.slice_to_midi_track`](Command-reference-commands#clipslice_to_midi_track) | the query tool's `song` | `tracks` |
 | [`clip.slide_contents`](Command-reference-commands#clipslide_contents) | the query tool's `clip` | `data.audio.start` |
 | [`clip.stretch`](Command-reference-commands#clipstretch) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.trim_start`](Command-reference-commands#cliptrim_start) | the query tool's `clip` | `offset` |
