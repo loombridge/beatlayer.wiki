@@ -8564,6 +8564,7 @@ File & Folder's settings in `settings.state`.
 |---|---|---|---|
 | `temporary_folder` | string | yes | The Temporary Folder in use: the setting, or the default. |
 | `sample_editor` | string | yes | The sample editor the Edit button in the Clip View's Audio Utilities panel opens a clip's file in: its path, empty when none is named. |
+| `save_continuously` | boolean | yes | Save Continuously: whether every finished edit of a set that has a file is saved within a second, as `settings.set_continuous_save` sets it. |
 
 <details><summary>JSON Schema</summary>
 
@@ -8575,6 +8576,10 @@ File & Folder's settings in `settings.state`.
       "description": "The sample editor the Edit button in the Clip View's Audio Utilities panel opens a clip's file in: its path, empty when none is named.",
       "type": "string"
     },
+    "save_continuously": {
+      "description": "Save Continuously: whether every finished edit of a set that has a file is saved within a second, as `settings.set_continuous_save` sets it.",
+      "type": "boolean"
+    },
     "temporary_folder": {
       "description": "The Temporary Folder in use: the setting, or the default.",
       "type": "string"
@@ -8582,7 +8587,8 @@ File & Folder's settings in `settings.state`.
   },
   "required": [
     "temporary_folder",
-    "sample_editor"
+    "sample_editor",
+    "save_continuously"
   ],
   "type": "object"
 }
@@ -17427,6 +17433,34 @@ What `set.recover` returns.
     "path",
     "name",
     "edits"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `RecoveryPrompt`
+
+What `set.later_recovery` returns: the recovery prompt's state.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean | yes | Whether the prompt is still open. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `set.later_recovery` returns: the recovery prompt's state.",
+  "properties": {
+    "open": {
+      "description": "Whether the prompt is still open.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "open"
   ],
   "type": "object"
 }

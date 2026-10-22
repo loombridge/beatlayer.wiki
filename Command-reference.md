@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-671 commands in 42 areas.
+672 commands in 42 areas.
 
 ## Permission classes
 
@@ -572,6 +572,7 @@ Each command has:
 | [`set.discard_recovery`](Command-reference-commands#setdiscard_recovery) | Discard Recovery | `destructive` |  |  |
 | [`set.import_dawproject`](Command-reference-commands#setimport_dawproject) | Import DAWproject File | `external` |  |  |
 | [`set.import_report`](Command-reference-commands#setimport_report) | DAWproject Import Report | `read` |  |  |
+| [`set.later_recovery`](Command-reference-commands#setlater_recovery) | Later Recovery | `read` |  |  |
 | [`set.list_recoverable`](Command-reference-commands#setlist_recoverable) | List Recoverable Sets | `read` |  |  |
 | [`set.new`](Command-reference-commands#setnew) | New Beatlayer Set | `destructive` | `Cmd+N` | `Ctrl+N` |
 | [`set.open`](Command-reference-commands#setopen) | Open Beatlayer Set... | `external` | `Cmd+O` | `Ctrl+O` |
@@ -1056,6 +1057,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_brightness`](Command-reference-commands#settingsset_brightness) | `settings.state` | `theme_colors.brightness` |
 | [`settings.set_color_hue`](Command-reference-commands#settingsset_color_hue) | `settings.state` | `theme_colors.color_hue` |
 | [`settings.set_color_intensity`](Command-reference-commands#settingsset_color_intensity) | `settings.state` | `theme_colors.color_intensity` |
+| [`settings.set_continuous_save`](Command-reference-commands#settingsset_continuous_save) | `settings.state` | `file_folder.save_continuously` |
 | [`settings.set_create_fades_on_clip_edges`](Command-reference-commands#settingsset_create_fades_on_clip_edges) | `settings.state` | `create_fades_on_clip_edges` |
 | [`settings.set_default_launch_mode`](Command-reference-commands#settingsset_default_launch_mode) | `settings.state` | `launch.default_mode` |
 | [`settings.set_default_launch_quantization`](Command-reference-commands#settingsset_default_launch_quantization) | `settings.state` | `launch.default_quantization` |
@@ -1174,7 +1176,6 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`set.save_as_default`](Command-reference-commands#setsave_as_default) | writes a file outside the set; the set doesn't change |
 | [`set.save_as_template`](Command-reference-commands#setsave_as_template) | writes a file outside the set; the set doesn't change |
 | [`set.save_copy`](Command-reference-commands#setsave_copy) | writes a file outside the set; the set doesn't change |
-| [`settings.set_continuous_save`](Command-reference-commands#settingsset_continuous_save) | the app doesn't host the autosave service yet, so no read command reports Save Continuously; the command's own result does |
 
 ## Types
 
