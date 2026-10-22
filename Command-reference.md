@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-599 commands in 40 areas.
+602 commands in 40 areas.
 
 ## Permission classes
 
@@ -71,8 +71,11 @@ Each command has:
 | [`arrangement.set_insert_marker`](Command-reference-commands#arrangementset_insert_marker) | Set Insert Marker | `read` |  |  |
 | [`arrangement.set_track_height`](Command-reference-commands#arrangementset_track_height) | Set Track Height | `read` |  |  |
 | [`arrangement.show_automation`](Command-reference-commands#arrangementshow_automation) | Show Automation | `read` |  |  |
+| [`arrangement.show_in_out`](Command-reference-commands#arrangementshow_in_out) | Arrangement Track Controls In/Out | `read` |  |  |
 | [`arrangement.show_range`](Command-reference-commands#arrangementshow_range) | Show Time Range | `read` |  |  |
+| [`arrangement.show_return_tracks`](Command-reference-commands#arrangementshow_return_tracks) | Arrangement Track Controls Return Tracks | `read` |  |  |
 | [`arrangement.show_track`](Command-reference-commands#arrangementshow_track) | Show Track | `read` |  |  |
+| [`arrangement.show_volume`](Command-reference-commands#arrangementshow_volume) | Arrangement Track Controls Volume | `read` |  |  |
 | [`arrangement.snap_to_grid`](Command-reference-commands#arrangementsnap_to_grid) | Snap to Grid | `read` | `Cmd+4` | `Ctrl+4` |
 | [`arrangement.split`](Command-reference-commands#arrangementsplit) | Split | `edit` | `Cmd+E` | `Ctrl+E` |
 | [`arrangement.state`](Command-reference-commands#arrangementstate) | Arrangement View State | `read` |  |  |

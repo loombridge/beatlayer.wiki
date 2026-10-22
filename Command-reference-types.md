@@ -410,6 +410,9 @@ What the Arrangement View shows: every view command returns it.
 | `zoom_back_steps` | integer, at least 0 | yes | How many views `arrangement.zoom_back` can go back to. |
 | `automation_mode` | boolean | yes | Whether Automation Mode is on: each track shows its automation lane under its lane, with the device and parameter choosers. |
 | `automation_arm` | boolean | yes | Whether Automation Arm is on: while Arrangement Record runs, moving a control writes its values into the parameter's envelope. |
+| `show_in_out` | boolean | yes | Whether the track headers show their In/Out column. |
+| `show_volume` | boolean | yes | Whether the track headers show their volume, pan, and sends. |
+| `show_return_tracks` | boolean | yes | Whether the return tracks' rows show in the lanes. |
 | `automation_lanes` | array of [`AutomationLane`](#automationlane) | no | The parameter each track's automation lane shows, for the tracks whose lane isn't showing the default (their volume): the choosers' choice. `target` `null` means the lane draws no envelope. |
 
 <details><summary>JSON Schema</summary>
@@ -488,6 +491,18 @@ What the Arrangement View shows: every view command returns it.
       },
       "type": "array"
     },
+    "show_in_out": {
+      "description": "Whether the track headers show their In/Out column.",
+      "type": "boolean"
+    },
+    "show_return_tracks": {
+      "description": "Whether the return tracks' rows show in the lanes.",
+      "type": "boolean"
+    },
+    "show_volume": {
+      "description": "Whether the track headers show their volume, pan, and sends.",
+      "type": "boolean"
+    },
     "ticks_per_point": {
       "description": "The zoom: ticks of song time per point of screen.",
       "format": "double",
@@ -540,7 +555,10 @@ What the Arrangement View shows: every view command returns it.
     "folded_tracks",
     "zoom_back_steps",
     "automation_mode",
-    "automation_arm"
+    "automation_arm",
+    "show_in_out",
+    "show_volume",
+    "show_return_tracks"
   ],
   "type": "object"
 }

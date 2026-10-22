@@ -825,6 +825,22 @@ Arguments:
 
 Result: [`ArrangementState`](#arrangementstate).
 
+#### `arrangement.show_in_out`
+
+**Arrangement Track Controls In/Out**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Shows or hides the Arrangement's track headers' In/Out column (the input and output routing and monitoring), as View > Arrangement Track Controls > In/Out does. Switches unless `on` says which. Changes only the view; the mixers' own In/Out section is a switch of its own.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
 #### `arrangement.show_range`
 
 **Show Time Range**. Permission: `read`. Contexts: `global`, `arrangement`.
@@ -842,6 +858,22 @@ Arguments:
 
 Result: [`ArrangementState`](#arrangementstate).
 
+#### `arrangement.show_return_tracks`
+
+**Arrangement Track Controls Return Tracks**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Shows or hides the return tracks' rows in the Arrangement's lanes, as View > Arrangement Track Controls > Return Tracks does. Switches unless `on` says which. Changes only the view; the returns play as before, and the mixers' own Return Tracks section is a switch of its own.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
 #### `arrangement.show_track`
 
 **Show Track**. Permission: `read`. Contexts: `global`, `arrangement`.
@@ -855,6 +887,22 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track to bring into view. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.show_volume`
+
+**Arrangement Track Controls Volume**. Permission: `read`. Contexts: `global`, `arrangement`.
+
+Shows or hides the Arrangement's track headers' volume, pan, and sends, as View > Arrangement Track Controls > Volume does. Switches unless `on` says which. Changes only the view; the mixers' own sections are switches of their own.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | On or off. Left out, the switch toggles. |
 
 Result: [`ArrangementState`](#arrangementstate).
 
