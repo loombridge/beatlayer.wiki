@@ -5490,6 +5490,101 @@ Arguments: none (send `{}`).
 
 Result: [`RealtimeStatus`](Command-reference-types#realtimestatus).
 
+### Area `file_manager`
+
+#### `file_manager.delete_unused`
+
+**Delete Unused Files**. Permission: `destructive`. Contexts: `global`.
+
+Moves the files at `paths`, which the Unused Files section lists, to the system's trash. Nothing is erased outright, but a file another project uses breaks that project, so the files are collected first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `paths` | array of string | yes | The files to move to the trash, by their paths. |
+
+Result: [`DeletedFiles`](Command-reference-types#deletedfiles).
+
+#### `file_manager.edit_file`
+
+**Edit File**. Permission: `external`. Contexts: `global`.
+
+Opens the file the row with `hash` names in the external sample editor, as the row's Edit button does: the editor the File & Folder page's Sample Editor row names, or that page itself when it names none. The file's content is checked when Beatlayer comes to the front again: if it has changed, every clip of the set that played the old file plays the new one, in one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `hash` | string | yes | The file to edit, by its content hash, as the row shows it. |
+
+Result: [`EditedFile`](Command-reference-types#editedfile).
+
+#### `file_manager.hot_swap`
+
+**Hot-Swap File**. Permission: `edit`. Contexts: `global`.
+
+Arms the browser to replace the file the row with `hash` names, as the row's Hot-Swap button does: the browser opens at the file's folder, and choosing a file there replaces the armed one, as `file_manager.replace_file` does. The browser stays armed, so another file can be chosen.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `hash` | string | yes | The file to replace, by its content hash, as the row shows it. |
+
+Result: [`ReplacedFile`](Command-reference-types#replacedfile).
+
+#### `file_manager.replace_file`
+
+**Replace File**. Permission: `edit`. Contexts: `global`.
+
+Replaces the file the row with `hash` names with the file at `path`, as dropping a file from the browser on the row does: every clip and device that used the file uses the new one, in one undo step, each keeping its warp markers only if the new file is exactly as long as the old one. A missing file is relinked to the file given, whatever its content.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `hash` | string | yes | The file to replace, by its content hash, as the row shows it. |
+| `path` | string | yes | The file to use instead. |
+
+Result: [`ReplacedFile`](Command-reference-types#replacedfile).
+
+#### `file_manager.set_search_folder`
+
+**Search Folder**. Permission: `read`. Contexts: `global`.
+
+The folder the Automatic Search's Search Folder names, as the Set Folder… button does: the search covers it and its subfolders. `folder` names the folder; left out, the app asks the person for one. The folder is view state: it isn't saved with the set and it isn't an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `folder` | string or null | no | The folder the Automatic Search's Search Folder names. Left out, the app asks the person for one. |
+
+Result: [`FileManagerState`](Command-reference-types#filemanagerstate).
+
+#### `file_manager.state`
+
+**File Manager State**. Permission: `external`. Contexts: `global`.
+
+What the File Manager lists: the files the set uses with their locations and what uses them, the missing files, the files used from outside the project grouped by where they are, the files in the project that nothing uses, and the Automatic Search's switches with the candidates its last search found. It is `external` because it lists files outside the project.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`FileManagerState`](Command-reference-types#filemanagerstate).
+
 ### Area `focus`
 
 #### `focus.arrangement`
@@ -8546,15 +8641,32 @@ Result: [`LaunchSettings`](Command-reference-types#launchsettings).
 
 ### Area `set`
 
-#### `set.collect_all_and_save`
+#### `set.backups`
 
-**Collect All and Save**. Permission: `external`. Contexts: `global`.
+**Beatlayer Set Backups**. Permission: `read`. Contexts: `global`.
 
-Copies every file the open set uses that lives outside its project folder into the project's `Samples/Imported` folder, re-points the set's media table at the copies, and saves the set, as File ▸ Collect All and Save does in Live, so the set no longer depends on files elsewhere. Fails if the set has never been saved; use `set.save_as` to give it a project folder first. The result's `files` is how many files were copied.
+The open set's backups, in the project folder's `Backup` folder, newest first, each with the time it was made in local time. The list is empty when the set has no backups.
 
 Default keys: none.
 
 Arguments: none (send `{}`).
+
+Result: [`Backups`](Command-reference-types#backups).
+
+#### `set.collect_all_and_save`
+
+**Collect All and Save**. Permission: `external`. Contexts: `global`.
+
+Copies the files the open set uses that live outside its project folder into the project's `Samples/Imported` folder, re-points the set's media table at the copies, and saves the set, as File ▸ Collect All and Save does in Live, so the set no longer depends on files elsewhere. `groups` chooses which places to collect from: "other-project", "user-library" and "elsewhere"; all of them when none are given. Fails if the set has never been saved; use `set.save_as` to give it a project folder first. The result's `files` is how many files were copied.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `groups` | array of [`ExternalGroup`](Command-reference-types#externalgroup) | no | The groups to collect from: "other-project", "user-library" or "elsewhere". All of them when none are given. |
+| `project` | string or null | no | The project folder to collect for, when it isn't the open set's: every set in it is rewritten, each keeping the version it replaces in its project's `Backup` folder (R16). |
 
 Result: [`FileReport`](Command-reference-types#filereport).
 
@@ -8634,6 +8746,22 @@ Arguments:
 
 Result: [`SetResult`](Command-reference-types#setresult).
 
+#### `set.open_backup`
+
+**Open Beatlayer Set Backup**. Permission: `external`. Contexts: `global`.
+
+Opens the backup at `path` as the set itself, as File ▸ Open Beatlayer Set Backups does: the set keeps its own file and name, its song is the backup's, and it opens unsaved with an empty undo history, so `set.save` makes the backup the set's current version. Refuses while the set has unsaved changes, as `set.open` does.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The backup to open, by its path. |
+
+Result: [`SetResult`](Command-reference-types#setresult).
+
 #### `set.recover`
 
 **Recover Set**. Permission: `destructive`. Contexts: `global`.
@@ -8654,7 +8782,7 @@ Result: [`RecoveredSet`](Command-reference-types#recoveredset).
 
 **Relink Missing Files**. Permission: `external`. Contexts: `global`.
 
-Searches for the files the open set uses that are missing or changed, and relinks each one to the first file found with the same content, as Live's automatic search does. The search covers the set's project folder, the User Library, the folders the files were last in, and any `folders` given, each with its subfolders. The result's `files` is how many files were relinked. It also runs by itself when a set is opened.
+Searches for the files the open set uses that are missing or changed, and relinks each one to the file found with the same content, as Live's automatic search does. The search covers the set's project folder, the User Library, the folders the files were last in, and any `folders` given, each with its subfolders; `project` and `library` switch the first two off, and `folder` names the folder the Automatic Search's Search Folder chooses. A file with one candidate is relinked to it; a file with several keeps its row, and the candidates are in the result's `candidates`, so the person chooses. The result's `files` is how many files were relinked. It also runs by itself when a set is opened.
 
 Default keys: none.
 
@@ -8662,7 +8790,10 @@ Arguments:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
+| `folder` | string or null | no | The folder the Automatic Search's Search Folder names. |
 | `folders` | array of string | no | Folders to search, each with its subfolders, absolute or relative to the app's working directory. May be empty. |
+| `library` | boolean or null | no | Whether the User Library is searched. On unless asked otherwise. |
+| `project` | boolean or null | no | Whether the set's project folder is searched. On unless asked otherwise. |
 
 Result: [`FileReport`](Command-reference-types#filereport).
 
@@ -8733,6 +8864,22 @@ Arguments:
 | `name` | string or null | no | The template's name, without the `.blset` extension; left out uses the open set's name. |
 
 Result: [`SetResult`](Command-reference-types#setresult).
+
+#### `set.save_copy`
+
+**Save a Copy...**. Permission: `external`. Contexts: `global`.
+
+Saves a copy of the open set at `path`, as File ▸ Save a Copy... does: in the folder when it is a project folder, otherwise in a new "<name> Project" folder. The copy names the same media files. The open set keeps its file, its name, its undo history and whether it has unsaved changes.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | Where to save the copy, as a save dialog gives it: a folder and the set's name, such as `/Music/Tango.blset`. |
+
+Result: [`SavedCopy`](Command-reference-types#savedcopy).
 
 ### Area `settings`
 
@@ -10188,6 +10335,24 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.toggle_file_manager`
+
+**File Manager**. Permission: `read`. Contexts: `global`.
+
+Shows the File Manager in the detail area's place, or hides it, as File ▸ Manage Files and View ▸ File Manager do. `view` chooses which files it lists: "set" for the open set's, "project" for a project folder's, "user-library" for the User Library's. `project` names the project folder Manage Project works on, when it isn't the open set's. The File Manager's state is view state: it isn't saved in the set and it isn't an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean or null | no | Whether it shows (`true`) or hides (`false`). Left out, it shows when it is hidden and hides when it shows. |
+| `project` | string or null | no | The project folder Manage Project shows, when it isn't the open set's. |
+| `view` | [`Scope`](Command-reference-types#scope) or null | no | Which files the File Manager shows: "set", "project" or "user-library". Left out, it keeps the view it shows. |
+
+Result: [`FileManagerState`](Command-reference-types#filemanagerstate).
 
 #### `view.toggle_info_view`
 

@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-587 commands in 39 areas.
+597 commands in 40 areas.
 
 ## Permission classes
 
@@ -332,6 +332,12 @@ Each command has:
 | [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | Restart Real-time Rendering | `edit` |  |  |
 | [`export.realtime.skip`](Command-reference-commands#exportrealtimeskip) | Skip Real-time Rendering Wait | `edit` |  |  |
 | [`export.realtime.status`](Command-reference-commands#exportrealtimestatus) | Real-time Rendering Status | `read` |  |  |
+| [`file_manager.delete_unused`](Command-reference-commands#file_managerdelete_unused) | Delete Unused Files | `destructive` |  |  |
+| [`file_manager.edit_file`](Command-reference-commands#file_manageredit_file) | Edit File | `external` |  |  |
+| [`file_manager.hot_swap`](Command-reference-commands#file_managerhot_swap) | Hot-Swap File | `edit` |  |  |
+| [`file_manager.replace_file`](Command-reference-commands#file_managerreplace_file) | Replace File | `edit` |  |  |
+| [`file_manager.set_search_folder`](Command-reference-commands#file_managerset_search_folder) | Search Folder | `read` |  |  |
+| [`file_manager.state`](Command-reference-commands#file_managerstate) | File Manager State | `external` |  |  |
 | [`focus.arrangement`](Command-reference-commands#focusarrangement) | Arrangement View | `read` | `Option+2` | `Alt+2` |
 | [`focus.browser`](Command-reference-commands#focusbrowser) | Browser | `read` | `Option+5` | `Alt+5` |
 | [`focus.control_bar`](Command-reference-commands#focuscontrol_bar) | Control Bar | `read` | `Option+0` | `Alt+0` |
@@ -507,18 +513,21 @@ Each command has:
 | [`session.stop_track`](Command-reference-commands#sessionstop_track) | Stop Track | `read` |  |  |
 | [`session.toggle_follow_actions`](Command-reference-commands#sessiontoggle_follow_actions) | Toggle Follow Actions | `edit` | `Shift+Enter` | `Shift+Enter` |
 | [`session.triplet_quantization`](Command-reference-commands#sessiontriplet_quantization) | Triplet Launch Quantization | `read` | `Cmd+3` | `Ctrl+3` |
+| [`set.backups`](Command-reference-commands#setbackups) | Beatlayer Set Backups | `read` |  |  |
 | [`set.collect_all_and_save`](Command-reference-commands#setcollect_all_and_save) | Collect All and Save | `external` |  |  |
 | [`set.discard_changes`](Command-reference-commands#setdiscard_changes) | Don't Save | `destructive` |  |  |
 | [`set.discard_recovery`](Command-reference-commands#setdiscard_recovery) | Discard Recovery | `destructive` |  |  |
 | [`set.list_recoverable`](Command-reference-commands#setlist_recoverable) | List Recoverable Sets | `read` |  |  |
 | [`set.new`](Command-reference-commands#setnew) | New Beatlayer Set | `destructive` | `Cmd+N` | `Ctrl+N` |
 | [`set.open`](Command-reference-commands#setopen) | Open Beatlayer Set... | `external` | `Cmd+O` | `Ctrl+O` |
+| [`set.open_backup`](Command-reference-commands#setopen_backup) | Open Beatlayer Set Backup | `external` |  |  |
 | [`set.recover`](Command-reference-commands#setrecover) | Recover Set | `destructive` |  |  |
 | [`set.relink_missing`](Command-reference-commands#setrelink_missing) | Relink Missing Files | `external` |  |  |
 | [`set.save`](Command-reference-commands#setsave) | Save Beatlayer Set | `destructive` | `Cmd+S` | `Ctrl+S` |
 | [`set.save_as`](Command-reference-commands#setsave_as) | Save Beatlayer Set As... | `external` | `Cmd+Shift+S` | `Ctrl+Shift+S` |
 | [`set.save_as_default`](Command-reference-commands#setsave_as_default) | Save Beatlayer Set As Default Set... | `destructive` |  |  |
 | [`set.save_as_template`](Command-reference-commands#setsave_as_template) | Save Beatlayer Set As Template... | `destructive` |  |  |
+| [`set.save_copy`](Command-reference-commands#setsave_copy) | Save a Copy... | `external` |  |  |
 | [`settings.next_page`](Command-reference-commands#settingsnext_page) | Next Settings Page | `read` | `Option+Tab` | `Ctrl+Tab` |
 | [`settings.previous_page`](Command-reference-commands#settingsprevious_page) | Previous Settings Page | `read` | `Option+Shift+Tab` | `Ctrl+Shift+Tab` |
 | [`settings.set_auto_hide_plug_in_windows`](Command-reference-commands#settingsset_auto_hide_plug_in_windows) | Auto-Hide Plug-In Windows | `edit` |  |  |
@@ -607,6 +616,7 @@ Each command has:
 | [`view.toggle_assistant`](Command-reference-commands#viewtoggle_assistant) | Assistant | `read` |  |  |
 | [`view.toggle_browser`](Command-reference-commands#viewtoggle_browser) | Browser | `read` | `Cmd+Option+B`, `Cmd+Option+5`; `Cmd+Option+B` | `Ctrl+Alt+B`, `Ctrl+Alt+5`; `Ctrl+Alt+B` |
 | [`view.toggle_clip_view`](Command-reference-commands#viewtoggle_clip_view) | Clip View | `read` | `Cmd+Option+3` | `Ctrl+Alt+3` |
+| [`view.toggle_file_manager`](Command-reference-commands#viewtoggle_file_manager) | File Manager | `read` |  |  |
 | [`view.toggle_info_view`](Command-reference-commands#viewtoggle_info_view) | Info | `read` | `Shift+Slash` | `Shift+Slash` |
 | [`view.toggle_plug_in_windows`](Command-reference-commands#viewtoggle_plug_in_windows) | Plug-In Windows | `read` | `Cmd+Option+P` | `Ctrl+Alt+P` |
 | [`view.toggle_plugin_list`](Command-reference-commands#viewtoggle_plugin_list) | Plug-In List | `read` |  |  |
@@ -830,6 +840,8 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`export.realtime.cancel`](Command-reference-commands#exportrealtimecancel) | `export.realtime.status` | `phase` |
 | [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | `export.realtime.status` | `phase` |
 | [`export.realtime.skip`](Command-reference-commands#exportrealtimeskip) | `export.realtime.status` | `phase` |
+| [`file_manager.edit_file`](Command-reference-commands#file_manageredit_file) | the query tool's `clip` | `data.audio.media` |
+| [`file_manager.replace_file`](Command-reference-commands#file_managerreplace_file) | the query tool's `clip` | `data.audio.media` |
 | [`keymap.bind`](Command-reference-commands#keymapbind) | `keymap.state` | `shortcuts` |
 | [`keymap.reset`](Command-reference-commands#keymapreset) | `keymap.state` | `shortcuts` |
 | [`keymap.unbind`](Command-reference-commands#keymapunbind) | `keymap.state` | `shortcuts` |
@@ -941,6 +953,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`set.discard_changes`](Command-reference-commands#setdiscard_changes) | the query tool's `song` | `set.unsaved_changes` |
 | [`set.new`](Command-reference-commands#setnew) | the query tool's `song` | `set.name` |
 | [`set.open`](Command-reference-commands#setopen) | the query tool's `song` | `set.path` |
+| [`set.open_backup`](Command-reference-commands#setopen_backup) | the query tool's `song` | `set.unsaved_changes` |
 | [`set.recover`](Command-reference-commands#setrecover) | the query tool's `song` | `set.path` |
 | [`set.save`](Command-reference-commands#setsave) | the query tool's `song` | `set.unsaved_changes` |
 | [`set.save_as`](Command-reference-commands#setsave_as) | the query tool's `song` | `set.path` |
@@ -1031,6 +1044,9 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.save_default_preset`](Command-reference-commands#devicesave_default_preset) | writes a file outside the set; the set doesn't change |
 | [`device.save_preset`](Command-reference-commands#devicesave_preset) | writes a file outside the set; the set doesn't change |
 | [`export.audio`](Command-reference-commands#exportaudio) | writes a file outside the set; the set doesn't change |
+| [`file_manager.delete_unused`](Command-reference-commands#file_managerdelete_unused) | moves files outside the set to the trash; the set doesn't change |
+| [`file_manager.hot_swap`](Command-reference-commands#file_managerhot_swap) | the File Manager's state is read with `file_manager.state`, which is `external` because it lists files outside the project |
+| [`file_manager.state`](Command-reference-commands#file_managerstate) | a query of its own: it reads the File Manager, and is `external` for the files it lists |
 | [`midi.export_clip`](Command-reference-commands#midiexport_clip) | writes a file outside the set; the set doesn't change |
 | [`pad.save_default`](Command-reference-commands#padsave_default) | the default pad is the shell's, kept in memory and in the User Library, not in the set; the next `pad.drop` on an empty pad makes its chain from it |
 | [`plugin.export_list`](Command-reference-commands#pluginexport_list) | writes a file outside the set; the set doesn't change |
@@ -1038,6 +1054,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`set.relink_missing`](Command-reference-commands#setrelink_missing) | finds files outside the set; the clips that use them read their media |
 | [`set.save_as_default`](Command-reference-commands#setsave_as_default) | writes a file outside the set; the set doesn't change |
 | [`set.save_as_template`](Command-reference-commands#setsave_as_template) | writes a file outside the set; the set doesn't change |
+| [`set.save_copy`](Command-reference-commands#setsave_copy) | writes a file outside the set; the set doesn't change |
 | [`settings.set_continuous_save`](Command-reference-commands#settingsset_continuous_save) | the app doesn't host the autosave service yet, so no read command reports Save Continuously; the command's own result does |
 
 ## Types

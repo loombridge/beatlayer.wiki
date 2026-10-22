@@ -1998,6 +1998,77 @@ What `device.autosample_open` returns.
 
 </details>
 
+### `Backup`
+
+One of the open set's backups (R18).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | Where the backup is. |
+| `name` | string | yes | Its name, with its time in brackets. |
+| `time` | string | yes | When it was made, in local time. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One of the open set's backups (R18).",
+  "properties": {
+    "name": {
+      "description": "Its name, with its time in brackets.",
+      "type": "string"
+    },
+    "path": {
+      "description": "Where the backup is.",
+      "type": "string"
+    },
+    "time": {
+      "description": "When it was made, in local time.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path",
+    "name",
+    "time"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `Backups`
+
+What `set.backups` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `backups` | array of [`Backup`](#backup) | yes | The backups, newest first. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `set.backups` returns.",
+  "properties": {
+    "backups": {
+      "description": "The backups, newest first.",
+      "items": {
+        "$ref": "#/$defs/Backup"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "backups"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `BandResult`
 
 One octave band.
@@ -2525,6 +2596,49 @@ What the browser shows: most browser commands return it.
     "selected",
     "preview",
     "index"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `Candidate`
+
+A file a missing file could be relinked to (R14).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `hash` | string | yes | The missing file's content hash. |
+| `name` | string | yes | The candidate's name. |
+| `paths` | array of string | yes | Where the candidates are. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A file a missing file could be relinked to (R14).",
+  "properties": {
+    "hash": {
+      "description": "The missing file's content hash.",
+      "type": "string"
+    },
+    "name": {
+      "description": "The candidate's name.",
+      "type": "string"
+    },
+    "paths": {
+      "description": "Where the candidates are.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "hash",
+    "name",
+    "paths"
   ],
   "type": "object"
 }
@@ -4824,6 +4938,37 @@ One of:
 
 </details>
 
+### `DeletedFiles`
+
+What `file_manager.delete_unused` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `files` | array of string | yes | The files that were moved to the trash. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `file_manager.delete_unused` returns.",
+  "properties": {
+    "files": {
+      "description": "The files that were moved to the trash.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "files"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `Device`
 
 A device in a track's chain: a native instrument or effect, or a plug-in.
@@ -7086,6 +7231,52 @@ What an edit did, and what's selected afterwards.
 
 </details>
 
+### `EditedFile`
+
+What `file_manager.edit_file` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `hash` | string | yes | The file that was opened. |
+| `file` | string | yes | Its path. |
+| `editor` | string | yes | The editor it was opened in, or the Settings page that was opened instead, when the File & Folder page names no editor. |
+| `opened` | boolean | yes | Whether the editor was found and started. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `file_manager.edit_file` returns.",
+  "properties": {
+    "editor": {
+      "description": "The editor it was opened in, or the Settings page that was opened instead, when the File & Folder page names no editor.",
+      "type": "string"
+    },
+    "file": {
+      "description": "Its path.",
+      "type": "string"
+    },
+    "hash": {
+      "description": "The file that was opened.",
+      "type": "string"
+    },
+    "opened": {
+      "description": "Whether the editor was found and started.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "hash",
+    "file",
+    "editor",
+    "opened"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `EditedSample`
 
 What `clip.edit_sample` returns.
@@ -7504,6 +7695,102 @@ An external device's routing: `port` (MIDI To, the MIDI output port's name as th
 
 </details>
 
+### `ExternalFiles`
+
+A group of files outside the project (R15).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The group's name. |
+| `group` | [`ExternalGroup`](#externalgroup) | yes | Where the group's files are. |
+| `count` | integer, at least 0 | yes | How many files the group has. |
+| `size` | integer, at least 0 | yes | How big they are together, in bytes. |
+| `files` | array of [`FileRow`](#filerow) | yes | The files themselves. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A group of files outside the project (R15).",
+  "properties": {
+    "count": {
+      "description": "How many files the group has.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "files": {
+      "description": "The files themselves.",
+      "items": {
+        "$ref": "#/$defs/FileRow"
+      },
+      "type": "array"
+    },
+    "group": {
+      "$ref": "#/$defs/ExternalGroup",
+      "description": "Where the group's files are."
+    },
+    "name": {
+      "description": "The group's name.",
+      "type": "string"
+    },
+    "size": {
+      "description": "How big they are together, in bytes.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "group",
+    "count",
+    "size",
+    "files"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ExternalGroup`
+
+Where a file outside the project lives (R15): the groups the External Files section lists.
+
+One of:
+
+- `"other-project"`: In another project folder.
+- `"user-library"`: In the User Library.
+- `"elsewhere"`: Somewhere else.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Where a file outside the project lives (R15): the groups the External Files section lists.",
+  "oneOf": [
+    {
+      "const": "other-project",
+      "description": "In another project folder.",
+      "type": "string"
+    },
+    {
+      "const": "user-library",
+      "description": "In the User Library.",
+      "type": "string"
+    },
+    {
+      "const": "elsewhere",
+      "description": "Somewhere else.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `ExternalPort`
 
 An external device's MIDI To: `none` (No Output), or `port` with the MIDI output port's `name` as the MIDI settings list it.
@@ -7748,6 +8035,113 @@ File & Folder's settings in `settings.state`.
 
 </details>
 
+### `FileManagerState`
+
+What the File Manager shows (R10 to R17).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean | yes | Whether the File Manager shows. |
+| `scope` | [`Scope`](#scope) | yes | Which files it shows. |
+| `sections` | array of [`FileSection`](#filesection) | yes | The sections on screen, in order (R21). |
+| `files` | array of [`FileRow`](#filerow) | yes | The files the set uses (R11). |
+| `missing` | array of [`FileRow`](#filerow) | yes | The files that are missing (R13). |
+| `external` | array of [`ExternalFiles`](#externalfiles) | yes | The files used from outside the project (R15). |
+| `unused` | array of [`UnusedFiles`](#unusedfiles) | yes | The files in the project that nothing uses (R17). |
+| `search` | [`Search`](#search) | yes | The Automatic Search (R14). |
+| `packing` | boolean | yes | Whether the Packing section shows (R16). |
+| `hot_swap` | string or null | no | The file armed for hot-swapping, by its content hash, when a row's Hot-Swap button armed it (R11). |
+| `project` | string or null | no | The project folder it works on, when it has one. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the File Manager shows (R10 to R17).",
+  "properties": {
+    "external": {
+      "description": "The files used from outside the project (R15).",
+      "items": {
+        "$ref": "#/$defs/ExternalFiles"
+      },
+      "type": "array"
+    },
+    "files": {
+      "description": "The files the set uses (R11).",
+      "items": {
+        "$ref": "#/$defs/FileRow"
+      },
+      "type": "array"
+    },
+    "hot_swap": {
+      "description": "The file armed for hot-swapping, by its content hash, when a row's Hot-Swap button armed it (R11).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "missing": {
+      "description": "The files that are missing (R13).",
+      "items": {
+        "$ref": "#/$defs/FileRow"
+      },
+      "type": "array"
+    },
+    "open": {
+      "description": "Whether the File Manager shows.",
+      "type": "boolean"
+    },
+    "packing": {
+      "description": "Whether the Packing section shows (R16).",
+      "type": "boolean"
+    },
+    "project": {
+      "description": "The project folder it works on, when it has one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scope": {
+      "$ref": "#/$defs/Scope",
+      "description": "Which files it shows."
+    },
+    "search": {
+      "$ref": "#/$defs/Search",
+      "description": "The Automatic Search (R14)."
+    },
+    "sections": {
+      "description": "The sections on screen, in order (R21).",
+      "items": {
+        "$ref": "#/$defs/FileSection"
+      },
+      "type": "array"
+    },
+    "unused": {
+      "description": "The files in the project that nothing uses (R17).",
+      "items": {
+        "$ref": "#/$defs/UnusedFiles"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "open",
+    "scope",
+    "sections",
+    "files",
+    "missing",
+    "external",
+    "unused",
+    "search",
+    "packing"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `FileReport`
 
 What `set.collect_all_and_save` and `set.relink_missing` return.
@@ -7756,6 +8150,7 @@ What `set.collect_all_and_save` and `set.relink_missing` return.
 |---|---|---|---|
 | `path` | string or null | yes | The set's file, if it has one. |
 | `files` | integer, at least 0 | yes | The number of files the command copied (Collect All and Save) or relinked (automatic search). |
+| `candidates` | array of [`Candidate`](#candidate) | no | The files the search found for each missing file, when there was more than one candidate (R14). |
 
 <details><summary>JSON Schema</summary>
 
@@ -7763,6 +8158,13 @@ What `set.collect_all_and_save` and `set.relink_missing` return.
 {
   "description": "What `set.collect_all_and_save` and `set.relink_missing` return.",
   "properties": {
+    "candidates": {
+      "description": "The files the search found for each missing file, when there was more than one candidate (R14).",
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "type": "array"
+    },
     "files": {
       "description": "The number of files the command copied (Collect All and Save) or relinked (automatic search).",
       "format": "uint",
@@ -7780,6 +8182,105 @@ What `set.collect_all_and_save` and `set.relink_missing` return.
   "required": [
     "path",
     "files"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FileRow`
+
+A file the File Manager lists (R11).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `hash` | string | yes | The file's content hash, which names it. |
+| `name` | string | yes | Its name. |
+| `path` | string | yes | Where it is, or where it was. |
+| `size` | integer, at least 0 | yes | Its length in bytes. |
+| `location` | [`Location`](#location) | yes | Where it is (R11). |
+| `used_by` | array of string | yes | The clips and devices that use it (R11). |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A file the File Manager lists (R11).",
+  "properties": {
+    "hash": {
+      "description": "The file's content hash, which names it.",
+      "type": "string"
+    },
+    "location": {
+      "$ref": "#/$defs/Location",
+      "description": "Where it is (R11)."
+    },
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "path": {
+      "description": "Where it is, or where it was.",
+      "type": "string"
+    },
+    "size": {
+      "description": "Its length in bytes.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "used_by": {
+      "description": "The clips and devices that use it (R11).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "hash",
+    "name",
+    "path",
+    "size",
+    "location",
+    "used_by"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FileSection`
+
+A section of the File Manager (R21).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The section's name. |
+| `count` | integer, at least 0 | yes | How many rows it holds. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A section of the File Manager (R21).",
+  "properties": {
+    "count": {
+      "description": "How many rows it holds.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "name": {
+      "description": "The section's name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "count"
   ],
   "type": "object"
 }
@@ -10655,6 +11156,49 @@ What `device.load_sample` returns.
     "name"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `Location`
+
+Where a file is (R11).
+
+One of:
+
+- `"missing"`: The file isn't where it was, or holds other content now.
+- `"user-library"`: The file is in the User Library.
+- `"project"`: The file is in the project.
+- `"external"`: The file is somewhere else.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Where a file is (R11).",
+  "oneOf": [
+    {
+      "const": "missing",
+      "description": "The file isn't where it was, or holds other content now.",
+      "type": "string"
+    },
+    {
+      "const": "user-library",
+      "description": "The file is in the User Library.",
+      "type": "string"
+    },
+    {
+      "const": "project",
+      "description": "The file is in the project.",
+      "type": "string"
+    },
+    {
+      "const": "external",
+      "description": "The file is somewhere else.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
@@ -16134,6 +16678,48 @@ One of:
 
 </details>
 
+### `ReplacedFile`
+
+What `file_manager.replace_file` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `hash` | string | yes | The file that was replaced. |
+| `path` | string | yes | The file that is used now. |
+| `replaced` | integer, at least 0 | yes | How many clips and devices used it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `file_manager.replace_file` returns.",
+  "properties": {
+    "hash": {
+      "description": "The file that was replaced.",
+      "type": "string"
+    },
+    "path": {
+      "description": "The file that is used now.",
+      "type": "string"
+    },
+    "replaced": {
+      "description": "How many clips and devices used it.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "hash",
+    "path",
+    "replaced"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ReplacedSample`
 
 What `clip.replace_sample` returns.
@@ -16953,6 +17539,34 @@ One of:
 
 </details>
 
+### `SavedCopy`
+
+What `set.save_copy` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | Where the copy was written. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `set.save_copy` returns.",
+  "properties": {
+    "path": {
+      "description": "Where the copy was written.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `SavedDefaults`
 
 What `clip.save_default` and `clip.defaults` return.
@@ -17094,6 +17708,93 @@ Type: integer, at least 1.
   "format": "uint64",
   "minimum": 1,
   "type": "integer"
+}
+```
+
+</details>
+
+### `Scope`
+
+Which files the File Manager shows (R10).
+
+One of:
+
+- `"set"`: The open set's files.
+- `"project"`: A project folder's files.
+- `"user-library"`: The User Library's files.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Which files the File Manager shows (R10).",
+  "oneOf": [
+    {
+      "const": "set",
+      "description": "The open set's files.",
+      "type": "string"
+    },
+    {
+      "const": "project",
+      "description": "A project folder's files.",
+      "type": "string"
+    },
+    {
+      "const": "user-library",
+      "description": "The User Library's files.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `Search`
+
+The Automatic Search's switches and folder (R14).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `project` | boolean | yes | Whether the set's project folder is searched. |
+| `library` | boolean | yes | Whether the User Library is searched. |
+| `candidates` | array of [`Candidate`](#candidate) | no | The candidates the last search found, one list for each missing file. |
+| `folder` | string or null | no | The folder Search Folder names. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The Automatic Search's switches and folder (R14).",
+  "properties": {
+    "candidates": {
+      "description": "The candidates the last search found, one list for each missing file.",
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "type": "array"
+    },
+    "folder": {
+      "description": "The folder Search Folder names.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "library": {
+      "description": "Whether the User Library is searched.",
+      "type": "boolean"
+    },
+    "project": {
+      "description": "Whether the set's project folder is searched.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "project",
+    "library"
+  ],
+  "type": "object"
 }
 ```
 
@@ -20130,6 +20831,150 @@ What `device.ungroup` returns.
     "devices"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `UnusedFile`
+
+A file in the project that nothing uses (R17).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Its name. |
+| `path` | string | yes | Where it is. |
+| `size` | integer, at least 0 | yes | Its length in bytes. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A file in the project that nothing uses (R17).",
+  "properties": {
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "path": {
+      "description": "Where it is.",
+      "type": "string"
+    },
+    "size": {
+      "description": "Its length in bytes.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "path",
+    "size"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `UnusedFiles`
+
+A group of unused files (R17).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The group's name. |
+| `group` | [`UnusedKind`](#unusedkind) | yes | What kind of files the group holds. |
+| `count` | integer, at least 0 | yes | How many files the group has. |
+| `size` | integer, at least 0 | yes | How big they are together, in bytes. |
+| `files` | array of [`UnusedFile`](#unusedfile) | yes | The files themselves. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A group of unused files (R17).",
+  "properties": {
+    "count": {
+      "description": "How many files the group has.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "files": {
+      "description": "The files themselves.",
+      "items": {
+        "$ref": "#/$defs/UnusedFile"
+      },
+      "type": "array"
+    },
+    "group": {
+      "$ref": "#/$defs/UnusedKind",
+      "description": "What kind of files the group holds."
+    },
+    "name": {
+      "description": "The group's name.",
+      "type": "string"
+    },
+    "size": {
+      "description": "How big they are together, in bytes.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "group",
+    "count",
+    "size",
+    "files"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `UnusedKind`
+
+What kind of file an unused file is (R17): the groups the Unused Files section lists.
+
+One of:
+
+- `"recorded"`: Recorded into the project.
+- `"imported"`: Copied into the project.
+- `"processed"`: Written by an edit.
+- `"other"`: Anything else.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What kind of file an unused file is (R17): the groups the Unused Files section lists.",
+  "oneOf": [
+    {
+      "const": "recorded",
+      "description": "Recorded into the project.",
+      "type": "string"
+    },
+    {
+      "const": "imported",
+      "description": "Copied into the project.",
+      "type": "string"
+    },
+    {
+      "const": "processed",
+      "description": "Written by an edit.",
+      "type": "string"
+    },
+    {
+      "const": "other",
+      "description": "Anything else.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
