@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-672 commands in 42 areas.
+673 commands in 42 areas.
 
 ## Permission classes
 
@@ -590,6 +590,7 @@ Each command has:
 | [`settings.set_appearance`](Command-reference-commands#settingsset_appearance) | Appearance | `edit` |  |  |
 | [`settings.set_auto_hide_plug_in_windows`](Command-reference-commands#settingsset_auto_hide_plug_in_windows) | Auto-Hide Plug-In Windows | `edit` |  |  |
 | [`settings.set_auto_warp_long_samples`](Command-reference-commands#settingsset_auto_warp_long_samples) | Auto-Warp Long Samples | `edit` |  |  |
+| [`settings.set_automation_record_mode`](Command-reference-commands#settingsset_automation_record_mode) | Automation Record Mode | `edit` |  |  |
 | [`settings.set_brightness`](Command-reference-commands#settingsset_brightness) | Brightness | `edit` |  |  |
 | [`settings.set_color_hue`](Command-reference-commands#settingsset_color_hue) | Color Hue | `edit` |  |  |
 | [`settings.set_color_intensity`](Command-reference-commands#settingsset_color_intensity) | Color Intensity | `edit` |  |  |
@@ -1055,6 +1056,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_appearance`](Command-reference-commands#settingsset_appearance) | `settings.state` | `theme_colors.appearance` |
 | [`settings.set_auto_hide_plug_in_windows`](Command-reference-commands#settingsset_auto_hide_plug_in_windows) | `settings.state` | `auto_hide_plug_in_windows` |
 | [`settings.set_auto_warp_long_samples`](Command-reference-commands#settingsset_auto_warp_long_samples) | `settings.state` | `warp.auto_warp_long_samples` |
+| [`settings.set_automation_record_mode`](Command-reference-commands#settingsset_automation_record_mode) | `settings.state` | `automation_record_mode` |
 | [`settings.set_brightness`](Command-reference-commands#settingsset_brightness) | `settings.state` | `theme_colors.brightness` |
 | [`settings.set_color_hue`](Command-reference-commands#settingsset_color_hue) | `settings.state` | `theme_colors.color_hue` |
 | [`settings.set_color_intensity`](Command-reference-commands#settingsset_color_intensity) | `settings.state` | `theme_colors.color_intensity` |

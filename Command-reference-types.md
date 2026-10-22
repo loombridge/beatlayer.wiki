@@ -1684,6 +1684,43 @@ One track's automation lane and the parameter it shows, as `arrangement.show_aut
 
 </details>
 
+### `AutomationRecordMode`
+
+The mode an Arrangement recording writes its control moves in (the automation spec, R18): Touch, Live's; Latch; and Write (IMP-23). The names are Beatlayer's own.
+
+One of:
+
+- `"touch"`: Touch, Live's mode: a control writes its values while it is held.
+- `"latch"`: Latch: the last value a control was moved to holds until the recording stops.
+- `"write"`: Write: a control's envelope is written from where the recording started.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The mode an Arrangement recording writes its control moves in (the automation spec, R18): Touch, Live's; Latch; and Write (IMP-23). The names are Beatlayer's own.",
+  "oneOf": [
+    {
+      "const": "touch",
+      "description": "Touch, Live's mode: a control writes its values while it is held.",
+      "type": "string"
+    },
+    {
+      "const": "latch",
+      "description": "Latch: the last value a control was moved to holds until the recording stops.",
+      "type": "string"
+    },
+    {
+      "const": "write",
+      "description": "Write: a control's envelope is written from where the recording started.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `AutomationResult`
 
 What an automation editing command reports: what it changed in the set, and the selection afterwards.
@@ -19741,6 +19778,7 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
 | `warp` | [`WarpPrefs`](#warpprefs) | yes | Record, Warp & Launch: Loop/Warp Short Samples, Auto-Warp Long Samples and Default Warp Mode. |
 | `launch` | [`LaunchPrefs`](#launchprefs) | yes | Record, Warp & Launch: the Launch section, as the `settings.set_default_launch_*`, `settings.set_select_on_launch`, `settings.set_select_next_scene_on_launch` and `settings.set_start_recording_on_scene_launch` commands set it. |
 | `record_session_automation_in` | [`SessionAutomationTracks`](#sessionautomationtracks) | yes | Record, Warp & Launch: Record Session automation in, as `settings.set_record_session_automation_in` sets it. |
+| `automation_record_mode` | [`AutomationRecordMode`](#automationrecordmode) | yes | The mode an Arrangement recording writes control moves in, as `settings.set_automation_record_mode` sets it (the automation spec, R18). |
 | `file_folder` | [`FileFolderSettings`](#filefoldersettings) | yes | File & Folder: the Temporary Folder, as `settings.set_temporary_folder` sets it. |
 | `auto_hide_plug_in_windows` | boolean | yes | Plug-Ins: Auto-Hide Plug-In Windows, as `settings.set_auto_hide_plug_in_windows` sets it. |
 | `plug_ins` | [`PluginSettings`](Command-reference-commands#pluginsettings) | yes | Plug-Ins: how the Browser shows plug-ins, as `plugin.settings` sets it. |
@@ -19768,6 +19806,10 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
     "auto_hide_plug_in_windows": {
       "description": "Plug-Ins: Auto-Hide Plug-In Windows, as `settings.set_auto_hide_plug_in_windows` sets it.",
       "type": "boolean"
+    },
+    "automation_record_mode": {
+      "$ref": "#/$defs/AutomationRecordMode",
+      "description": "The mode an Arrangement recording writes control moves in, as `settings.set_automation_record_mode` sets it (the automation spec, R18)."
     },
     "create_fades_on_clip_edges": {
       "description": "Record, Warp & Launch: Create Fades on Clip Edges, as `settings.set_create_fades_on_clip_edges` sets it.",
@@ -19825,6 +19867,7 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
     "warp",
     "launch",
     "record_session_automation_in",
+    "automation_record_mode",
     "file_folder",
     "auto_hide_plug_in_windows",
     "plug_ins",
@@ -22439,6 +22482,7 @@ What `transport.state` returns: the transport and the Control Bar's transport se
 | `punch_out` | boolean | yes | Whether Punch-Out is on. |
 | `midi_overdub` | boolean | yes | Whether MIDI Arrangement Overdub is on. |
 | `automation_arm` | boolean | yes | Whether Automation Arm is on (view state, not saved with the set). |
+| `automation_record_mode` | [`AutomationRecordMode`](#automationrecordmode) | yes | The mode an Arrangement recording writes control moves in, as `settings.set_automation_record_mode` sets it (the automation spec, R18). |
 | `recording` | [`RunningRecording`](#runningrecording) or null | yes | The recording under way, from the moment recording starts until its clips are made; null when none is. |
 | `last_recording` | [`RecordingReport`](#recordingreport) or null | yes | What the last recording that ended came to; null until one has ended in this session. |
 | `capture_midi_ready` | boolean | yes | Whether Capture MIDI has notes to bring back: a monitoring MIDI track was played since the last capture or recording, so `midi.capture` runs and the Control Bar's button and Create menu item are enabled. |
@@ -22460,6 +22504,10 @@ What `transport.state` returns: the transport and the Control Bar's transport se
     "automation_arm": {
       "description": "Whether Automation Arm is on (view state, not saved with the set).",
       "type": "boolean"
+    },
+    "automation_record_mode": {
+      "$ref": "#/$defs/AutomationRecordMode",
+      "description": "The mode an Arrangement recording writes control moves in, as `settings.set_automation_record_mode` sets it (the automation spec, R18)."
     },
     "capture_midi_ready": {
       "default": false,
@@ -22589,6 +22637,7 @@ What `transport.state` returns: the transport and the Control Bar's transport se
     "punch_out",
     "midi_overdub",
     "automation_arm",
+    "automation_record_mode",
     "recording",
     "last_recording",
     "capture_midi_ready"
