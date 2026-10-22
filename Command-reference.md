@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-665 commands in 42 areas.
+671 commands in 42 areas.
 
 ## Permission classes
 
@@ -350,11 +350,17 @@ Each command has:
 | [`edit.redo`](Command-reference-commands#editredo) | Redo | `edit` | `Cmd+Shift+Z` | `Ctrl+Y` |
 | [`edit.undo`](Command-reference-commands#editundo) | Undo | `edit` | `Cmd+Z` | `Ctrl+Z` |
 | [`export.audio`](Command-reference-commands#exportaudio) | Export Audio | `external` |  |  |
+| [`export.cancel`](Command-reference-commands#exportcancel) | Cancel Export | `read` |  |  |
+| [`export.close_dialog`](Command-reference-commands#exportclose_dialog) | Close Export Dialog | `read` |  |  |
+| [`export.open_dialog`](Command-reference-commands#exportopen_dialog) | Export Audio/Video... | `read` | `Cmd+Shift+R` | `Ctrl+Shift+R` |
 | [`export.realtime.auto_restart`](Command-reference-commands#exportrealtimeauto_restart) | Set Auto-Restart on Drop-Outs | `edit` |  |  |
 | [`export.realtime.cancel`](Command-reference-commands#exportrealtimecancel) | Cancel Real-time Rendering | `edit` |  |  |
 | [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | Restart Real-time Rendering | `edit` |  |  |
 | [`export.realtime.skip`](Command-reference-commands#exportrealtimeskip) | Skip Real-time Rendering Wait | `edit` |  |  |
 | [`export.realtime.status`](Command-reference-commands#exportrealtimestatus) | Real-time Rendering Status | `read` |  |  |
+| [`export.set_choices`](Command-reference-commands#exportset_choices) | Set Export Dialog Choices | `read` |  |  |
+| [`export.start`](Command-reference-commands#exportstart) | Export | `external` |  |  |
+| [`export.status`](Command-reference-commands#exportstatus) | Export Status | `read` |  |  |
 | [`file_manager.delete_unused`](Command-reference-commands#file_managerdelete_unused) | Delete Unused Files | `destructive` |  |  |
 | [`file_manager.edit_file`](Command-reference-commands#file_manageredit_file) | Edit File | `external` |  |  |
 | [`file_manager.hot_swap`](Command-reference-commands#file_managerhot_swap) | Hot-Swap File | `edit` |  |  |
@@ -916,6 +922,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`export.realtime.cancel`](Command-reference-commands#exportrealtimecancel) | `export.realtime.status` | `phase` |
 | [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | `export.realtime.status` | `phase` |
 | [`export.realtime.skip`](Command-reference-commands#exportrealtimeskip) | `export.realtime.status` | `phase` |
+| [`export.start`](Command-reference-commands#exportstart) | `export.status` | `export` |
 | [`file_manager.edit_file`](Command-reference-commands#file_manageredit_file) | the query tool's `clip` | `data.audio.media` |
 | [`file_manager.replace_file`](Command-reference-commands#file_managerreplace_file) | the query tool's `clip` | `data.audio.media` |
 | [`keymap.bind`](Command-reference-commands#keymapbind) | `keymap.state` | `shortcuts` |

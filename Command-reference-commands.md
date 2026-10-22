@@ -5805,7 +5805,7 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 **Export Audio**. Permission: `external`. Contexts: `global`.
 
-Renders the set's Main output (what you hear) or individual tracks to audio files, offline and faster than real time, as the File menu's Export Audio/Video does. `path` is the file to write; `bit_depth` (16, 24, or 32) and `sample_rate` are required. `rendered_track` chooses `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. With an individual track, `include_return_and_main_effects` includes return tracks and Main devices (unavailable for `main`). Multi-track exports write one file per track beside `path`. The file type follows the extension (`.wav`, `.aif`/`.aiff`, `.flac`, `.mp3`; FLAC holds 16 or 24 bits only) or `file_type`. MP3 writes 320 kbps CBR at one of MP3's sample rates, and ignores `bit_depth` and `dither`. `render_as_loop` adds the tail the song leaves after the range's end onto the file's start, so the file loops without a cut tail. The range is `start` and `length` if given, otherwise the Arrangement's time selection, otherwise the whole set from 1.1.1 to the end of the last clip; it plays straight through, without the Arrangement loop. Below 32 bits, `dither` adds `triangular` noise unless told `rectangular` or `none`. `normalize` brings the highest peak to 0 dBFS. A rate below the engine's is rendered at the engine's and converted down. Files are written under temporary names and appear only when complete. Existing files are refused unless `replace` is true. Playback stops first, and plug-in devices render through the plug-ins the engine plays, lent to the export and handed back afterwards. An export whose path runs through external hardware renders in real time, on the running engine, after waiting `wait_seconds` seconds (10 unless given) so the hardware's sound dies away; `auto_restart` (on unless told otherwise) starts it again when a dropout spoils it, up to `max_attempts` times, and with it off the dropouts are listed. Changes nothing in the set.
+Renders the set's Main output (what you hear) or individual tracks to audio files, offline and faster than real time, as the File menu's Export Audio/Video does. `path` is the file to write. `bit_depth` (16, 24, or 32) is 24 and `sample_rate` the engine's rate when left out. `rendered_track` chooses `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. With an individual track, `include_return_and_main_effects` includes return tracks and Main devices (unavailable for `main`). Multi-track exports write one file per track beside `path`. The file type follows the extension (`.wav`, `.aif`/`.aiff`, `.flac`, `.mp3`; FLAC holds 16 or 24 bits only) or `file_type`. MP3 writes 320 kbps CBR at one of MP3's sample rates, and ignores `bit_depth` and `dither`; `encode_mp3` also writes an MP3 of the same render beside a PCM file. `convert_to_mono` makes each file one channel, the average of left and right, before `normalize` and dither. `create_analysis_file` builds each written file's peaks and analysis into the caches, by the file's content hash, so importing it needs no analysis. The call returns when the export ends; only one export runs at a time, and `export.status` and `export.cancel` read and stop it. `render_as_loop` adds the tail the song leaves after the range's end onto the file's start, so the file loops without a cut tail. The range is `start` and `length` if given, otherwise the Arrangement's time selection, otherwise the whole set from 1.1.1 to the end of the last clip; it plays straight through, without the Arrangement loop. Below 32 bits, `dither` adds `triangular` noise unless told `rectangular` or `none`. `normalize` brings the highest peak to 0 dBFS. A rate below the engine's is rendered at the engine's and converted down. Files are written under temporary names and appear only when complete. Existing files are refused unless `replace` is true. Playback stops first, and plug-in devices render through the plug-ins the engine plays, lent to the export and handed back afterwards. An export whose path runs through external hardware renders in real time, on the running engine, after waiting `wait_seconds` seconds (10 unless given) so the hardware's sound dies away; `auto_restart` (on unless told otherwise) starts it again when a dropout spoils it, up to `max_attempts` times, and with it off the dropouts are listed. Changes nothing in the set.
 
 Default keys: none.
 
@@ -5814,10 +5814,12 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `path` | string | yes | The file to write, absolute or relative to the app's working directory, such as `/Music/Mix.wav`. Its folder must exist. |
-| `bit_depth` | one of `16`, `24`, `32` | yes | Bits per sample: 16 or 24 (integers), or 32 (floating point; WAV and AIFF only). MP3 has no bit depth, so it ignores this. |
-| `sample_rate` | integer from 8000 to 384000 | yes | The file's sample rate in hertz, from 8,000 to 384,000, such as 44100 or 48000. MP3 holds 8,000, 11,025, 12,000, 16,000, 22,050, 24,000, 32,000, 44,100, or 48,000 Hz. |
 | `auto_restart` | boolean or null | no | Whether the render starts again when a dropout spoils it: on unless told otherwise. With it off, the render carries on and the dropouts are listed. |
+| `bit_depth` | one of `16`, `24`, `32` | no | Bits per sample: 16 or 24 (integers), or 32 (floating point; WAV and AIFF only). Left out, 24. MP3 has no bit depth, so it ignores this. |
+| `convert_to_mono` | boolean | no | Convert to Mono: each file holds one channel, the average of the render's left and right, taken before Normalize and dither. An MP3 is written mono too. |
+| `create_analysis_file` | boolean | no | Create Analysis File: once a file is written, build its peaks and its analysis (transients, tempo and beats) and keep them by the file's content hash, where an imported file's are kept, so the file brought into a set needs no analysis. Nothing is written beside the file. |
 | `dither` | [`Dither`](Command-reference-types#dither) or null | no | The dither below 32 bits. Left out, `triangular`. MP3 ignores it. |
+| `encode_mp3` | boolean | no | Encode MP3: also write an MP3 of the same render, 320 kbps, beside each PCM file with its name and `.mp3`. With `file_type` `mp3` the MP3 is the only file. |
 | `file_type` | [`FileType`](Command-reference-types#filetype) or null | no | The file type. Left out, the path's extension decides: `.wav`; `.aif` or `.aiff`; `.flac`; `.mp3`. Given, it must agree with the extension. |
 | `include_return_and_main_effects` | boolean | no | Include return and Main effects when rendering individual tracks. Unavailable (refused) when `rendered_track` is `main`. |
 | `length` | [`Ticks`](Command-reference-types#ticks) or null | no | How long the range is, in ticks (705,600 to the quarter note). Left out, to the end of the time selection, or without one to the end of the set's last clip. |
@@ -5826,10 +5828,51 @@ Arguments:
 | `render_as_loop` | boolean | no | Render as Loop: the song goes on past the range's end as if Stop were pressed there, until the output has stayed below -120 dBFS for 100 ms or 60 s have passed, and that tail is added onto the file's start, wrapping round if it's longer than the range. The file is still exactly the range long. Off unless given. |
 | `rendered_track` | [`RenderedTrack`](Command-reference-types#renderedtrack) or null | no | Which track(s) to render: `main` (the default), `all_tracks`, `selected_tracks`, or a single track `{ "track": <id> }`. |
 | `replace` | boolean | no | Replace a file already at `path`. Without it, an existing file is left alone and the export refused. |
+| `sample_rate` | integer or null | no | The file's sample rate in hertz, from 8,000 to 384,000, such as 44100 or 48000. Left out, the engine's rate. MP3 holds 8,000, 11,025, 12,000, 16,000, 22,050, 24,000, 32,000, 44,100, or 48,000 Hz. |
 | `start` | [`Position`](Command-reference-types#position) or null | no | Where the range starts. Left out, the start of the Arrangement's time selection, or 1.1.1 without one. |
 | `wait_seconds` | integer or null | no | How long the render waits before it starts, in seconds, so the hardware's last sound dies away: 10 unless given, and longer if the seconds are given. |
 
 Result: [`ExportResult`](Command-reference-types#exportresult).
+
+#### `export.cancel`
+
+**Cancel Export**. Permission: `read`. Contexts: `global`.
+
+Stops the export under way, as the progress window's Cancel does. It leaves no file behind, and the destination is as it was. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ExportStatus`](#exportstatus).
+
+#### `export.close_dialog`
+
+**Close Export Dialog**. Permission: `read`. Contexts: `global`.
+
+Closes the Export Audio/Video dialog without exporting, as Cancel and Esc do. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ExportStatus`](#exportstatus).
+
+#### `export.open_dialog`
+
+**Export Audio/Video...**. Permission: `read`. Contexts: `global`.
+
+Opens the Export Audio/Video dialog, a modal window over the main window, with the choices it kept from the last export (a new install's defaults the first time), and Render Start and Render Length set to the Arrangement's time selection or else the whole set. Call it again with the dialog open after a cancelled save dialog to go on. Returns what `export.status` does. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FILE-007 | `Cmd+Shift+R` | `Ctrl+Shift+R` | `global` | Open the audio and video export dialog | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ExportStatus`](#exportstatus).
 
 #### `export.realtime.auto_restart`
 
@@ -5894,6 +5937,64 @@ Default keys: none.
 Arguments: none (send `{}`).
 
 Result: [`RealtimeStatus`](Command-reference-types#realtimestatus).
+
+#### `export.set_choices`
+
+**Set Export Dialog Choices**. Permission: `read`. Contexts: `global`.
+
+Changes the Export Audio/Video dialog's controls, the ones given and no others, with the dialog open: Rendered Track, Include Return and Main Effects, Render as Loop, Convert to Mono, Normalize, Create Analysis File, Sample Rate, Encode PCM, File Type, Bit Depth, Dither Options, Encode MP3, and Render Start and Render Length. Choosing FLAC with 32 bits chosen sets 24. The choices are the dialog's own until Export sends them: nothing in the set changes and there is no undo step. Returns what `export.status` does.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `bit_depth` | one of `16`, `24`, `32` | no | Bit Depth: 16, 24 or 32. |
+| `convert_to_mono` | boolean or null | no | Convert to Mono. |
+| `create_analysis_file` | boolean or null | no | Create Analysis File. |
+| `dither` | [`Dither`](Command-reference-types#dither) or null | no | Dither Options. |
+| `encode_mp3` | boolean or null | no | Encode MP3. |
+| `encode_pcm` | boolean or null | no | Encode PCM. |
+| `file_type` | [`FileType`](Command-reference-types#filetype) or null | no | File Type: `wav`, `aiff` or `flac`. |
+| `include_return_and_main_effects` | boolean or null | no | Include Return and Main Effects. |
+| `length` | [`Ticks`](Command-reference-types#ticks) or null | no | Render Length, in ticks. |
+| `normalize` | boolean or null | no | Normalize. |
+| `render_as_loop` | boolean or null | no | Render as Loop. |
+| `rendered_track` | [`RenderedTrack`](Command-reference-types#renderedtrack) or null | no | Rendered Track. |
+| `sample_rate` | integer or null | no | Sample Rate: one of 22050, 32000, 44100, 48000, 88200, 96000, 176400 and 192000. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Render Start. |
+
+Result: [`ExportStatus`](#exportstatus).
+
+#### `export.start`
+
+**Export**. Permission: `external`. Contexts: `global`.
+
+Exports with the open dialog's choices, as its Export button does. Without `path` the person is asked where to save the file, in a save dialog, and the export starts once they choose; with `path` it starts at once, writing the files `export.audio` would write with the same choices. It returns at once, and the export goes on in the background: read its share with `export.status` and stop it with `export.cancel`. One export runs at a time. The files are written outside the project. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string or null | no | The file to write. Left out, the person is asked where, in a save dialog, and the export starts once they choose. |
+| `replace` | boolean | no | Replace the files already there. |
+
+Result: [`ExportStatus`](#exportstatus).
+
+#### `export.status`
+
+**Export Status**. Permission: `read`. Contexts: `global`.
+
+Whether the Export Audio/Video dialog is open and its choices (each control, Render Start and Render Length, the controls that are disabled and why, and whether Export is enabled), and the export under way if one is: its files and the share rendered, from 0 to 1, across them.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ExportStatus`](#exportstatus).
 
 ### Area `file_manager`
 

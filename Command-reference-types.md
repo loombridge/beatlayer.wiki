@@ -6795,6 +6795,40 @@ One of:
 
 </details>
 
+### `Disabled`
+
+A control the dialog draws disabled, and why (R30 to R38, R45).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `control` | string | yes | The control, by its label. |
+| `reason` | string | yes | The reason the dialog gives. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A control the dialog draws disabled, and why (R30 to R38, R45).",
+  "properties": {
+    "control": {
+      "description": "The control, by its label.",
+      "type": "string"
+    },
+    "reason": {
+      "description": "The reason the dialog gives.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "control",
+    "reason"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `DiscardedRecovery`
 
 What `set.discard_recovery` returns.
@@ -7718,6 +7752,183 @@ One of:
 
 </details>
 
+### `ExportChoices`
+
+The Export Audio/Video dialog's controls, as the export spec's R29 to R37 list them, with a new install's values as their defaults. Render Start and Render Length aren't here: they're the dialog's alone (R39). The Video section has no choices, since it is drawn disabled (R38).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `rendered_track` | [`RenderedTrack`](#renderedtrack) | yes | Rendered Track. |
+| `include_return_and_main_effects` | boolean | yes | Include Return and Main Effects. |
+| `render_as_loop` | boolean | yes | Render as Loop. |
+| `convert_to_mono` | boolean | yes | Convert to Mono. |
+| `normalize` | boolean | yes | Normalize. |
+| `create_analysis_file` | boolean | yes | Create Analysis File. |
+| `sample_rate` | integer or null | yes | Sample Rate; none in a new install, when it shows the engine's rate if the list holds it, and 48,000 Hz otherwise (R35). |
+| `encode_pcm` | boolean | yes | Encode PCM. |
+| `file_type` | [`FileType`](#filetype) | yes | File Type: WAV, AIFF or FLAC (MP3 is Encode MP3's). |
+| `bit_depth` | integer from 0 to 255 | yes | Bit Depth. |
+| `dither` | [`Dither`](#dither) | yes | Dither Options. |
+| `encode_mp3` | boolean | yes | Encode MP3. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The Export Audio/Video dialog's controls, as the export spec's R29 to R37 list them, with a new install's values as their defaults. Render Start and Render Length aren't here: they're the dialog's alone (R39). The Video section has no choices, since it is drawn disabled (R38).",
+  "properties": {
+    "bit_depth": {
+      "default": 24,
+      "description": "Bit Depth.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "convert_to_mono": {
+      "default": false,
+      "description": "Convert to Mono.",
+      "type": "boolean"
+    },
+    "create_analysis_file": {
+      "default": false,
+      "description": "Create Analysis File.",
+      "type": "boolean"
+    },
+    "dither": {
+      "$ref": "#/$defs/Dither",
+      "default": "triangular",
+      "description": "Dither Options."
+    },
+    "encode_mp3": {
+      "default": false,
+      "description": "Encode MP3.",
+      "type": "boolean"
+    },
+    "encode_pcm": {
+      "default": true,
+      "description": "Encode PCM.",
+      "type": "boolean"
+    },
+    "file_type": {
+      "$ref": "#/$defs/FileType",
+      "default": "wav",
+      "description": "File Type: WAV, AIFF or FLAC (MP3 is Encode MP3's)."
+    },
+    "include_return_and_main_effects": {
+      "default": false,
+      "description": "Include Return and Main Effects.",
+      "type": "boolean"
+    },
+    "normalize": {
+      "default": false,
+      "description": "Normalize.",
+      "type": "boolean"
+    },
+    "render_as_loop": {
+      "default": false,
+      "description": "Render as Loop.",
+      "type": "boolean"
+    },
+    "rendered_track": {
+      "$ref": "#/$defs/RenderedTrack",
+      "default": "main",
+      "description": "Rendered Track."
+    },
+    "sample_rate": {
+      "default": null,
+      "description": "Sample Rate; none in a new install, when it shows the engine's rate if the list holds it, and 48,000 Hz otherwise (R35).",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "rendered_track",
+    "include_return_and_main_effects",
+    "render_as_loop",
+    "convert_to_mono",
+    "normalize",
+    "create_analysis_file",
+    "sample_rate",
+    "encode_pcm",
+    "file_type",
+    "bit_depth",
+    "dither",
+    "encode_mp3"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ExportDialogStatus`
+
+The open dialog, as `export.status` reports it (R44).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `choices` | [`ExportChoices`](#exportchoices) | yes | The controls, with Sample Rate as shown. |
+| `start` | [`Ticks`](#ticks) | yes | Render Start, in ticks from 1.1.1. |
+| `length` | [`Ticks`](#ticks) | yes | Render Length, in ticks. |
+| `can_export` | boolean | yes | Whether Export is enabled. |
+| `disabled` | array of [`Disabled`](#disabled) | yes | The controls drawn disabled, with their reasons. |
+| `reason` | string or null | no | Why Export is disabled. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The open dialog, as `export.status` reports it (R44).",
+  "properties": {
+    "can_export": {
+      "description": "Whether Export is enabled.",
+      "type": "boolean"
+    },
+    "choices": {
+      "$ref": "#/$defs/ExportChoices",
+      "description": "The controls, with Sample Rate as shown."
+    },
+    "disabled": {
+      "description": "The controls drawn disabled, with their reasons.",
+      "items": {
+        "$ref": "#/$defs/Disabled"
+      },
+      "type": "array"
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Render Length, in ticks."
+    },
+    "reason": {
+      "description": "Why Export is disabled.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "start": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Render Start, in ticks from 1.1.1."
+    }
+  },
+  "required": [
+    "choices",
+    "start",
+    "length",
+    "can_export",
+    "disabled"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ExportResult`
 
 What `export.audio` returns.
@@ -7898,6 +8109,54 @@ What `export.audio` returns.
     "missing_media",
     "real_time",
     "attempts"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ExportStatus`
+
+What `export.status` returns (R44).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `dialog` | [`ExportDialogStatus`](#exportdialogstatus) or null | yes | The dialog, while it's open. |
+| `export` | [`RunningStatus`](#runningstatus) or null | yes | The export under way, if one is. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `export.status` returns (R44).",
+  "properties": {
+    "dialog": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExportDialogStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The dialog, while it's open."
+    },
+    "export": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RunningStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The export under way, if one is."
+    }
+  },
+  "required": [
+    "dialog",
+    "export"
   ],
   "type": "object"
 }
@@ -17692,6 +17951,44 @@ The recording under way, in `transport.state`.
     "armed_tracks",
     "dropped_frames",
     "session_slots"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `RunningStatus`
+
+The export under way (R41, R44).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `files` | array of string | yes | The files it writes. |
+| `progress` | number | yes | How much is rendered across every file, from 0 to 1. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The export under way (R41, R44).",
+  "properties": {
+    "files": {
+      "description": "The files it writes.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "progress": {
+      "description": "How much is rendered across every file, from 0 to 1.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "files",
+    "progress"
   ],
   "type": "object"
 }
