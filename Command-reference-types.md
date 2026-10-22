@@ -3713,6 +3713,7 @@ A clip on a track's arrangement lane.
 | `envelopes` | array of [`ClipEnvelope`](#clipenvelope) | no | The clip's envelopes (WP-3.15): one per parameter of its track it modulates, in target order. Empty for a clip with none, which is what a set saved before this package holds. |
 | `launch` | [`ClipLaunch`](#cliplaunch) | no | The clip's launch settings (WP-3.4), which only a Session clip's launching reads. The defaults for a clip saved without them. |
 | `offset` | [`Ticks`](#ticks) | no | How far into its contents a MIDI clip starts: its notes are placed from `start - offset`, and the part before the clip's start doesn't play. 0 (or left out) plays the contents from their beginning. Never negative. Splitting a MIDI clip or trimming its left edge changes it, so each part plays what it played before. An audio clip's is always 0: its Start marker moves instead, as Live's does. |
+| `scale` | [`Scale`](#scale) | no | The clip's scale (WP-6.7): its Scale Mode switch, its root and its scale name. It never changes what the clip plays; it tells the rest of the set which keys belong. A clip off at C, in Major, writes nothing, so a set saved before the scales loads unchanged. |
 
 <details><summary>JSON Schema</summary>
 
@@ -3754,6 +3755,10 @@ A clip on a track's arrangement lane.
     "offset": {
       "$ref": "#/$defs/Ticks",
       "description": "How far into its contents a MIDI clip starts: its notes are placed from `start - offset`, and the part before the clip's start doesn't play. 0 (or left out) plays the contents from their beginning. Never negative. Splitting a MIDI clip or trimming its left edge changes it, so each part plays what it played before. An audio clip's is always 0: its Start marker moves instead, as Live's does."
+    },
+    "scale": {
+      "$ref": "#/$defs/Scale",
+      "description": "The clip's scale (WP-6.7): its Scale Mode switch, its root and its scale name. It never changes what the clip plays; it tells the rest of the set which keys belong. A clip off at C, in Major, writes nothing, so a set saved before the scales loads unchanged."
     },
     "start": {
       "$ref": "#/$defs/Ticks",
@@ -17931,6 +17936,235 @@ What `clip.save_default` and `clip.defaults` return.
     "defaults"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `Scale`
+
+A scale: whether Scale Mode is on (`enabled`), the root note (0 is C, 11 is B), and the scale's `name`, from the scale list. A scale with `enabled` false is the chromatic scale, whose degree is a semitone.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether Scale Mode is on: the scale's keys are the ones the rest of the set reads. |
+| `root` | integer from 0 to 255 | yes | The root note: 0 (C) to 11 (B). |
+| `name` | [`ScaleName`](#scalename) | yes | The scale's name, from the scale list. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A scale: whether Scale Mode is on (`enabled`), the root note (0 is C, 11 is B), and the scale's `name`, from the scale list. A scale with `enabled` false is the chromatic scale, whose degree is a semitone.",
+  "properties": {
+    "enabled": {
+      "description": "Whether Scale Mode is on: the scale's keys are the ones the rest of the set reads.",
+      "type": "boolean"
+    },
+    "name": {
+      "$ref": "#/$defs/ScaleName",
+      "description": "The scale's name, from the scale list."
+    },
+    "root": {
+      "description": "The root note: 0 (C) to 11 (B).",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "enabled",
+    "root",
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ScaleEntry`
+
+One scale in the list.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The scale's name, as the Scale Name chooser shows it. |
+| `steps` | array of integer from 0 to 255 | yes | The scale's steps above the root, in semitones: the notes it holds in every octave. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One scale in the list.",
+  "properties": {
+    "name": {
+      "description": "The scale's name, as the Scale Name chooser shows it.",
+      "type": "string"
+    },
+    "steps": {
+      "description": "The scale's steps above the root, in semitones: the notes it holds in every octave.",
+      "items": {
+        "format": "uint8",
+        "maximum": 255,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "steps"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ScaleList`
+
+What `song.scales` returns: the scale list, in the order the Scale Name chooser shows it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `scales` | array of [`ScaleEntry`](#scaleentry) | yes | The scales, in the list's order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `song.scales` returns: the scale list, in the order the Scale Name chooser shows it.",
+  "properties": {
+    "scales": {
+      "description": "The scales, in the list's order.",
+      "items": {
+        "$ref": "#/$defs/ScaleEntry"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "scales"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ScaleName`
+
+The names of the scales in the scale list, in the order the chooser shows them (the scales spec, R1).
+
+One of:
+
+- `"major"`: The major scale.
+- `"minor"`: The natural minor scale.
+- `"dorian"`: The Dorian mode.
+- `"mixolydian"`: The Mixolydian mode.
+- `"lydian"`: The Lydian mode.
+- `"phrygian"`: The Phrygian mode.
+- `"locrian"`: The Locrian mode.
+- `"harmonic_minor"`: The harmonic minor scale.
+- `"melodic_minor"`: The melodic minor scale.
+- `"harmonic_major"`: The harmonic major scale.
+- `"major_pentatonic"`: The major pentatonic scale.
+- `"minor_pentatonic"`: The minor pentatonic scale.
+- `"minor_blues"`: The minor blues scale.
+- `"whole_tone"`: The whole tone scale.
+- `"whole_half_diminished"`: The whole-half diminished scale.
+- `"half_whole_diminished"`: The half-whole diminished scale.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The names of the scales in the scale list, in the order the chooser shows them (the scales spec, R1).",
+  "oneOf": [
+    {
+      "const": "major",
+      "description": "The major scale.",
+      "type": "string"
+    },
+    {
+      "const": "minor",
+      "description": "The natural minor scale.",
+      "type": "string"
+    },
+    {
+      "const": "dorian",
+      "description": "The Dorian mode.",
+      "type": "string"
+    },
+    {
+      "const": "mixolydian",
+      "description": "The Mixolydian mode.",
+      "type": "string"
+    },
+    {
+      "const": "lydian",
+      "description": "The Lydian mode.",
+      "type": "string"
+    },
+    {
+      "const": "phrygian",
+      "description": "The Phrygian mode.",
+      "type": "string"
+    },
+    {
+      "const": "locrian",
+      "description": "The Locrian mode.",
+      "type": "string"
+    },
+    {
+      "const": "harmonic_minor",
+      "description": "The harmonic minor scale.",
+      "type": "string"
+    },
+    {
+      "const": "melodic_minor",
+      "description": "The melodic minor scale.",
+      "type": "string"
+    },
+    {
+      "const": "harmonic_major",
+      "description": "The harmonic major scale.",
+      "type": "string"
+    },
+    {
+      "const": "major_pentatonic",
+      "description": "The major pentatonic scale.",
+      "type": "string"
+    },
+    {
+      "const": "minor_pentatonic",
+      "description": "The minor pentatonic scale.",
+      "type": "string"
+    },
+    {
+      "const": "minor_blues",
+      "description": "The minor blues scale.",
+      "type": "string"
+    },
+    {
+      "const": "whole_tone",
+      "description": "The whole tone scale.",
+      "type": "string"
+    },
+    {
+      "const": "whole_half_diminished",
+      "description": "The whole-half diminished scale.",
+      "type": "string"
+    },
+    {
+      "const": "half_whole_diminished",
+      "description": "The half-whole diminished scale.",
+      "type": "string"
+    }
+  ]
 }
 ```
 

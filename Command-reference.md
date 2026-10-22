@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-618 commands in 40 areas.
+621 commands in 40 areas.
 
 ## Permission classes
 
@@ -222,6 +222,7 @@ Each command has:
 | [`clip.set_pitch`](Command-reference-commands#clipset_pitch) | Set Clip Pitch | `edit` |  |  |
 | [`clip.set_ram_mode`](Command-reference-commands#clipset_ram_mode) | Set Clip RAM Mode | `edit` |  |  |
 | [`clip.set_region`](Command-reference-commands#clipset_region) | Set Clip Start and End | `edit` |  |  |
+| [`clip.set_scale`](Command-reference-commands#clipset_scale) | Set Clip Scale | `edit` |  |  |
 | [`clip.set_segment_bpm`](Command-reference-commands#clipset_segment_bpm) | Set Warp Segment BPM | `edit` |  |  |
 | [`clip.set_tempo_leader`](Command-reference-commands#clipset_tempo_leader) | Switch Lead/Follow | `edit` |  |  |
 | [`clip.set_velocity_amount`](Command-reference-commands#clipset_velocity_amount) | Set Clip Velocity Amount | `edit` |  |  |
@@ -573,6 +574,8 @@ Each command has:
 | [`song.delete_time_signature_change`](Command-reference-commands#songdelete_time_signature_change) | Delete Time Signature Change | `edit` |  |  |
 | [`song.move_tempo_breakpoint`](Command-reference-commands#songmove_tempo_breakpoint) | Move Tempo Breakpoint | `edit` |  |  |
 | [`song.move_time_signature_change`](Command-reference-commands#songmove_time_signature_change) | Move Time Signature Change | `edit` |  |  |
+| [`song.scales`](Command-reference-commands#songscales) | Scale List | `read` |  |  |
+| [`song.set_scale`](Command-reference-commands#songset_scale) | Set Scale | `edit` |  |  |
 | [`song.set_tempo`](Command-reference-commands#songset_tempo) | Set Tempo | `edit` |  |  |
 | [`song.set_tempo_breakpoint`](Command-reference-commands#songset_tempo_breakpoint) | Set Tempo Breakpoint | `edit` |  |  |
 | [`song.set_time_signature_change`](Command-reference-commands#songset_time_signature_change) | Set Time Signature Change | `edit` |  |  |
@@ -770,6 +773,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.set_pitch`](Command-reference-commands#clipset_pitch) | the query tool's `clip` | `data.audio` |
 | [`clip.set_ram_mode`](Command-reference-commands#clipset_ram_mode) | the query tool's `clip` | `data.audio.ram` |
 | [`clip.set_region`](Command-reference-commands#clipset_region) | the query tool's `clip` | `data.audio.start` |
+| [`clip.set_scale`](Command-reference-commands#clipset_scale) | the query tool's `clip` | `scale` |
 | [`clip.set_segment_bpm`](Command-reference-commands#clipset_segment_bpm) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.set_tempo_leader`](Command-reference-commands#clipset_tempo_leader) | the query tool's `clip` | `data.audio.tempo_leader` |
 | [`clip.set_velocity_amount`](Command-reference-commands#clipset_velocity_amount) | the query tool's `clip` | `launch.velocity_amount` |
@@ -1004,6 +1008,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`song.delete_time_signature_change`](Command-reference-commands#songdelete_time_signature_change) | the query tool's `song` | `settings.time_signatures` |
 | [`song.move_tempo_breakpoint`](Command-reference-commands#songmove_tempo_breakpoint) | the query tool's `song` | `settings.tempo` |
 | [`song.move_time_signature_change`](Command-reference-commands#songmove_time_signature_change) | the query tool's `song` | `settings.time_signatures` |
+| [`song.set_scale`](Command-reference-commands#songset_scale) | the query tool's `song` | `scale` |
 | [`song.set_tempo`](Command-reference-commands#songset_tempo) | the query tool's `song` | `settings.tempo` |
 | [`song.set_tempo_breakpoint`](Command-reference-commands#songset_tempo_breakpoint) | the query tool's `song` | `settings.tempo` |
 | [`song.set_time_signature_change`](Command-reference-commands#songset_time_signature_change) | the query tool's `song` | `settings.time_signatures` |

@@ -3483,6 +3483,25 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `clip.set_scale`
+
+**Set Clip Scale**. Permission: `edit`. Contexts: `global`, `clip-view`.
+
+Sets a clip's scale: whether its Scale Mode is on (`enabled`), its root note (`root`, 0 is C and 11 is B) and its scale (`name`, one of the names `song.scales` reads). `clips` names the clips to set; left out, the selected ones are set. It leaves the values it isn't given as they were, and it is one undo step, named "Change Clip Scale", however many clips it sets. A scale the list doesn't hold, or a root outside C to B, is refused and nothing changes. A clip's scale never changes what it plays: it tells the rest of the set which keys belong.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | yes | The clips. |
+| `enabled` | boolean or null | no | Whether the clips' Scale Mode is on. |
+| `name` | string or null | no | The scale's name, from the scale list. |
+| `root` | integer or null | no | The root note: 0 (C) to 11 (B). |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `clip.set_segment_bpm`
 
 **Set Warp Segment BPM**. Permission: `edit`. Contexts: `clip-view`, `sample-editor`.
@@ -9645,6 +9664,36 @@ Arguments:
 |---|---|---|---|
 | `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the marker is now. |
 | `to` | [`Ticks`](Command-reference-types#ticks) | yes | Where it goes: 0 (1.1.1) or later, and not where another marker already is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.scales`
+
+**Scale List**. Permission: `read`. Contexts: `global`.
+
+Reports the scale list: every scale a set can use, in the order the Scale Name chooser shows them, with each scale's steps above the root in semitones. The names are the ones `clip.set_scale` and `song.set_scale` take. Changes nothing. Use it to read the scales a set has before setting one.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ScaleList`](Command-reference-types#scalelist).
+
+#### `song.set_scale`
+
+**Set Scale**. Permission: `edit`. Contexts: `global`.
+
+Sets the set's current scale: whether its Scale Mode is on (`enabled`), its root note (`root`, 0 is C and 11 is B) and its scale (`name`, one of the names `song.scales` reads). It leaves the values it isn't given as they were. The current scale is what the Control Bar's scale controls show, what the clips made next take, and what a device or a tool reads where no clip plays. It is one undo step, named "Change Scale", and the set is saved with it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean or null | no | Whether the set's Scale Mode is on. |
+| `name` | string or null | no | The scale's name, from the scale list. |
+| `root` | integer or null | no | The root note: 0 (C) to 11 (B). |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
