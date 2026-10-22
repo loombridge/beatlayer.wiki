@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-673 commands in 42 areas.
+678 commands in 42 areas.
 
 ## Permission classes
 
@@ -133,6 +133,7 @@ Each command has:
 | [`browser.open_place`](Command-reference-commands#browseropen_place) | Open Browser Label | `external` |  |  |
 | [`browser.preview`](Command-reference-commands#browserpreview) | Preview | `external` |  |  |
 | [`browser.remove_folder`](Command-reference-commands#browserremove_folder) | Remove from Sidebar | `edit` |  |  |
+| [`browser.rename_file`](Command-reference-commands#browserrename_file) | Rename Browser File | `external` |  |  |
 | [`browser.rename_tag`](Command-reference-commands#browserrename_tag) | Rename Browser Tag | `edit` |  |  |
 | [`browser.reset_tag_order`](Command-reference-commands#browserreset_tag_order) | Reset Browser Tag Order | `edit` |  |  |
 | [`browser.scrub_preview`](Command-reference-commands#browserscrub_preview) | Scrub Preview | `external` |  |  |
@@ -208,6 +209,7 @@ Each command has:
 | [`clip.reverse`](Command-reference-commands#clipreverse) | Reverse Clip | `edit` |  |  |
 | [`clip.reverse_file`](Command-reference-commands#clipreverse_file) | Reverse Clip | `edit` |  |  |
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | Save Default Clip | `external` |  |  |
+| [`clip.save_file`](Command-reference-commands#clipsave_file) | Save Clip as File | `external` |  |  |
 | [`clip.scale_tempo`](Command-reference-commands#clipscale_tempo) | Scale Clip Tempo | `edit` |  |  |
 | [`clip.set_1_1_1_here`](Command-reference-commands#clipset_1_1_1_here) | Set 1.1.1 Here | `edit` |  |  |
 | [`clip.set_data`](Command-reference-commands#clipset_data) | Replace Clip Contents | `edit` |  |  |
@@ -592,6 +594,7 @@ Each command has:
 | [`settings.set_auto_warp_long_samples`](Command-reference-commands#settingsset_auto_warp_long_samples) | Auto-Warp Long Samples | `edit` |  |  |
 | [`settings.set_automation_record_mode`](Command-reference-commands#settingsset_automation_record_mode) | Automation Record Mode | `edit` |  |  |
 | [`settings.set_brightness`](Command-reference-commands#settingsset_brightness) | Brightness | `edit` |  |  |
+| [`settings.set_collect_files_on_export`](Command-reference-commands#settingsset_collect_files_on_export) | Collect Files on Export | `edit` |  |  |
 | [`settings.set_color_hue`](Command-reference-commands#settingsset_color_hue) | Color Hue | `edit` |  |  |
 | [`settings.set_color_intensity`](Command-reference-commands#settingsset_color_intensity) | Color Intensity | `edit` |  |  |
 | [`settings.set_continuous_save`](Command-reference-commands#settingsset_continuous_save) | Save Continuously | `edit` |  |  |
@@ -611,6 +614,7 @@ Each command has:
 | [`settings.set_temporary_folder`](Command-reference-commands#settingsset_temporary_folder) | Temporary Folder | `edit` |  |  |
 | [`settings.set_theme`](Command-reference-commands#settingsset_theme) | Theme | `edit` |  |  |
 | [`settings.set_tone`](Command-reference-commands#settingsset_tone) | Tone | `edit` |  |  |
+| [`settings.set_user_library`](Command-reference-commands#settingsset_user_library) | User Library | `edit` |  |  |
 | [`settings.set_warp_recorded_audio`](Command-reference-commands#settingsset_warp_recorded_audio) | Warp Recorded Audio | `edit` |  |  |
 | [`settings.state`](Command-reference-commands#settingsstate) | Settings State | `read` |  |  |
 | [`slot.set_stop_button`](Command-reference-commands#slotset_stop_button) | Add Stop Button | `edit` | `Cmd+E` | `Ctrl+E` |
@@ -1058,6 +1062,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_auto_warp_long_samples`](Command-reference-commands#settingsset_auto_warp_long_samples) | `settings.state` | `warp.auto_warp_long_samples` |
 | [`settings.set_automation_record_mode`](Command-reference-commands#settingsset_automation_record_mode) | `settings.state` | `automation_record_mode` |
 | [`settings.set_brightness`](Command-reference-commands#settingsset_brightness) | `settings.state` | `theme_colors.brightness` |
+| [`settings.set_collect_files_on_export`](Command-reference-commands#settingsset_collect_files_on_export) | `settings.state` | `library.collect_files_on_export` |
 | [`settings.set_color_hue`](Command-reference-commands#settingsset_color_hue) | `settings.state` | `theme_colors.color_hue` |
 | [`settings.set_color_intensity`](Command-reference-commands#settingsset_color_intensity) | `settings.state` | `theme_colors.color_intensity` |
 | [`settings.set_continuous_save`](Command-reference-commands#settingsset_continuous_save) | `settings.state` | `file_folder.save_continuously` |
@@ -1077,6 +1082,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_temporary_folder`](Command-reference-commands#settingsset_temporary_folder) | `settings.state` | `file_folder.temporary_folder` |
 | [`settings.set_theme`](Command-reference-commands#settingsset_theme) | `settings.state` | `theme_colors.theme` |
 | [`settings.set_tone`](Command-reference-commands#settingsset_tone) | `settings.state` | `theme_colors.tone` |
+| [`settings.set_user_library`](Command-reference-commands#settingsset_user_library) | `settings.state` | `library.user_library` |
 | [`settings.set_warp_recorded_audio`](Command-reference-commands#settingsset_warp_recorded_audio) | `settings.state` | `warp_recorded_audio` |
 | [`slot.set_stop_button`](Command-reference-commands#slotset_stop_button) | the query tool's `track` | `removed_stop_buttons` |
 | [`song.add_locator`](Command-reference-commands#songadd_locator) | the query tool's `song` | `settings.locators` |
@@ -1151,6 +1157,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`browser.open_place`](Command-reference-commands#browseropen_place) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.preview`](Command-reference-commands#browserpreview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.remove_folder`](Command-reference-commands#browserremove_folder) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.rename_file`](Command-reference-commands#browserrename_file) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.rename_tag`](Command-reference-commands#browserrename_tag) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
 | [`browser.reset_tag_order`](Command-reference-commands#browserreset_tag_order) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
 | [`browser.scrub_preview`](Command-reference-commands#browserscrub_preview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
@@ -1164,6 +1171,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`browser.tag_items`](Command-reference-commands#browsertag_items) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
 | [`browser.tags`](Command-reference-commands#browsertags) | a query of its own: it reads the tags, and is `external` for the files it lists |
 | [`chain.save_preset`](Command-reference-commands#chainsave_preset) | writes a file outside the set; the set doesn't change |
+| [`clip.save_file`](Command-reference-commands#clipsave_file) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`device.autosample_cancel`](Command-reference-commands#deviceautosample_cancel) | it stops a running autosample |
 | [`device.save_default_preset`](Command-reference-commands#devicesave_default_preset) | writes a file outside the set; the set doesn't change |
 | [`device.save_preset`](Command-reference-commands#devicesave_preset) | writes a file outside the set; the set doesn't change |

@@ -1877,6 +1877,23 @@ Arguments:
 
 Result: [`BrowserState`](#browserstate).
 
+#### `browser.rename_file`
+
+**Rename Browser File**. Permission: `external`. Contexts: `browser`.
+
+Renames the file whose name is open for editing in the browser (or the file at `path`) to `name`, keeping its extension, as typing a name and pressing Enter does after a clip is saved. A name another file in the folder has is refused. Without a `name` the name is kept and editing ends, as Esc does. Renames a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `name` | string or null | no | The new name, without the extension. Left out (or `null`), the name is kept and editing ends, as Esc does. |
+| `path` | string or null | no | The file to rename. Left out, the file whose name is open for editing. |
+
+Result: [`BrowserState`](#browserstate).
+
 #### `browser.rename_tag`
 
 **Rename Browser Tag**. Permission: `edit`. Contexts: `global`, `browser`.
@@ -3224,6 +3241,25 @@ Arguments:
 | `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
 
 Result: [`SavedDefaults`](Command-reference-types#saveddefaults).
+
+#### `clip.save_file`
+
+**Save Clip as File**. Permission: `external`. Contexts: `arrangement`, `browser`, `session`.
+
+Saves a clip from the Arrangement or a Session slot as a clip file (`.blclip`) in `folder` (the User Library's `Clips` folder if left out), as dragging the clip onto a folder in the browser does. The file keeps the clip as the set saves it (its notes or its warp markers, envelopes and launch settings) and the devices of its track with their state. It is named `name`, the clip's name, or its track's when the clip has none, with " 2", " 3" added for a name already taken, and written whole or not at all. The audio the clip and the devices play is copied into the `Samples/Imported` folder of the project the file lands in or left where it is, as Collect Files on Export says (`settings.state`'s `library.collect_files_on_export`); under Ask, `copy` answers for the person and leaving it out refuses the command. The new row is selected with its name open for editing (`browser.state`'s `renaming`; `browser.rename_file` finishes it). Changes nothing in the set. Writes files outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip to save: one in the Arrangement or in a Session slot. |
+| `copy` | boolean or null | no | Answers Collect Files on Export when it is set to Ask: `true` copies the audio files the clip and its track's devices play, `false` leaves the clip file naming them where they are. Under Always and Never it is ignored; under Ask, leaving it out refuses the command. |
+| `folder` | string or null | no | The folder to save it in. Left out, the User Library's `Clips` folder. |
+| `name` | string or null | no | The file's name, without the extension. Left out, the clip's name, or its track's when the clip has none. A name already taken in the folder gets " 2", " 3" and so on. |
+
+Result: [`SaveClipFileResult`](Command-reference-types#saveclipfileresult).
 
 #### `clip.scale_tempo`
 
@@ -9090,7 +9126,7 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 **Drop Files into a Slot**. Permission: `external`. Contexts: `session`.
 
-Puts audio files dropped from the browser, Finder, or Explorer into the Session slot at `track` and `scene`, as dropping them on a slot does: one after another down that track's scenes, or, with `spread` (Cmd, Ctrl on Windows and Linux, held while dropping), across the tracks at `scene`. Each target slot must be empty. Each file becomes a Session clip of its length, starting at the clip's beginning. One undo step. Reads the files, outside the project, and registers them so the set keeps them.
+Puts audio files dropped from the browser, Finder, or Explorer into the Session slot at `track` and `scene`, as dropping them on a slot does: one after another down that track's scenes, or, with `spread` (Cmd, Ctrl on Windows and Linux, held while dropping), across the tracks at `scene`. Each target slot must be empty. Each file becomes a Session clip of its length, starting at the clip's beginning. One undo step. Reads the files, outside the project, and registers them so the set keeps them. Clip files (`.blclip`) are placed as clips: in an empty slot on a track of their kind, bringing the track's devices when it has no clips and no devices; with no `track` (the Session's drop area), each on a new track of its kind in the scene, named after the file, with its devices; with `spread`, each on a track of its own across the tracks at `scene`. A track of the other kind, a group, return or Main track, and a slot holding a clip take none, and the command is refused.
 
 Default keys: none.
 
@@ -9099,9 +9135,9 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `paths` | array of string | yes | The files' paths, in the order dropped. |
-| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose slot they go in. |
 | `scene` | [`SceneId`](Command-reference-types#sceneid) | yes | The scene whose slot the first one goes in. |
 | `spread` | boolean | no | With the command modifier (Cmd, Ctrl on Windows and Linux) held, spread them across the tracks instead of down the scenes. |
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track whose slot they go in. Left out, the Session's drop area: clip files make a new track of their kind each, in the scene (audio files need a track). |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -9955,6 +9991,22 @@ Arguments:
 
 Result: nothing (`null`).
 
+#### `settings.set_collect_files_on_export`
+
+**Collect Files on Export**. Permission: `edit`. Contexts: `settings`.
+
+Chooses Collect Files on Export on the Settings window's Library page: what happens to the audio files a clip or a set uses when it is saved to the browser as a clip file or a set. `always` (a new install's choice) copies every such file that isn't already in the saved file's project into its `Samples/Imported` folder; `never` copies none, and the saved file names each file where it is; `ask` asks first, with Copy, Don't Copy and Cancel, and the commands that save to the browser refuse to run under it without their `copy` argument, so an agent asks the person first. Collect All and Save and device presets don't follow it. The setting is kept for the next start, and isn't part of the set or an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `mode` | [`CollectFiles`](Command-reference-types#collectfiles) | yes | `always`, `never` or `ask`. |
+
+Result: nothing (`null`).
+
 #### `settings.set_color_hue`
 
 **Color Hue**. Permission: `edit`. Contexts: `settings`.
@@ -10258,6 +10310,22 @@ Arguments:
 | `tone` | [`Tone`](Command-reference-types#tone) | yes | `neutral`, `warm` or `cool`. |
 
 Result: nothing (`null`).
+
+#### `settings.set_user_library`
+
+**User Library**. Permission: `edit`. Contexts: `settings`.
+
+Chooses the User Library's folder on the Settings window's Library page. `path` is an absolute path, or `null` for the default. The folder becomes the User Library at once: its starting folders (Clips, Defaults, Grooves, Presets, Samples, Tunings) are made in it if it has none, and it is indexed in the background. Nothing is moved from the folder before. Run by a person from the Browse button without a `path`, it asks for a folder. The setting is kept for the next start, and isn't part of the set or an undo step. The result's `path` is the User Library in use afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string or null | no | The folder's absolute path, or `null` for the default: a `User Library` folder in a Beatlayer folder in the Music folder (the Documents folder on Windows). |
+
+Result: [`UserLibraryResult`](Command-reference-types#userlibraryresult).
 
 #### `settings.set_warp_recorded_audio`
 

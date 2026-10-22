@@ -2681,6 +2681,7 @@ What the browser shows: most browser commands return it.
 | `tag_editor` | boolean | yes | Whether the Tag Editor is open beside the content pane. |
 | `quick_tags` | boolean | yes | Whether Quick Tags shows at the content pane's bottom. |
 | `note` | string or null | no | What the content pane says when it has no rows, such as which package fills an empty Library label. |
+| `renaming` | string or null | no | The file whose name is open for editing, after `clip.save_file` saved it: `browser.rename_file` gives it its new name. |
 
 <details><summary>JSON Schema</summary>
 
@@ -2723,6 +2724,13 @@ What the browser shows: most browser commands return it.
     "quick_tags": {
       "description": "Whether Quick Tags shows at the content pane's bottom.",
       "type": "boolean"
+    },
+    "renaming": {
+      "description": "The file whose name is open for editing, after `clip.save_file` saved it: `browser.rename_file` gives it its new name.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "rows": {
       "description": "Rows of the content pane, from `first_row`: the label's contents, with open folders' contents under them, or the search results.",
@@ -4111,6 +4119,37 @@ An envelope a clip carries for a parameter of its track: the parameter it modula
 
 </details>
 
+### `ClipFileKind`
+
+What a clip file holds.
+
+One of:
+
+- `"audio"`: An audio clip.
+- `"midi"`: A MIDI clip.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What a clip file holds.",
+  "oneOf": [
+    {
+      "const": "audio",
+      "description": "An audio clip.",
+      "type": "string"
+    },
+    {
+      "const": "midi",
+      "description": "A MIDI clip.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `ClipId`
 
 The ID of a clip: a positive integer, unique within the project and never reused.
@@ -4507,6 +4546,43 @@ What `view.close_plug_in_windows` returns: how many editor windows it closed.
     "closed"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `CollectFiles`
+
+What happens to the audio files a clip or a set uses when it is saved to the browser (file-management R7): Collect Files on Export.
+
+One of:
+
+- `"always"`: Copy the files into the saved file's project. A new install's choice.
+- `"never"`: Copy nothing: the saved file names each file where it is.
+- `"ask"`: Ask first, with Copy, Don't Copy and Cancel.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What happens to the audio files a clip or a set uses when it is saved to the browser (file-management R7): Collect Files on Export.",
+  "oneOf": [
+    {
+      "const": "always",
+      "description": "Copy the files into the saved file's project. A new install's choice.",
+      "type": "string"
+    },
+    {
+      "const": "never",
+      "description": "Copy nothing: the saved file names each file where it is.",
+      "type": "string"
+    },
+    {
+      "const": "ask",
+      "description": "Ask first, with Copy, Don't Copy and Cancel.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
@@ -10159,6 +10235,7 @@ One row of the content pane.
 | `kind` | [`ItemKind`](#itemkind) | yes | What it is. |
 | `depth` | integer from 0 to 65535 | yes | How deep it's indented: 0 at the top of the list. |
 | `open` | boolean | yes | For a folder, whether it's open. |
+| `clip_kind` | [`ClipFileKind`](#clipfilekind) or null | no | For a clip file, what it holds; `null` when its first bytes don't say (a damaged file), which placing refuses (clip files R6). |
 | `folder` | string or null | no | In search results, the folder it's in, relative to its place. |
 | `format` | [`PluginFormat`](#pluginformat) or null | no | For a plug-in, its format, which the row's badge shows (the plug-in scanning spec, R11). |
 
@@ -10168,6 +10245,17 @@ One row of the content pane.
 {
   "description": "One row of the content pane.",
   "properties": {
+    "clip_kind": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClipFileKind"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "For a clip file, what it holds; `null` when its first bytes don't say (a damaged file), which placing refuses (clip files R6)."
+    },
     "depth": {
       "description": "How deep it's indented: 0 at the top of the list.",
       "format": "uint16",
@@ -10237,6 +10325,7 @@ One of:
 - `"preset"`: A Beatlayer device preset, which loads into the device being hot-swapped (WP-2.4).
 - `"plugin"`: A plug-in the scanner found (WP-2.9).
 - `"device"`: One of Beatlayer's own devices, listed under a device label (the Modulators label, WP-5.10); its path is the device type's ID.
+- `"clip"`: A clip file (WP-6.34); the row's `clip_kind` says whether it holds an audio clip or a MIDI clip.
 
 <details><summary>JSON Schema</summary>
 
@@ -10277,6 +10366,11 @@ One of:
     {
       "const": "device",
       "description": "One of Beatlayer's own devices, listed under a device label (the Modulators label, WP-5.10); its path is the device type's ID.",
+      "type": "string"
+    },
+    {
+      "const": "clip",
+      "description": "A clip file (WP-6.34); the row's `clip_kind` says whether it holds an audio clip or a MIDI clip.",
       "type": "string"
     }
   ]
@@ -11916,6 +12010,40 @@ Sample peak and RMS level.
     "rms_dbfs",
     "crest_factor_db",
     "channels"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `LibrarySettings`
+
+The Library page's settings (L-SET-016).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `collect_files_on_export` | [`CollectFiles`](#collectfiles) | yes | Collect Files on Export, as `settings.set_collect_files_on_export` sets it. |
+| `user_library` | string | yes | The User Library's folder, as `settings.set_user_library` sets it; empty when there is none. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The Library page's settings (L-SET-016).",
+  "properties": {
+    "collect_files_on_export": {
+      "$ref": "#/$defs/CollectFiles",
+      "description": "Collect Files on Export, as `settings.set_collect_files_on_export` sets it."
+    },
+    "user_library": {
+      "description": "The User Library's folder, as `settings.set_user_library` sets it; empty when there is none.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "collect_files_on_export",
+    "user_library"
   ],
   "type": "object"
 }
@@ -18632,6 +18760,54 @@ One of:
 
 </details>
 
+### `SaveClipFileResult`
+
+What `clip.save_file` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The clip file's path. |
+| `name` | string | yes | Its name, without the extension. |
+| `kind` | [`ClipFileKind`](#clipfilekind) | yes | Whether it holds an audio clip or a MIDI clip. |
+| `copied` | integer, at least 0 | yes | How many audio files were copied beside it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `clip.save_file` returns.",
+  "properties": {
+    "copied": {
+      "description": "How many audio files were copied beside it.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "kind": {
+      "$ref": "#/$defs/ClipFileKind",
+      "description": "Whether it holds an audio clip or a MIDI clip."
+    },
+    "name": {
+      "description": "Its name, without the extension.",
+      "type": "string"
+    },
+    "path": {
+      "description": "The clip file's path.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path",
+    "name",
+    "kind",
+    "copied"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `SavedCopy`
 
 What `set.save_copy` returns.
@@ -19780,6 +19956,7 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
 | `record_session_automation_in` | [`SessionAutomationTracks`](#sessionautomationtracks) | yes | Record, Warp & Launch: Record Session automation in, as `settings.set_record_session_automation_in` sets it. |
 | `automation_record_mode` | [`AutomationRecordMode`](#automationrecordmode) | yes | The mode an Arrangement recording writes control moves in, as `settings.set_automation_record_mode` sets it (the automation spec, R18). |
 | `file_folder` | [`FileFolderSettings`](#filefoldersettings) | yes | File & Folder: the Temporary Folder, as `settings.set_temporary_folder` sets it. |
+| `library` | [`LibrarySettings`](#librarysettings) | yes | Library: Collect Files on Export and the User Library's folder. |
 | `auto_hide_plug_in_windows` | boolean | yes | Plug-Ins: Auto-Hide Plug-In Windows, as `settings.set_auto_hide_plug_in_windows` sets it. |
 | `plug_ins` | [`PluginSettings`](Command-reference-commands#pluginsettings) | yes | Plug-Ins: how the Browser shows plug-ins, as `plugin.settings` sets it. |
 | `agents` | [`AgentsPageSettings`](#agentspagesettings) | yes | Agents. |
@@ -19827,6 +20004,10 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
       "$ref": "#/$defs/LaunchPrefs",
       "description": "Record, Warp & Launch: the Launch section, as the `settings.set_default_launch_*`, `settings.set_select_on_launch`, `settings.set_select_next_scene_on_launch` and `settings.set_start_recording_on_scene_launch` commands set it."
     },
+    "library": {
+      "$ref": "#/$defs/LibrarySettings",
+      "description": "Library: Collect Files on Export and the User Library's folder."
+    },
     "page": {
       "$ref": "#/$defs/SettingsPage",
       "description": "The page the Settings window shows, or showed last."
@@ -19869,6 +20050,7 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
     "record_session_automation_in",
     "automation_record_mode",
     "file_folder",
+    "library",
     "auto_hide_plug_in_windows",
     "plug_ins",
     "agents",
@@ -22899,6 +23081,34 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `UserLibraryResult`
+
+What `settings.set_user_library` returns: the User Library in use afterwards.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The User Library's path; empty when there is none. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `settings.set_user_library` returns: the User Library in use afterwards.",
+  "properties": {
+    "path": {
+      "description": "The User Library's path; empty when there is none.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "type": "object"
 }
 ```
 
