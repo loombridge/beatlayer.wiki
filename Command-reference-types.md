@@ -4175,7 +4175,7 @@ What `clip.transients` returns.
 
 ### `ClipViewState`
 
-What the Clip View shows: which clip it is editing, the notes selected in it, the lane's setting, and the tab with the envelope it shows.
+What the Clip View shows: which clip it is editing, the notes selected in it, its insert marker and time selection, the lane's setting, and the tab with the envelope it shows.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -4183,6 +4183,8 @@ What the Clip View shows: which clip it is editing, the notes selected in it, th
 | `draw_mode` | boolean | yes | Whether Draw Mode is on (B): clicking the note area adds a note, and clicking a note removes it. |
 | `clip` | [`ClipId`](#clipid) or null | yes | The clip the note editor shows; `null` when none does. |
 | `selected` | array of integer, at least 0 | yes | The selected notes, by their place in the clip's notes in order (by start, then pitch). |
+| `insert_marker` | [`Ticks`](#ticks) or null | yes | The insert marker, in ticks from the beginning of the clip's contents; `null` when there is none. |
+| `time_selection` | array or null | yes | The time selection's start and end, in ticks from the beginning of the clip's contents; `null` when there is none. |
 | `lane` | [`NoteField`](#notefield) | yes | Which value the lane under the note editor shows and edits. |
 | `folded` | boolean | yes | Whether the note editor shows only the rows that hold notes (Fold, F). |
 | `tab` | [`ClipTab`](#cliptab) | yes | The tab the Clip View shows. |
@@ -4192,7 +4194,7 @@ What the Clip View shows: which clip it is editing, the notes selected in it, th
 
 ```json
 {
-  "description": "What the Clip View shows: which clip it is editing, the notes selected in it, the lane's setting, and the tab with the envelope it shows.",
+  "description": "What the Clip View shows: which clip it is editing, the notes selected in it, its insert marker and time selection, the lane's setting, and the tab with the envelope it shows.",
   "properties": {
     "clip": {
       "anyOf": [
@@ -4224,6 +4226,17 @@ What the Clip View shows: which clip it is editing, the notes selected in it, th
       "description": "Whether the note editor shows only the rows that hold notes (Fold, F).",
       "type": "boolean"
     },
+    "insert_marker": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ticks"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The insert marker, in ticks from the beginning of the clip's contents; `null` when there is none."
+    },
     "lane": {
       "$ref": "#/$defs/NoteField",
       "description": "Which value the lane under the note editor shows and edits."
@@ -4241,6 +4254,23 @@ What the Clip View shows: which clip it is editing, the notes selected in it, th
       "$ref": "#/$defs/ClipTab",
       "description": "The tab the Clip View shows."
     },
+    "time_selection": {
+      "description": "The time selection's start and end, in ticks from the beginning of the clip's contents; `null` when there is none.",
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Ticks"
+        },
+        {
+          "$ref": "#/$defs/Ticks"
+        }
+      ],
+      "type": [
+        "array",
+        "null"
+      ]
+    },
     "visible": {
       "description": "Whether the Clip View shows in the detail area.",
       "type": "boolean"
@@ -4251,6 +4281,8 @@ What the Clip View shows: which clip it is editing, the notes selected in it, th
     "draw_mode",
     "clip",
     "selected",
+    "insert_marker",
+    "time_selection",
     "lane",
     "folded",
     "tab",
@@ -13432,6 +13464,42 @@ A note in a MIDI clip.
 
 </details>
 
+### `NoteClipboardState`
+
+What the note clipboard holds, as `note.copy` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `notes` | integer, at least 0 | yes | How many notes it holds. |
+| `length` | [`Ticks`](#ticks) | yes | How long they last, from the earliest of them. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the note clipboard holds, as `note.copy` reports it.",
+  "properties": {
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "How long they last, from the earliest of them."
+    },
+    "notes": {
+      "description": "How many notes it holds.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "notes",
+    "length"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `NoteEditResult`
 
 What a note edit did, and what's selected afterwards.
@@ -13549,6 +13617,78 @@ One of:
       "const": "toggle",
       "description": "Select each note that isn't selected and deselect each that is.",
       "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `NoteSelection`
+
+What to select in the note editor: `nearest` (the note whose start is nearest the insert marker), `previous` and `next` (the previous or next note in the clip's order), `same_pitch_previous` and `same_pitch_next` (the previous or next note at the selected note's pitch), `all` (every note in the clip's span), or `key` (every note at a pitch, as clicking a key in the piano ruler does).
+
+One of:
+
+- `"nearest"`: The note whose start is nearest the insert marker.
+- `"previous"`: The previous note in the clip's order.
+- `"next"`: The next note in the clip's order.
+- `"same_pitch_previous"`: The previous note at the selected note's pitch.
+- `"same_pitch_next"`: The next note at the selected note's pitch.
+- `"all"`: Every note in the clip's span.
+- an object with `key` (integer from 0 to 255): Every note at a pitch, as clicking a key in the piano ruler does.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What to select in the note editor: `nearest` (the note whose start is nearest the insert marker), `previous` and `next` (the previous or next note in the clip's order), `same_pitch_previous` and `same_pitch_next` (the previous or next note at the selected note's pitch), `all` (every note in the clip's span), or `key` (every note at a pitch, as clicking a key in the piano ruler does).",
+  "oneOf": [
+    {
+      "const": "nearest",
+      "description": "The note whose start is nearest the insert marker.",
+      "type": "string"
+    },
+    {
+      "const": "previous",
+      "description": "The previous note in the clip's order.",
+      "type": "string"
+    },
+    {
+      "const": "next",
+      "description": "The next note in the clip's order.",
+      "type": "string"
+    },
+    {
+      "const": "same_pitch_previous",
+      "description": "The previous note at the selected note's pitch.",
+      "type": "string"
+    },
+    {
+      "const": "same_pitch_next",
+      "description": "The next note at the selected note's pitch.",
+      "type": "string"
+    },
+    {
+      "const": "all",
+      "description": "Every note in the clip's span.",
+      "type": "string"
+    },
+    {
+      "additionalProperties": false,
+      "description": "Every note at a pitch, as clicking a key in the piano ruler does.",
+      "properties": {
+        "key": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "type": "object"
     }
   ]
 }
