@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-621 commands in 40 areas.
+639 commands in 41 areas.
 
 ## Permission classes
 
@@ -366,6 +366,16 @@ Each command has:
 | [`keymap.reset`](Command-reference-commands#keymapreset) | Reset Keys | `edit` |  |  |
 | [`keymap.state`](Command-reference-commands#keymapstate) | Keymap State | `read` |  |  |
 | [`keymap.unbind`](Command-reference-commands#keymapunbind) | Unbind Keys | `edit` |  |  |
+| [`locator.add`](Command-reference-commands#locatoradd) | Add Locator | `edit` |  |  |
+| [`locator.delete`](Command-reference-commands#locatordelete) | Delete Locator | `destructive` |  |  |
+| [`locator.jump`](Command-reference-commands#locatorjump) | Jump to Locator | `read` |  |  |
+| [`locator.jump_next`](Command-reference-commands#locatorjump_next) | Jump to Next Locator | `read` |  |  |
+| [`locator.jump_previous`](Command-reference-commands#locatorjump_previous) | Jump to Previous Locator | `read` |  |  |
+| [`locator.loop_to_next`](Command-reference-commands#locatorloop_to_next) | Loop to Next Locator | `edit` |  |  |
+| [`locator.move`](Command-reference-commands#locatormove) | Move Locator | `edit` |  |  |
+| [`locator.rename`](Command-reference-commands#locatorrename) | Rename Locator | `edit` |  |  |
+| [`locator.select`](Command-reference-commands#locatorselect) | Select Locators | `read` |  |  |
+| [`locator.set_info_text`](Command-reference-commands#locatorset_info_text) | Set Locator Info Text | `edit` |  |  |
 | [`midi.capture`](Command-reference-commands#midicapture) | Capture MIDI | `edit` |  |  |
 | [`midi.computer_keyboard_key`](Command-reference-commands#midicomputer_keyboard_key) | Computer Keyboard Key | `read` |  |  |
 | [`midi.computer_keyboard_octave`](Command-reference-commands#midicomputer_keyboard_octave) | Computer Keyboard Octave | `read` |  |  |
@@ -570,12 +580,20 @@ Each command has:
 | [`settings.set_warp_recorded_audio`](Command-reference-commands#settingsset_warp_recorded_audio) | Warp Recorded Audio | `edit` |  |  |
 | [`settings.state`](Command-reference-commands#settingsstate) | Settings State | `read` |  |  |
 | [`slot.set_stop_button`](Command-reference-commands#slotset_stop_button) | Add Stop Button | `edit` | `Cmd+E` | `Ctrl+E` |
+| [`song.add_locator`](Command-reference-commands#songadd_locator) | Add Locator | `edit` |  |  |
+| [`song.delete_locator`](Command-reference-commands#songdelete_locator) | Delete Locator | `destructive` |  |  |
 | [`song.delete_tempo_breakpoint`](Command-reference-commands#songdelete_tempo_breakpoint) | Delete Tempo Breakpoint | `edit` |  |  |
 | [`song.delete_time_signature_change`](Command-reference-commands#songdelete_time_signature_change) | Delete Time Signature Change | `edit` |  |  |
+| [`song.loop_to_next_locator`](Command-reference-commands#songloop_to_next_locator) | Loop to Next Locator | `edit` |  |  |
+| [`song.move_locator`](Command-reference-commands#songmove_locator) | Move Locator | `edit` |  |  |
 | [`song.move_tempo_breakpoint`](Command-reference-commands#songmove_tempo_breakpoint) | Move Tempo Breakpoint | `edit` |  |  |
 | [`song.move_time_signature_change`](Command-reference-commands#songmove_time_signature_change) | Move Time Signature Change | `edit` |  |  |
+| [`song.rename_locator`](Command-reference-commands#songrename_locator) | Rename Locator | `edit` |  |  |
 | [`song.scales`](Command-reference-commands#songscales) | Scale List | `read` |  |  |
+| [`song.set_locator_info_text`](Command-reference-commands#songset_locator_info_text) | Set Locator Info Text | `edit` |  |  |
 | [`song.set_scale`](Command-reference-commands#songset_scale) | Set Scale | `edit` |  |  |
+| [`song.set_start`](Command-reference-commands#songset_start) | Set Song Start Time | `edit` |  |  |
+| [`song.set_start_time`](Command-reference-commands#songset_start_time) | Set Song Start Time | `edit` |  |  |
 | [`song.set_tempo`](Command-reference-commands#songset_tempo) | Set Tempo | `edit` |  |  |
 | [`song.set_tempo_breakpoint`](Command-reference-commands#songset_tempo_breakpoint) | Set Tempo Breakpoint | `edit` |  |  |
 | [`song.set_time_signature_change`](Command-reference-commands#songset_time_signature_change) | Set Time Signature Change | `edit` |  |  |
@@ -871,6 +889,12 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`keymap.bind`](Command-reference-commands#keymapbind) | `keymap.state` | `shortcuts` |
 | [`keymap.reset`](Command-reference-commands#keymapreset) | `keymap.state` | `shortcuts` |
 | [`keymap.unbind`](Command-reference-commands#keymapunbind) | `keymap.state` | `shortcuts` |
+| [`locator.add`](Command-reference-commands#locatoradd) | the query tool's `song` | `settings.locators` |
+| [`locator.delete`](Command-reference-commands#locatordelete) | the query tool's `song` | `settings.locators` |
+| [`locator.loop_to_next`](Command-reference-commands#locatorloop_to_next) | the query tool's `song` | `settings.arrangement_loop` |
+| [`locator.move`](Command-reference-commands#locatormove) | the query tool's `song` | `settings.locators` |
+| [`locator.rename`](Command-reference-commands#locatorrename) | the query tool's `song` | `settings.locators` |
+| [`locator.set_info_text`](Command-reference-commands#locatorset_info_text) | the query tool's `song` | `settings.locators` |
 | [`midi.capture`](Command-reference-commands#midicapture) | the query tool's `track` | `slots` |
 | [`midi.import_file`](Command-reference-commands#midiimport_file) | the query tool's `track` | `clips` |
 | [`midi.set_port`](Command-reference-commands#midiset_port) | `midi.ports` | `ports` |
@@ -1004,11 +1028,19 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_theme`](Command-reference-commands#settingsset_theme) | `settings.state` | `theme` |
 | [`settings.set_warp_recorded_audio`](Command-reference-commands#settingsset_warp_recorded_audio) | `settings.state` | `warp_recorded_audio` |
 | [`slot.set_stop_button`](Command-reference-commands#slotset_stop_button) | the query tool's `track` | `removed_stop_buttons` |
+| [`song.add_locator`](Command-reference-commands#songadd_locator) | the query tool's `song` | `settings.locators` |
+| [`song.delete_locator`](Command-reference-commands#songdelete_locator) | the query tool's `song` | `settings.locators` |
 | [`song.delete_tempo_breakpoint`](Command-reference-commands#songdelete_tempo_breakpoint) | the query tool's `song` | `settings.tempo` |
 | [`song.delete_time_signature_change`](Command-reference-commands#songdelete_time_signature_change) | the query tool's `song` | `settings.time_signatures` |
+| [`song.loop_to_next_locator`](Command-reference-commands#songloop_to_next_locator) | the query tool's `song` | `settings.arrangement_loop` |
+| [`song.move_locator`](Command-reference-commands#songmove_locator) | the query tool's `song` | `settings.locators` |
 | [`song.move_tempo_breakpoint`](Command-reference-commands#songmove_tempo_breakpoint) | the query tool's `song` | `settings.tempo` |
 | [`song.move_time_signature_change`](Command-reference-commands#songmove_time_signature_change) | the query tool's `song` | `settings.time_signatures` |
+| [`song.rename_locator`](Command-reference-commands#songrename_locator) | the query tool's `song` | `settings.locators` |
+| [`song.set_locator_info_text`](Command-reference-commands#songset_locator_info_text) | the query tool's `song` | `settings.locators` |
 | [`song.set_scale`](Command-reference-commands#songset_scale) | the query tool's `song` | `scale` |
+| [`song.set_start`](Command-reference-commands#songset_start) | the query tool's `song` | `settings.song_start` |
+| [`song.set_start_time`](Command-reference-commands#songset_start_time) | the query tool's `song` | `settings.song_start` |
 | [`song.set_tempo`](Command-reference-commands#songset_tempo) | the query tool's `song` | `settings.tempo` |
 | [`song.set_tempo_breakpoint`](Command-reference-commands#songset_tempo_breakpoint) | the query tool's `song` | `settings.tempo` |
 | [`song.set_time_signature_change`](Command-reference-commands#songset_time_signature_change) | the query tool's `song` | `settings.time_signatures` |

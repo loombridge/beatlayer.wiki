@@ -6058,6 +6058,164 @@ Arguments:
 
 Result: [`KeymapResult`](Command-reference-types#keymapresult).
 
+### Area `locator`
+
+#### `locator.add`
+
+**Add Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Adds a locator at `at`, as the Set Locator button and Add Locator do. Left out, it goes where the button puts one: on the line of the global launch quantisation nearest the playhead while the song plays, and at the time selection's start, or the insert marker, while it is stopped. A locator is named with the next whole number, one more than the highest any locator is named with, and becomes the only selected locator. Two locators never share a position: adding one where another is leaves that one as it is. The locators are saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Position`](Command-reference-types#position) or null | no | Where the locator goes. Left out, it goes where the Set Locator button puts one: on the line of the global launch quantisation nearest the playhead while the song plays, and at the time selection's start, or the insert marker, while it is stopped. |
+
+Result: [`LocatorResult`](Command-reference-types#locatorresult).
+
+#### `locator.delete`
+
+**Delete Locator**. Permission: `destructive`. Contexts: `arrangement`.
+
+Deletes the locators (`locators`, or the selected ones), as the Delete Locator button and the Delete key do. A song start time on one of them goes with it. Because it removes the person's work, an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locators` | array or null | no | The locators to delete. Left out, the selected ones. |
+
+Result: [`LocatorResult`](Command-reference-types#locatorresult).
+
+#### `locator.jump`
+
+**Jump to Locator**. Permission: `read`. Contexts: `arrangement`.
+
+Jumps to a locator (`locator`, or the selected one), as clicking it does: while the song plays, playback jumps there on the next line of the global launch quantisation; while it is stopped, the insert marker moves there. It changes nothing in the set, and it is refused while the audio engine is off.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) or null | no | The locator. Left out, the selected one. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `locator.jump_next`
+
+**Jump to Next Locator**. Permission: `read`. Contexts: `arrangement`.
+
+Jumps to the locator after the current position: the playhead while the song plays, the insert marker while it is stopped. With no locator after it, it jumps to the end of the arrangement. It selects no locator, changes nothing in the set, and is refused while the audio engine is off.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `locator.jump_previous`
+
+**Jump to Previous Locator**. Permission: `read`. Contexts: `arrangement`.
+
+Jumps to the locator before the current position: the playhead while the song plays, the insert marker while it is stopped. With no locator before it, it jumps to 1.1.1. It selects no locator, changes nothing in the set, and is refused while the audio engine is off.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `locator.loop_to_next`
+
+**Loop to Next Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets the Arrangement's loop brace from a locator (`locator`, or the selected one) to the next one and switches the loop on, as the locator's context menu does. The last locator has none after it, and is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) or null | no | The locator. Left out, the selected one. |
+
+Result: [`LocatorResult`](Command-reference-types#locatorresult).
+
+#### `locator.move`
+
+**Move Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves a locator (`locator`, or the selected ones) to `to`, the position it goes to, and moves every other selected locator by the same distance. The keys pass the grid step Left and Right move, and a drag passes the position the pointer is at, snapped to the editing grid as a clip's start does. A locator can't go before 1.1.1, and a move that would put two locators at one position changes nothing. Dragging a locator runs this, and the whole drag is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `to` | [`Position`](Command-reference-types#position) | yes | Where it goes: the position the locator moves to. The keys pass the grid step Left and Right move. |
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) or null | no | The locator to move. Left out, the selected ones. |
+
+Result: [`LocatorResult`](Command-reference-types#locatorresult).
+
+#### `locator.rename`
+
+**Rename Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Renames the locators (`locators`, or the selected ones), as Cmd-R (Ctrl-R) and Edit > Rename do. The new name is `name`; an empty name keeps the old one. Left out, the name is typed in place, as Cmd-R does.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locators` | array or null | no | The locators to rename. Left out, the selected ones. |
+| `name` | string or null | no | The new name. An empty name keeps the old one. Left out, the name is typed in place, as Cmd-R does. |
+
+Result: [`LocatorResult`](Command-reference-types#locatorresult).
+
+#### `locator.select`
+
+**Select Locators**. Permission: `read`. Contexts: `arrangement`.
+
+Selects locators in the Arrangement, as clicking one does: `replace` selects only these, `toggle` adds or removes each, `add` adds them, and `extend` adds them and every locator between them and the first selected locator. Selecting is never an undo step and changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locators` | array of [`LocatorId`](Command-reference-types#locatorid) | yes | The locators. |
+| `mode` | [`SelectMode`](Command-reference-types#selectmode) | no | How to change the selection; `replace` if left out. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
+#### `locator.set_info_text`
+
+**Set Locator Info Text**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets the info text of a locator (`locator`, or the selected one), which the Info View shows while the pointer is over it. The person's own way of typing it comes later.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `info_text` | string | yes | The info text, which the Info View shows while the pointer is over the locator. |
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) or null | no | The locator. Left out, the selected one. |
+
+Result: [`LocatorResult`](Command-reference-types#locatorresult).
+
 ### Area `midi`
 
 #### `midi.capture`
@@ -9601,6 +9759,38 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 ### Area `song`
 
+#### `song.add_locator`
+
+**Add Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Adds a locator at a position, as the Set Locator button and Add Locator do. A locator with no name of its own is named with the next whole number. Two locators never share a position: adding one where another is leaves that one as it is. One undo step, `Add Locator`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`Locator`](Command-reference-types#locator) | yes | The locator, with a new ID. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.delete_locator`
+
+**Delete Locator**. Permission: `destructive`. Contexts: `arrangement`.
+
+Deletes a locator, as the Delete Locator button and the Delete key do. A song start time on it goes with it. One undo step, `Delete Locator`. Because it removes the person's work, an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) | yes | The locator. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `song.delete_tempo_breakpoint`
 
 **Delete Tempo Breakpoint**. Permission: `edit`. Contexts: `global`.
@@ -9630,6 +9820,39 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the marker is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.loop_to_next_locator`
+
+**Loop to Next Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets the Arrangement's loop brace from a locator to the next one and switches the loop on, as the locator's context menu does. The last locator has none after it, and is refused. One undo step, `Loop to Next Locator`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) | yes | The locator. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.move_locator`
+
+**Move Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves a locator to a new position, as dragging it does. A locator can't go before 1.1.1, and a move that would put two locators at one position changes nothing. One undo step, `Move Locator`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) | yes | The locator. |
+| `to` | [`Ticks`](Command-reference-types#ticks) | yes | Where it goes: 0 (1.1.1) or later, and not where another locator already is. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -9667,6 +9890,23 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `song.rename_locator`
+
+**Rename Locator**. Permission: `edit`. Contexts: `arrangement`.
+
+Renames a locator, as Cmd-R (Ctrl-R) and Edit > Rename do. An empty name keeps the old one. One undo step, `Rename Locator`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) | yes | The locator. |
+| `name` | string | yes | The new name. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `song.scales`
 
 **Scale List**. Permission: `read`. Contexts: `global`.
@@ -9678,6 +9918,23 @@ Default keys: none.
 Arguments: none (send `{}`).
 
 Result: [`ScaleList`](Command-reference-types#scalelist).
+
+#### `song.set_locator_info_text`
+
+**Set Locator Info Text**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets the info text of a locator, which the Info View shows while the pointer is over it. One undo step, `Edit Info Text`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) | yes | The locator. |
+| `info_text` | string | yes | The new info text. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
 
 #### `song.set_scale`
 
@@ -9696,6 +9953,40 @@ Arguments:
 | `root` | integer or null | no | The root note: 0 (C) to 11 (B). |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.set_start`
+
+**Set Song Start Time**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets where the song starts: at a locator, or at the loop brace's start. Choosing it where it is set clears it, so the song starts at the insert marker again. While it is set, Play starts the song there instead of at the insert marker. One undo step, `Set Song Start Time`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `start` | [`SongStart`](Command-reference-types#songstart) or null | no | Where the song starts; nothing clears it. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.set_start_time`
+
+**Set Song Start Time**. Permission: `edit`. Contexts: `arrangement`.
+
+Sets where the song starts: at a locator, or at the loop brace's start, as Set Song Start Time Here does. The song start time follows its locator or the brace as they move, and deleting the locator clears it. `null` clears it, so the song starts at the insert marker again. While it is set, Play starts the song there instead of at the insert marker.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clear` | boolean | no | Whether the song start time is cleared, so the song starts at the insert marker again. |
+| `locator` | [`LocatorId`](Command-reference-types#locatorid) or null | no | The locator the song starts at. Left out, the selected one: the song starts there, or stops starting there if it already does. |
+| `loop_brace` | boolean | no | Whether the song starts at the loop brace's start. |
+
+Result: [`LocatorResult`](Command-reference-types#locatorresult).
 
 #### `song.set_tempo`
 
@@ -10242,7 +10533,7 @@ Result: nothing (`null`).
 
 **Set Arrangement Position**. Permission: `read`. Contexts: `global`.
 
-Moves the insert marker, where playback starts, to `position`, in ticks from the start of the arrangement (705,600 to the quarter note, so bar 2 of a 4/4 song is 2,822,400), as typing into the Control Bar's Arrangement Position fields does. While the song plays, playback jumps there at once; while it's stopped, `transport.continue` still resumes where playback stopped. Position 0 returns to 1.1.1, as the Home key and Return Play Position to 1.1.1 do. A position before 0 is taken as 0. It changes nothing in the project.
+Moves the insert marker, where playback starts, to `position`, in ticks from the start of the arrangement (705,600 to the quarter note, so bar 2 of a 4/4 song is 2,822,400), as typing into the Control Bar's Arrangement Position fields does. While the song plays, playback jumps there at once; while it's stopped, `transport.continue` still resumes where playback stopped. With `quantized` set, the jump waits while the song plays for the next line of the global launch quantisation and lands on that line's exact frame, as a locator's jump and a click in the scrub area do (the transport spec, R22); with the quantisation off or None, it jumps at once. Position 0 returns to 1.1.1, as the Home key and Return Play Position to 1.1.1 do. A position before 0 is taken as 0. It changes nothing in the project.
 
 Default keys:
 
@@ -10255,6 +10546,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `position` | [`Ticks`](Command-reference-types#ticks) | yes | The new insert marker, in ticks from 1.1.1. A position before 1.1.1 is taken as 1.1.1. |
+| `quantized` | boolean | no | Whether the jump waits for the next line of the global launch quantisation while the song plays, as a locator's jump and a click in the scrub area do (the transport spec, R22). With it off, or with the quantisation off or None, the jump happens at once. |
 
 Result: nothing (`null`).
 
@@ -10262,7 +10554,7 @@ Result: nothing (`null`).
 
 **Play**. Permission: `read`. Contexts: `global`.
 
-Starts playback from the insert marker, as the Control Bar's Play button does; while the song plays, starts it again from the insert marker. Set the insert marker first with `transport.locate`. With the Arrangement loop on, playback that reaches the loop's end goes on from its start. It changes nothing in the project.
+Starts playback from the insert marker, as the Control Bar's Play button does; while the song plays, starts it again from the insert marker. When the song has a song start time (the transport spec, R21), it starts from that instead and leaves the insert marker where it is. Set the insert marker first with `transport.locate`. With the Arrangement loop on, playback that reaches the loop's end goes on from its start. It changes nothing in the project.
 
 Default keys: none.
 
@@ -10274,7 +10566,7 @@ Result: nothing (`null`).
 
 **Play From Insert Marker**. Permission: `read`. Contexts: `global`, `arrangement`.
 
-Starts playback from the insert marker. Until the arrangement has time selections, this does what `transport.play` does. It changes nothing in the project.
+Starts playback from the insert marker, even when the song has a song start time (the transport spec, R21). Until the arrangement has time selections, this does what `transport.play` does. It changes nothing in the project.
 
 Default keys:
 

@@ -405,6 +405,7 @@ What the Arrangement View shows: every view command returns it.
 | `insert_marker` | [`Ticks`](#ticks) | yes | Where the insert marker is. |
 | `selected_tracks` | array of [`TrackId`](#trackid) | yes | The selected tracks, top to bottom. |
 | `selected_clips` | array of [`ClipId`](#clipid) | yes | The selected clips (WP-1.8b), in the order they were selected. The editing commands act on these when there are any, and on the time selection otherwise. |
+| `selected_locators` | array of [`LocatorId`](#locatorid) | yes | The selected locators (WP-6.24), in the order they were selected. The locator commands act on these. |
 | `time_selection` | [`TimeRange`](#timerange) or null | yes | The selected span of time on the selected tracks, if any. |
 | `folded_tracks` | array of [`TrackId`](#trackid) | yes | The folded tracks. |
 | `zoom_back_steps` | integer, at least 0 | yes | How many views `arrangement.zoom_back` can go back to. |
@@ -484,6 +485,14 @@ What the Arrangement View shows: every view command returns it.
       },
       "type": "array"
     },
+    "selected_locators": {
+      "default": [],
+      "description": "The selected locators (WP-6.24), in the order they were selected. The locator commands act on these.",
+      "items": {
+        "$ref": "#/$defs/LocatorId"
+      },
+      "type": "array"
+    },
     "selected_tracks": {
       "description": "The selected tracks, top to bottom.",
       "items": {
@@ -551,6 +560,7 @@ What the Arrangement View shows: every view command returns it.
     "insert_marker",
     "selected_tracks",
     "selected_clips",
+    "selected_locators",
     "time_selection",
     "folded_tracks",
     "zoom_back_steps",
@@ -11423,6 +11433,107 @@ One of:
 
 </details>
 
+### `Locator`
+
+A locator: a place in the song to play from.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | [`LocatorId`](#locatorid) | yes | The locator's ID. |
+| `position` | [`Ticks`](#ticks) | yes | Where it sits: 0 (1.1.1) or later. |
+| `name` | string | yes | Its name, which may be empty. |
+| `info_text` | string | no | Its info text, which the Info View shows while the pointer is over it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A locator: a place in the song to play from.",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/LocatorId",
+      "description": "The locator's ID."
+    },
+    "info_text": {
+      "description": "Its info text, which the Info View shows while the pointer is over it.",
+      "type": "string"
+    },
+    "name": {
+      "description": "Its name, which may be empty.",
+      "type": "string"
+    },
+    "position": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Where it sits: 0 (1.1.1) or later."
+    }
+  },
+  "required": [
+    "id",
+    "position",
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `LocatorId`
+
+The ID of a locator: a positive integer, unique within the project and never reused.
+
+Type: integer, at least 1.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The ID of a locator: a positive integer, unique within the project and never reused.",
+  "format": "uint64",
+  "minimum": 1,
+  "type": "integer"
+}
+```
+
+</details>
+
+### `LocatorResult`
+
+What a locator command did: the locators selected afterwards, and whether it was recorded as an undo step.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `selected_locators` | array of [`LocatorId`](#locatorid) | yes | The locators selected afterwards. |
+| `undo_step` | boolean | yes | Whether the edit was recorded as an undo step: false when it changed nothing. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What a locator command did: the locators selected afterwards, and whether it was recorded as an undo step.",
+  "properties": {
+    "selected_locators": {
+      "description": "The locators selected afterwards.",
+      "items": {
+        "$ref": "#/$defs/LocatorId"
+      },
+      "type": "array"
+    },
+    "undo_step": {
+      "description": "Whether the edit was recorded as an undo step: false when it changed nothing.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "selected_locators",
+    "undo_step"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `LoopKind`
 
 Which of a layer's loops `device.snap_layer_markers` snaps.
@@ -19700,6 +19811,45 @@ One slot: a track's column and a scene's row.
     "scene"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `SongStart`
+
+Where the song starts: a locator, or the loop brace's start. It follows the locator or the brace as they move.
+
+One of:
+
+- an object with `locator` ([`LocatorId`](#locatorid)): A locator: the song starts there.
+- `"loop_brace"`: The loop brace's start: the song starts there.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Where the song starts: a locator, or the loop brace's start. It follows the locator or the brace as they move.",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "description": "A locator: the song starts there.",
+      "properties": {
+        "locator": {
+          "$ref": "#/$defs/LocatorId"
+        }
+      },
+      "required": [
+        "locator"
+      ],
+      "type": "object"
+    },
+    {
+      "const": "loop_brace",
+      "description": "The loop brace's start: the song starts there.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
