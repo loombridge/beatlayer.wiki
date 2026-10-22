@@ -5362,6 +5362,22 @@ Result: [`DeviceViewState`](Command-reference-types#deviceviewstate).
 
 ### Area `edit`
 
+#### `edit.go_to_step`
+
+**Go to Step**. Permission: `edit`. Contexts: `global`.
+
+Returns the set to the state just after the step at `index`, counted up from the set's start: 0 is the set's start, before any step, and the newest step is the number of steps there are. The steps above that row are undone and stay listed, greyed, until a new change replaces them. The jump is no step of its own.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `index` | integer, at least 0 | yes | The row, counted up from the set's start: 0 is the set's start, before any step, and the newest step is the number of steps there are. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `edit.redo`
 
 **Redo**. Permission: `edit`. Contexts: `global`.
@@ -10283,7 +10299,7 @@ Result: [`ViewResult`](Command-reference-types#viewresult).
 
 **View State**. Permission: `read`. Contexts: `global`.
 
-Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the assistant's panel and whether plug-in windows are shown (`view.toggle_plug_in_windows`). Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
+Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the assistant's panel, the Undo History (`view.toggle_undo_history`), and whether plug-in windows are shown (`view.toggle_plug_in_windows`). Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
 
 Default keys: none.
 
@@ -10417,6 +10433,22 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
+
+#### `view.toggle_undo_history`
+
+**Undo History**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the Undo History panel at the right of the main window, in the column the Learn View uses. The panel lists the set's steps, newest first, with the ones that can be redone greyed, and clicking a row returns the set to that point. Whether it shows is view state: it isn't saved with the set and isn't an undo step. Changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-021 | `Cmd+Option+Z` | `Ctrl+Alt+Z` | `global` | Open the Undo History | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`UndoHistoryState`](Command-reference-types#undohistorystate).
 
 #### `view.zoom_in`
 

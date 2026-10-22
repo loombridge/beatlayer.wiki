@@ -20805,6 +20805,50 @@ One of:
 
 </details>
 
+### `UndoHistoryState`
+
+What `view.toggle_undo_history` returns: the Undo History panel's state afterwards.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean | yes | Whether the panel shows. |
+| `steps` | integer, at least 0 | yes | How many steps the history holds. |
+| `current` | integer, at least 0 | yes | The current row's place in the history, counted up from the set's start: 0 before any step. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `view.toggle_undo_history` returns: the Undo History panel's state afterwards.",
+  "properties": {
+    "current": {
+      "description": "The current row's place in the history, counted up from the set's start: 0 before any step.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "open": {
+      "description": "Whether the panel shows.",
+      "type": "boolean"
+    },
+    "steps": {
+      "description": "How many steps the history holds.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "open",
+    "steps",
+    "current"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `Ungrouped`
 
 What `device.ungroup` returns.
@@ -21215,6 +21259,7 @@ What `view.state` returns: what the view commands switch, without switching any 
 | `clip_view` | [`ClipViewState`](#clipviewstate) | yes | The Clip View and its note editor: whether it shows, Draw Mode, the clip it holds, the selected notes, the lane and Fold. |
 | `plugin_list` | [`PluginListState`](#pluginliststate) | yes | The list of the set's plug-ins: whether it shows, and whether Show Only Missing is on. |
 | `assistant` | [`AssistantPanelState`](#assistantpanelstate) | yes | The assistant's panel. |
+| `undo_history` | boolean | yes | Whether the Undo History panel shows. |
 | `plug_in_windows` | boolean | yes | Whether floating devices' and plug-ins' windows are shown, as `view.toggle_plug_in_windows` sets it. |
 
 <details><summary>JSON Schema</summary>
@@ -21239,6 +21284,10 @@ What `view.state` returns: what the view commands switch, without switching any 
       "$ref": "#/$defs/PluginListState",
       "description": "The list of the set's plug-ins: whether it shows, and whether Show Only Missing is on."
     },
+    "undo_history": {
+      "description": "Whether the Undo History panel shows.",
+      "type": "boolean"
+    },
     "window": {
       "$ref": "#/$defs/ViewResult",
       "description": "The main window: the main view, the browser, the Info View, full-screen mode and the interface zoom."
@@ -21249,6 +21298,7 @@ What `view.state` returns: what the view commands switch, without switching any 
     "clip_view",
     "plugin_list",
     "assistant",
+    "undo_history",
     "plug_in_windows"
   ],
   "type": "object"

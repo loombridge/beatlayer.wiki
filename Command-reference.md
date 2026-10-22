@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-597 commands in 40 areas.
+599 commands in 40 areas.
 
 ## Permission classes
 
@@ -324,6 +324,7 @@ Each command has:
 | [`device.windows`](Command-reference-commands#devicewindows) | Floating Device Windows | `read` |  |  |
 | [`device.wrap_in_rack`](Command-reference-commands#devicewrap_in_rack) | Wrap Devices in a Rack | `edit` |  |  |
 | [`device_view.state`](Command-reference-commands#device_viewstate) | Device View State | `read` |  |  |
+| [`edit.go_to_step`](Command-reference-commands#editgo_to_step) | Go to Step | `edit` |  |  |
 | [`edit.redo`](Command-reference-commands#editredo) | Redo | `edit` | `Cmd+Shift+Z` | `Ctrl+Y` |
 | [`edit.undo`](Command-reference-commands#editundo) | Undo | `edit` | `Cmd+Z` | `Ctrl+Z` |
 | [`export.audio`](Command-reference-commands#exportaudio) | Export Audio | `external` |  |  |
@@ -621,6 +622,7 @@ Each command has:
 | [`view.toggle_plug_in_windows`](Command-reference-commands#viewtoggle_plug_in_windows) | Plug-In Windows | `read` | `Cmd+Option+P` | `Ctrl+Alt+P` |
 | [`view.toggle_plugin_list`](Command-reference-commands#viewtoggle_plugin_list) | Plug-In List | `read` |  |  |
 | [`view.toggle_session_arrangement`](Command-reference-commands#viewtoggle_session_arrangement) | Toggle Arrangement/Session View | `read` | `Tab` | `Tab` |
+| [`view.toggle_undo_history`](Command-reference-commands#viewtoggle_undo_history) | Undo History | `read` | `Cmd+Option+Z` | `Ctrl+Alt+Z` |
 | [`view.zoom_in`](Command-reference-commands#viewzoom_in) | Zoom In | `edit` | `Cmd+Plus` | `Ctrl+Plus` |
 | [`view.zoom_out`](Command-reference-commands#viewzoom_out) | Zoom Out | `edit` | `Cmd+Minus` | `Ctrl+Minus` |
 | [`view.zoom_reset`](Command-reference-commands#viewzoom_reset) | Reset Zoom to 100% | `edit` |  |  |
@@ -834,6 +836,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`device.unwrap_rack`](Command-reference-commands#deviceunwrap_rack) | the query tool's `track` | `devices` |
 | [`device.update_layers`](Command-reference-commands#deviceupdate_layers) | the query tool's `device` | `layers` |
 | [`device.wrap_in_rack`](Command-reference-commands#devicewrap_in_rack) | the query tool's `track` | `devices` |
+| [`edit.go_to_step`](Command-reference-commands#editgo_to_step) | the query tool's `song` | `undo.current` |
 | [`edit.redo`](Command-reference-commands#editredo) | the query tool's `song` | `undo.next_redo` |
 | [`edit.undo`](Command-reference-commands#editundo) | the query tool's `song` | `undo.next_undo` |
 | [`export.realtime.auto_restart`](Command-reference-commands#exportrealtimeauto_restart) | `export.realtime.status` | `auto_restart` |
