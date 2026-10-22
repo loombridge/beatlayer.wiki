@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-655 commands in 41 areas.
+665 commands in 42 areas.
 
 ## Permission classes
 
@@ -515,6 +515,16 @@ Each command has:
 | [`scene.set_follow_actions`](Command-reference-commands#sceneset_follow_actions) | Set Scene Follow Actions | `edit` |  |  |
 | [`scene.set_tempo`](Command-reference-commands#sceneset_tempo) | Set Scene Tempo | `edit` |  |  |
 | [`scene.set_time_signature`](Command-reference-commands#sceneset_time_signature) | Set Scene Time Signature | `edit` |  |  |
+| [`search.close`](Command-reference-commands#searchclose) | Close Search | `read` |  |  |
+| [`search.commands`](Command-reference-commands#searchcommands) | Find Commands | `read` |  |  |
+| [`search.next`](Command-reference-commands#searchnext) | Search Next | `read` |  |  |
+| [`search.open`](Command-reference-commands#searchopen) | Search Commands | `read` | `Cmd+Shift+P`; `Cmd+Shift+O` | `Ctrl+Shift+P`; `Ctrl+Shift+O` |
+| [`search.previous`](Command-reference-commands#searchprevious) | Search Previous | `read` |  |  |
+| [`search.set_only_matches`](Command-reference-commands#searchset_only_matches) | Show Only Matches | `read` |  |  |
+| [`search.set_scope`](Command-reference-commands#searchset_scope) | Set Search Scope | `read` |  |  |
+| [`search.set_text`](Command-reference-commands#searchset_text) | Type in Search | `read` |  |  |
+| [`search.state`](Command-reference-commands#searchstate) | Search State | `read` |  |  |
+| [`search.tracks`](Command-reference-commands#searchtracks) | Find Tracks | `read` |  |  |
 | [`session.back_to_arrangement`](Command-reference-commands#sessionback_to_arrangement) | Back to Arrangement | `read` | `F10` | `F10` |
 | [`session.back_to_arrangement_track`](Command-reference-commands#sessionback_to_arrangement_track) | Back to Arrangement (Track) | `read` |  |  |
 | [`session.capture_and_insert_scene`](Command-reference-commands#sessioncapture_and_insert_scene) | Capture and Insert Scene | `edit` | `Cmd+Shift+I` | `Ctrl+Shift+I` |

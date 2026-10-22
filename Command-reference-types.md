@@ -4475,6 +4475,97 @@ What `view.close_plug_in_windows` returns: how many editor windows it closed.
 
 </details>
 
+### `CommandRow`
+
+A row the Commands scope lists (R4 and R5).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `command` | string | yes | The command the row runs, by its ID. |
+| `label` | string | yes | The item's label as the menu shows it, or the shortcut's action. |
+| `menu` | string | yes | The menu or context the row belongs to, such as `Edit` or `View ▸ Mixer Controls`. |
+| `available` | boolean | yes | Whether it can run now (R7). |
+| `args` | object | no | The arguments the row fixes. |
+| `keys` | array of string | no | The keys the keymap binds to it now, as the shortcut reference writes them. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A row the Commands scope lists (R4 and R5).",
+  "properties": {
+    "args": {
+      "additionalProperties": true,
+      "description": "The arguments the row fixes.",
+      "type": "object"
+    },
+    "available": {
+      "description": "Whether it can run now (R7).",
+      "type": "boolean"
+    },
+    "command": {
+      "description": "The command the row runs, by its ID.",
+      "type": "string"
+    },
+    "keys": {
+      "description": "The keys the keymap binds to it now, as the shortcut reference writes them.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "label": {
+      "description": "The item's label as the menu shows it, or the shortcut's action.",
+      "type": "string"
+    },
+    "menu": {
+      "description": "The menu or context the row belongs to, such as `Edit` or `View ▸ Mixer Controls`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "command",
+    "label",
+    "menu",
+    "available"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `CommandRows`
+
+What `search.commands` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `rows` | array of [`CommandRow`](#commandrow) | yes | The rows, in the order the list shows them. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `search.commands` returns.",
+  "properties": {
+    "rows": {
+      "description": "The rows, in the order the list shows them.",
+      "items": {
+        "$ref": "#/$defs/CommandRow"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "rows"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ComplexProSettings`
 
 Complex Pro's controls.
@@ -18657,6 +18748,111 @@ The Automatic Search's switches and folder (R14).
 
 </details>
 
+### `SearchScope`
+
+What the search field looks for (R2).
+
+One of:
+
+- `"commands"`: The commands a menu item, a context-menu item or a shortcut runs.
+- `"tracks"`: The tracks whose name, or a device's name, matches.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the search field looks for (R2).",
+  "oneOf": [
+    {
+      "const": "commands",
+      "description": "The commands a menu item, a context-menu item or a shortcut runs.",
+      "type": "string"
+    },
+    {
+      "const": "tracks",
+      "description": "The tracks whose name, or a device's name, matches.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `SearchState`
+
+What the search field shows (R15).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean | yes | Whether the field is open. |
+| `scope` | [`SearchScope`](#searchscope) | yes | Its scope. |
+| `text` | string | yes | The text in it. |
+| `only_matches` | boolean | yes | Whether Show Only Matches is on. |
+| `commands` | array of [`CommandRow`](#commandrow) | yes | The rows of the Commands scope, empty in the other. |
+| `tracks` | array of [`TrackRow`](#trackrow) | yes | The rows of the Tracks scope, empty in the other. |
+| `highlight` | integer or null | no | The index of the highlighted row in `commands`, or of the selected track in `tracks`. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the search field shows (R15).",
+  "properties": {
+    "commands": {
+      "description": "The rows of the Commands scope, empty in the other.",
+      "items": {
+        "$ref": "#/$defs/CommandRow"
+      },
+      "type": "array"
+    },
+    "highlight": {
+      "description": "The index of the highlighted row in `commands`, or of the selected track in `tracks`.",
+      "format": "uint",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "only_matches": {
+      "description": "Whether Show Only Matches is on.",
+      "type": "boolean"
+    },
+    "open": {
+      "description": "Whether the field is open.",
+      "type": "boolean"
+    },
+    "scope": {
+      "$ref": "#/$defs/SearchScope",
+      "description": "Its scope."
+    },
+    "text": {
+      "description": "The text in it.",
+      "type": "string"
+    },
+    "tracks": {
+      "description": "The rows of the Tracks scope, empty in the other.",
+      "items": {
+        "$ref": "#/$defs/TrackRow"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "open",
+    "scope",
+    "text",
+    "only_matches",
+    "commands",
+    "tracks"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `Section`
 
 A sidebar section.
@@ -21572,6 +21768,85 @@ A track, by ID and name.
   "required": [
     "id",
     "name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TrackRow`
+
+A track the Tracks scope lists (R9).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](#trackid) | yes | The track. |
+| `name` | string | yes | Its name. |
+| `by_name` | boolean | yes | Whether the track's own name matched. |
+| `device` | string or null | no | The name of a device on it that matched, when one did. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A track the Tracks scope lists (R9).",
+  "properties": {
+    "by_name": {
+      "description": "Whether the track's own name matched.",
+      "type": "boolean"
+    },
+    "device": {
+      "description": "The name of a device on it that matched, when one did.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "track": {
+      "$ref": "#/$defs/TrackId",
+      "description": "The track."
+    }
+  },
+  "required": [
+    "track",
+    "name",
+    "by_name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TrackRows`
+
+What `search.tracks` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `rows` | array of [`TrackRow`](#trackrow) | yes | The matching tracks, in display order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `search.tracks` returns.",
+  "properties": {
+    "rows": {
+      "description": "The matching tracks, in display order.",
+      "items": {
+        "$ref": "#/$defs/TrackRow"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "rows"
   ],
   "type": "object"
 }
