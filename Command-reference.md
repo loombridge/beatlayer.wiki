@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-648 commands in 41 areas.
+655 commands in 41 areas.
 
 ## Permission classes
 
@@ -569,13 +569,19 @@ Each command has:
 | [`set.save_copy`](Command-reference-commands#setsave_copy) | Save a Copy... | `external` |  |  |
 | [`settings.next_page`](Command-reference-commands#settingsnext_page) | Next Settings Page | `read` | `Option+Tab` | `Ctrl+Tab` |
 | [`settings.previous_page`](Command-reference-commands#settingsprevious_page) | Previous Settings Page | `read` | `Option+Shift+Tab` | `Ctrl+Shift+Tab` |
+| [`settings.set_appearance`](Command-reference-commands#settingsset_appearance) | Appearance | `edit` |  |  |
 | [`settings.set_auto_hide_plug_in_windows`](Command-reference-commands#settingsset_auto_hide_plug_in_windows) | Auto-Hide Plug-In Windows | `edit` |  |  |
 | [`settings.set_auto_warp_long_samples`](Command-reference-commands#settingsset_auto_warp_long_samples) | Auto-Warp Long Samples | `edit` |  |  |
+| [`settings.set_brightness`](Command-reference-commands#settingsset_brightness) | Brightness | `edit` |  |  |
+| [`settings.set_color_hue`](Command-reference-commands#settingsset_color_hue) | Color Hue | `edit` |  |  |
+| [`settings.set_color_intensity`](Command-reference-commands#settingsset_color_intensity) | Color Intensity | `edit` |  |  |
 | [`settings.set_continuous_save`](Command-reference-commands#settingsset_continuous_save) | Save Continuously | `edit` |  |  |
 | [`settings.set_create_fades_on_clip_edges`](Command-reference-commands#settingsset_create_fades_on_clip_edges) | Create Fades on Clip Edges | `edit` |  |  |
 | [`settings.set_default_launch_mode`](Command-reference-commands#settingsset_default_launch_mode) | Default Launch Mode | `edit` |  |  |
 | [`settings.set_default_launch_quantization`](Command-reference-commands#settingsset_default_launch_quantization) | Default Launch Quantization | `edit` |  |  |
 | [`settings.set_default_warp_mode`](Command-reference-commands#settingsset_default_warp_mode) | Default Warp Mode | `edit` |  |  |
+| [`settings.set_grid_line_intensity`](Command-reference-commands#settingsset_grid_line_intensity) | Grid Line Intensity | `edit` |  |  |
+| [`settings.set_high_contrast`](Command-reference-commands#settingsset_high_contrast) | High Contrast | `edit` |  |  |
 | [`settings.set_loop_warp_short_samples`](Command-reference-commands#settingsset_loop_warp_short_samples) | Loop/Warp Short Samples | `edit` |  |  |
 | [`settings.set_outline_view_in_focus`](Command-reference-commands#settingsset_outline_view_in_focus) | Outline View in Focus | `edit` |  |  |
 | [`settings.set_record_session_automation_in`](Command-reference-commands#settingsset_record_session_automation_in) | Record Session Automation in | `edit` |  |  |
@@ -585,6 +591,7 @@ Each command has:
 | [`settings.set_start_recording_on_scene_launch`](Command-reference-commands#settingsset_start_recording_on_scene_launch) | Start Recording on Scene Launch | `edit` |  |  |
 | [`settings.set_temporary_folder`](Command-reference-commands#settingsset_temporary_folder) | Temporary Folder | `edit` |  |  |
 | [`settings.set_theme`](Command-reference-commands#settingsset_theme) | Theme | `edit` |  |  |
+| [`settings.set_tone`](Command-reference-commands#settingsset_tone) | Tone | `edit` |  |  |
 | [`settings.set_warp_recorded_audio`](Command-reference-commands#settingsset_warp_recorded_audio) | Warp Recorded Audio | `edit` |  |  |
 | [`settings.state`](Command-reference-commands#settingsstate) | Settings State | `read` |  |  |
 | [`slot.set_stop_button`](Command-reference-commands#slotset_stop_button) | Add Stop Button | `edit` | `Cmd+E` | `Ctrl+E` |
@@ -1026,12 +1033,18 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`set.recover`](Command-reference-commands#setrecover) | the query tool's `song` | `set.path` |
 | [`set.save`](Command-reference-commands#setsave) | the query tool's `song` | `set.unsaved_changes` |
 | [`set.save_as`](Command-reference-commands#setsave_as) | the query tool's `song` | `set.path` |
+| [`settings.set_appearance`](Command-reference-commands#settingsset_appearance) | `settings.state` | `theme_colors.appearance` |
 | [`settings.set_auto_hide_plug_in_windows`](Command-reference-commands#settingsset_auto_hide_plug_in_windows) | `settings.state` | `auto_hide_plug_in_windows` |
 | [`settings.set_auto_warp_long_samples`](Command-reference-commands#settingsset_auto_warp_long_samples) | `settings.state` | `warp.auto_warp_long_samples` |
+| [`settings.set_brightness`](Command-reference-commands#settingsset_brightness) | `settings.state` | `theme_colors.brightness` |
+| [`settings.set_color_hue`](Command-reference-commands#settingsset_color_hue) | `settings.state` | `theme_colors.color_hue` |
+| [`settings.set_color_intensity`](Command-reference-commands#settingsset_color_intensity) | `settings.state` | `theme_colors.color_intensity` |
 | [`settings.set_create_fades_on_clip_edges`](Command-reference-commands#settingsset_create_fades_on_clip_edges) | `settings.state` | `create_fades_on_clip_edges` |
 | [`settings.set_default_launch_mode`](Command-reference-commands#settingsset_default_launch_mode) | `settings.state` | `launch.default_mode` |
 | [`settings.set_default_launch_quantization`](Command-reference-commands#settingsset_default_launch_quantization) | `settings.state` | `launch.default_quantization` |
 | [`settings.set_default_warp_mode`](Command-reference-commands#settingsset_default_warp_mode) | `settings.state` | `warp.default_warp_mode` |
+| [`settings.set_grid_line_intensity`](Command-reference-commands#settingsset_grid_line_intensity) | `settings.state` | `theme_colors.grid_line_intensity` |
+| [`settings.set_high_contrast`](Command-reference-commands#settingsset_high_contrast) | `settings.state` | `theme_colors.high_contrast` |
 | [`settings.set_loop_warp_short_samples`](Command-reference-commands#settingsset_loop_warp_short_samples) | `settings.state` | `warp.loop_warp_short_samples` |
 | [`settings.set_outline_view_in_focus`](Command-reference-commands#settingsset_outline_view_in_focus) | `settings.state` | `display_input.outline_view_in_focus` |
 | [`settings.set_record_session_automation_in`](Command-reference-commands#settingsset_record_session_automation_in) | `settings.state` | `record_session_automation_in` |
@@ -1040,7 +1053,8 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_select_on_launch`](Command-reference-commands#settingsset_select_on_launch) | `settings.state` | `launch.select_on_launch` |
 | [`settings.set_start_recording_on_scene_launch`](Command-reference-commands#settingsset_start_recording_on_scene_launch) | `settings.state` | `launch.start_recording_on_scene_launch` |
 | [`settings.set_temporary_folder`](Command-reference-commands#settingsset_temporary_folder) | `settings.state` | `file_folder.temporary_folder` |
-| [`settings.set_theme`](Command-reference-commands#settingsset_theme) | `settings.state` | `theme` |
+| [`settings.set_theme`](Command-reference-commands#settingsset_theme) | `settings.state` | `theme_colors.theme` |
+| [`settings.set_tone`](Command-reference-commands#settingsset_tone) | `settings.state` | `theme_colors.tone` |
 | [`settings.set_warp_recorded_audio`](Command-reference-commands#settingsset_warp_recorded_audio) | `settings.state` | `warp_recorded_audio` |
 | [`slot.set_stop_button`](Command-reference-commands#slotset_stop_button) | the query tool's `track` | `removed_stop_buttons` |
 | [`song.add_locator`](Command-reference-commands#songadd_locator) | the query tool's `song` | `settings.locators` |
