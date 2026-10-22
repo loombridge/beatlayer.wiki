@@ -426,6 +426,7 @@ Each command has:
 | [`mixer_view.in_out`](Command-reference-commands#mixer_viewin_out) | Mixer In/Out | `read` | `Cmd+Option+I` | `Ctrl+Alt+I` |
 | [`mixer_view.performance_impact`](Command-reference-commands#mixer_viewperformance_impact) | Performance Impact | `read` |  |  |
 | [`mixer_view.return_tracks`](Command-reference-commands#mixer_viewreturn_tracks) | Return Tracks | `read` | `Cmd+Option+R` | `Ctrl+Alt+R` |
+| [`mixer_view.return_tracks_scroll`](Command-reference-commands#mixer_viewreturn_tracks_scroll) | Return Tracks Scroll with Tracks | `read` |  |  |
 | [`mixer_view.scene_tempo`](Command-reference-commands#mixer_viewscene_tempo) | Scene Tempo and Time Signature | `read` |  |  |
 | [`mixer_view.scroll`](Command-reference-commands#mixer_viewscroll) | Scroll Mixer | `read` |  |  |
 | [`mixer_view.sends`](Command-reference-commands#mixer_viewsends) | Mixer Sends | `read` | `Cmd+Option+S` | `Ctrl+Alt+S` |

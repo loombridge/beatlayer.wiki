@@ -7087,6 +7087,22 @@ Arguments:
 
 Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
 
+#### `mixer_view.return_tracks_scroll`
+
+**Return Tracks Scroll with Tracks**. Permission: `read`. Contexts: `global`.
+
+Scrolls the return tracks with the other tracks, in the Session View's grid, in the Arrangement View's lanes and in both mixers, as View > Mixer Controls > Return Tracks Scroll with Tracks does: the returns come after the drop area and only Main stays pinned at the right. Off in a new install, so the returns stay pinned, as in Live. It is an application setting, kept between launches and not saved with the set. Switches unless `on` says which. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Scroll the return tracks with the tracks (true) or pin them (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
 #### `mixer_view.scene_tempo`
 
 **Scene Tempo and Time Signature**. Permission: `read`. Contexts: `global`.
