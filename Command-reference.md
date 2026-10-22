@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-581 commands in 38 areas.
+587 commands in 39 areas.
 
 ## Permission classes
 
@@ -82,6 +82,12 @@ Each command has:
 | [`arrangement.zoom`](Command-reference-commands#arrangementzoom) | Zoom Arrangement | `read` | `Plus`; `Minus` | `Plus`; `Minus` |
 | [`arrangement.zoom_back`](Command-reference-commands#arrangementzoom_back) | Zoom Back from Time Selection | `read` | `X` | `X` |
 | [`arrangement.zoom_to_selection`](Command-reference-commands#arrangementzoom_to_selection) | Zoom to Time Selection | `read` | `Z` | `Z` |
+| [`articulation.add`](Command-reference-commands#articulationadd) | Add Articulation | `edit` |  |  |
+| [`articulation.delete`](Command-reference-commands#articulationdelete) | Delete Articulation | `edit` |  |  |
+| [`articulation.learn`](Command-reference-commands#articulationlearn) | Learn Articulation | `read` |  |  |
+| [`articulation.list`](Command-reference-commands#articulationlist) | List Articulations | `read` |  |  |
+| [`articulation.move`](Command-reference-commands#articulationmove) | Move Articulation | `edit` |  |  |
+| [`articulation.set`](Command-reference-commands#articulationset) | Change Articulation | `edit` |  |  |
 | [`assistant.forget_key`](Command-reference-commands#assistantforget_key) | Forget Assistant API Key | `external` |  |  |
 | [`assistant.send`](Command-reference-commands#assistantsend) | Send to Assistant | `read` |  |  |
 | [`assistant.set_base_url`](Command-reference-commands#assistantset_base_url) | Assistant Base URL | `edit` |  |  |
@@ -636,6 +642,10 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`arrangement.resize_clips`](Command-reference-commands#arrangementresize_clips) | the query tool's `track` | `clips` |
 | [`arrangement.reverse`](Command-reference-commands#arrangementreverse) | the query tool's `track` | `clips` |
 | [`arrangement.split`](Command-reference-commands#arrangementsplit) | the query tool's `track` | `clips` |
+| [`articulation.add`](Command-reference-commands#articulationadd) | `articulation.list` | `articulations` |
+| [`articulation.delete`](Command-reference-commands#articulationdelete) | `articulation.list` | `articulations` |
+| [`articulation.move`](Command-reference-commands#articulationmove) | `articulation.list` | `articulations` |
+| [`articulation.set`](Command-reference-commands#articulationset) | `articulation.list` | `articulations` |
 | [`assistant.forget_key`](Command-reference-commands#assistantforget_key) | `settings.state` | `assistant.key_set` |
 | [`assistant.set_base_url`](Command-reference-commands#assistantset_base_url) | `settings.state` | `assistant.base_url` |
 | [`assistant.set_key`](Command-reference-commands#assistantset_key) | `settings.state` | `assistant.key_set` |
