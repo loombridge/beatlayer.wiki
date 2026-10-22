@@ -722,7 +722,7 @@ Result: [`ArrangementState`](#arrangementstate).
 
 **Select Time**. Permission: `read`. Contexts: `arrangement`.
 
-Selects the span from `start` to `end` on `tracks` (or the selected tracks), as dragging across track lanes does. `arrangement.zoom_to_selection` zooms to it. Changes only the view.
+Selects the span from `start` to `end` on `tracks` (or the selected tracks), as dragging across track lanes does. `lanes` names the lanes the selection covers, each a track's own lane or its automation lane; left out, the tracks' own lanes. `arrangement.zoom_to_selection` zooms to it. Changes only the view.
 
 Default keys: none.
 
@@ -732,6 +732,7 @@ Arguments:
 |---|---|---|---|
 | `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the selection starts. |
 | `end` | [`Ticks`](Command-reference-types#ticks) | yes | Where it ends. Before `start` is fine: the two are swapped. |
+| `lanes` | array or null | no | The lanes it covers: each a track's own lane or its automation lane (the automation editing spec, R1). Left out, the tracks' own lanes. |
 | `tracks` | array or null | no | The tracks it covers. Left out, the selected tracks. |
 
 Result: [`ArrangementState`](#arrangementstate).
@@ -1405,6 +1406,42 @@ Result: [`SwitchResult`](Command-reference-types#switchresult).
 
 ### Area `automation`
 
+#### `automation.copy`
+
+**Copy Automation**. Permission: `read`. Contexts: `arrangement`, `envelope`.
+
+Copies the shape of the envelopes the time selection covers to the Arrangement's clipboard, for `automation.paste`: the shape over the span, with its positions from the span's start, its values as positions on each parameter's travel, and its bends. The clipboard isn't part of the set, and copying changes nothing in it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes the shape is in: each a track and the parameter its automation lane shows. Left out, the automation lanes the time selection covers. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`EnvelopeClipboardState`](Command-reference-types#envelopeclipboardstate).
+
+#### `automation.cut`
+
+**Cut Automation**. Permission: `destructive`. Contexts: `arrangement`, `envelope`.
+
+Copies the shape of the envelopes the time selection covers, as `automation.copy` does, then deletes it, as `automation.delete_range` does: the breakpoints inside the span go, and the envelope's values at the span's edges are kept, so it runs straight across the span. Because it removes the person's work, an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes the shape is in: each a track and the parameter its automation lane shows. Left out, the automation lanes the time selection covers. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
 #### `automation.delete`
 
 **Delete Automation**. Permission: `destructive`. Contexts: `global`.
@@ -1440,6 +1477,42 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `automation.delete_range`
+
+**Delete Automation Range**. Permission: `destructive`. Contexts: `arrangement`, `envelope`.
+
+Deletes the shape of the envelopes the time selection covers over the span: the breakpoints inside it go, and the envelope's values at the span's edges are kept with a breakpoint at each, so the envelope runs straight across the span and is unchanged outside it. The clips and the other envelopes stay as they are. Because it removes the person's work, an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes the shape is in: each a track and the parameter its automation lane shows. Left out, the automation lanes the time selection covers. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
+#### `automation.duplicate`
+
+**Duplicate Automation**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Writes a copy of the shape the time selection covers straight after the span, and makes the copy the time selection, so running it again repeats the shape. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes the shape is in: each a track and the parameter its automation lane shows. Left out, the automation lanes the time selection covers. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
 #### `automation.move_breakpoint`
 
 **Move Automation Breakpoint**. Permission: `edit`. Contexts: `global`.
@@ -1459,6 +1532,43 @@ Arguments:
 | `value` | number or null | no | The value it takes there, in the parameter's own units, or `null` (or nothing) to keep the value it has. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.move_breakpoints`
+
+**Move Automation Breakpoints**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Moves several breakpoints of one track's parameter at once, as dragging a selected breakpoint on an automation lane does: each moves `by` ticks in time and `share` of the parameter's travel in value, staying within the parameter's range, and a breakpoint the moved ones pass over is removed. `at` names the breakpoints to move, where they are now. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter: a mixer control, a send, or a device parameter. |
+| `at` | array of [`Ticks`](Command-reference-types#ticks) | yes | The breakpoints to move, where they are now. |
+| `by` | [`Ticks`](Command-reference-types#ticks) | yes | How far to move them in time, in ticks; negative is earlier. |
+| `share` | number | yes | How far to move their values, as a share of the parameter's travel: 0.1 is a tenth of the way up the control, and −0.1 a tenth down. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
+#### `automation.paste`
+
+**Paste Automation**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Pastes the clipboard's shape into the envelopes the time selection covers, starting at `at` (left out, the time selection's start or the insert marker) and replacing each envelope over the shape's length. Each value lands at the same position on the target parameter's travel, so a shape pastes onto another parameter. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Position`](Command-reference-types#position) or null | no | Where the shape starts. Left out, the time selection's start, or the insert marker. |
+| `lanes` | array or null | no | The lanes the shape is pasted into: each a track and the parameter its automation lane shows. Left out, the automation lanes the time selection covers. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
 
 #### `automation.re_enable`
 
@@ -1488,6 +1598,24 @@ Arguments:
 | `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.select_segment`
+
+**Select Automation Segment**. Permission: `read`. Contexts: `arrangement`, `envelope`.
+
+Selects a segment in a track's automation lane, as clicking near it does: its two breakpoints are drawn in the selection colour and move together when it is dragged. `at` is the breakpoint the segment starts at, or `null` to select no segment. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose automation lane holds the segment. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter the lane shows. |
+| `at` | [`Ticks`](Command-reference-types#ticks) or null | no | The breakpoint the segment starts at, or `null` to select no segment. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
 
 #### `automation.set_breakpoint`
 
@@ -1524,6 +1652,24 @@ Arguments:
 | `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
 | `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the segment starts: the breakpoint there. |
 | `bend` | number | yes | The bend, from −1 to 1: 0 is the straight line, and the sign chooses which side the segment bows to. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.set_envelope`
+
+**Set Automation Envelope**. Permission: `edit`. Contexts: `global`.
+
+Replaces one of a track's parameter's envelope with the breakpoints given, as the automation editing commands do when they write a shape over a span of time. `track` and `target` name the parameter as `automation.set_breakpoint` does, and `points` are the envelope's breakpoints in position order, each with its position in ticks, its value in the parameter's own units, and the bend of the segment starting at it. The breakpoints must be in order, no two at one position, and no position before 1.1.1; an empty list takes the parameter's automation with it. The envelope keeps driving the parameter.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track the parameter belongs to. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
+| `points` | array of [`Breakpoint`](Command-reference-types#breakpoint) | yes | The envelope's breakpoints, in position order. Empty takes the parameter's automation with it. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -9933,6 +10079,22 @@ Arguments:
 |---|---|---|---|
 | `locator` | [`LocatorId`](Command-reference-types#locatorid) | yes | The locator. |
 | `info_text` | string | yes | The new info text. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.set_lock_envelopes`
+
+**Lock Envelopes**. Permission: `edit`. Contexts: `global`.
+
+Switches Lock Envelopes, the switch above the track headers and the Options menu item. Off (the default in a new set), editing the Arrangement's clips carries their tracks' envelopes over the clips' spans with them: moving, copying, cutting, deleting, duplicating and pasting clips take the envelopes over the same spans. On, the envelopes stay where they are in the song and the clips move on their own. The setting is saved with the set, and each change is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | yes | Whether the envelopes stay where they are. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 

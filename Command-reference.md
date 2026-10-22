@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-639 commands in 41 areas.
+648 commands in 41 areas.
 
 ## Permission classes
 
@@ -106,13 +106,21 @@ Each command has:
 | [`audio.set_test_tone`](Command-reference-commands#audioset_test_tone) | Test Tone | `external` |  |  |
 | [`audio.status`](Command-reference-commands#audiostatus) | Audio Status | `read` |  |  |
 | [`audio.toggle_engine`](Command-reference-commands#audiotoggle_engine) | Audio Engine On | `external` | `Cmd+Option+Shift+E` | `Ctrl+Alt+Shift+E` |
+| [`automation.copy`](Command-reference-commands#automationcopy) | Copy Automation | `read` |  |  |
+| [`automation.cut`](Command-reference-commands#automationcut) | Cut Automation | `destructive` |  |  |
 | [`automation.delete`](Command-reference-commands#automationdelete) | Delete Automation | `destructive` |  |  |
 | [`automation.delete_breakpoint`](Command-reference-commands#automationdelete_breakpoint) | Delete Automation Breakpoint | `edit` |  |  |
+| [`automation.delete_range`](Command-reference-commands#automationdelete_range) | Delete Automation Range | `destructive` |  |  |
+| [`automation.duplicate`](Command-reference-commands#automationduplicate) | Duplicate Automation | `edit` |  |  |
 | [`automation.move_breakpoint`](Command-reference-commands#automationmove_breakpoint) | Move Automation Breakpoint | `edit` |  |  |
+| [`automation.move_breakpoints`](Command-reference-commands#automationmove_breakpoints) | Move Automation Breakpoints | `edit` |  |  |
+| [`automation.paste`](Command-reference-commands#automationpaste) | Paste Automation | `edit` |  |  |
 | [`automation.re_enable`](Command-reference-commands#automationre_enable) | Re-Enable Automation | `edit` |  |  |
 | [`automation.re_enable_for`](Command-reference-commands#automationre_enable_for) | Re-Enable Automation for a Parameter | `edit` |  |  |
+| [`automation.select_segment`](Command-reference-commands#automationselect_segment) | Select Automation Segment | `read` |  |  |
 | [`automation.set_breakpoint`](Command-reference-commands#automationset_breakpoint) | Set Automation Breakpoint | `edit` |  |  |
 | [`automation.set_curve`](Command-reference-commands#automationset_curve) | Curve Automation Segment | `edit` |  |  |
+| [`automation.set_envelope`](Command-reference-commands#automationset_envelope) | Set Automation Envelope | `edit` |  |  |
 | [`browser.add_folder`](Command-reference-commands#browseradd_folder) | Add Folder to Browser... | `external` |  |  |
 | [`browser.add_tag`](Command-reference-commands#browseradd_tag) | Add Browser Tag | `edit` |  |  |
 | [`browser.add_tag_group`](Command-reference-commands#browseradd_tag_group) | Add Browser Tag Group | `edit` |  |  |
@@ -591,6 +599,7 @@ Each command has:
 | [`song.rename_locator`](Command-reference-commands#songrename_locator) | Rename Locator | `edit` |  |  |
 | [`song.scales`](Command-reference-commands#songscales) | Scale List | `read` |  |  |
 | [`song.set_locator_info_text`](Command-reference-commands#songset_locator_info_text) | Set Locator Info Text | `edit` |  |  |
+| [`song.set_lock_envelopes`](Command-reference-commands#songset_lock_envelopes) | Lock Envelopes | `edit` |  |  |
 | [`song.set_scale`](Command-reference-commands#songset_scale) | Set Scale | `edit` |  |  |
 | [`song.set_start`](Command-reference-commands#songset_start) | Set Song Start Time | `edit` |  |  |
 | [`song.set_start_time`](Command-reference-commands#songset_start_time) | Set Song Start Time | `edit` |  |  |
@@ -706,13 +715,19 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`audio.configure`](Command-reference-commands#audioconfigure) | `audio.status` | `settings` |
 | [`audio.set_test_tone`](Command-reference-commands#audioset_test_tone) | `audio.status` | `test_tone` |
 | [`audio.toggle_engine`](Command-reference-commands#audiotoggle_engine) | `audio.status` | `engine_on` |
+| [`automation.cut`](Command-reference-commands#automationcut) | the query tool's `track` | `automation` |
 | [`automation.delete`](Command-reference-commands#automationdelete) | the query tool's `track` | `automation` |
 | [`automation.delete_breakpoint`](Command-reference-commands#automationdelete_breakpoint) | the query tool's `track` | `automation` |
+| [`automation.delete_range`](Command-reference-commands#automationdelete_range) | the query tool's `track` | `automation` |
+| [`automation.duplicate`](Command-reference-commands#automationduplicate) | the query tool's `track` | `automation` |
 | [`automation.move_breakpoint`](Command-reference-commands#automationmove_breakpoint) | the query tool's `track` | `automation` |
+| [`automation.move_breakpoints`](Command-reference-commands#automationmove_breakpoints) | the query tool's `track` | `automation` |
+| [`automation.paste`](Command-reference-commands#automationpaste) | the query tool's `track` | `automation` |
 | [`automation.re_enable`](Command-reference-commands#automationre_enable) | the query tool's `track` | `automation` |
 | [`automation.re_enable_for`](Command-reference-commands#automationre_enable_for) | the query tool's `track` | `automation` |
 | [`automation.set_breakpoint`](Command-reference-commands#automationset_breakpoint) | the query tool's `track` | `automation` |
 | [`automation.set_curve`](Command-reference-commands#automationset_curve) | the query tool's `track` | `automation` |
+| [`automation.set_envelope`](Command-reference-commands#automationset_envelope) | the query tool's `track` | `automation` |
 | [`browser.add_to_arrangement`](Command-reference-commands#browseradd_to_arrangement) | the query tool's `track` | `clips` |
 | [`browser.load_selected`](Command-reference-commands#browserload_selected) | the query tool's `track` | `clips` |
 | [`chain.add`](Command-reference-commands#chainadd) | the query tool's `device` | `chains` |
@@ -1038,6 +1053,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`song.move_time_signature_change`](Command-reference-commands#songmove_time_signature_change) | the query tool's `song` | `settings.time_signatures` |
 | [`song.rename_locator`](Command-reference-commands#songrename_locator) | the query tool's `song` | `settings.locators` |
 | [`song.set_locator_info_text`](Command-reference-commands#songset_locator_info_text) | the query tool's `song` | `settings.locators` |
+| [`song.set_lock_envelopes`](Command-reference-commands#songset_lock_envelopes) | the query tool's `song` | `settings.lock_envelopes` |
 | [`song.set_scale`](Command-reference-commands#songset_scale) | the query tool's `song` | `scale` |
 | [`song.set_start`](Command-reference-commands#songset_start) | the query tool's `song` | `settings.song_start` |
 | [`song.set_start_time`](Command-reference-commands#songset_start_time) | the query tool's `song` | `settings.song_start` |

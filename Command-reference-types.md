@@ -415,6 +415,7 @@ What the Arrangement View shows: every view command returns it.
 | `show_volume` | boolean | yes | Whether the track headers show their volume, pan, and sends. |
 | `show_return_tracks` | boolean | yes | Whether the return tracks' rows show in the lanes. |
 | `automation_lanes` | array of [`AutomationLane`](#automationlane) | no | The parameter each track's automation lane shows, for the tracks whose lane isn't showing the default (their volume): the choosers' choice. `target` `null` means the lane draws no envelope. |
+| `time_selection_lanes` | array of [`Lane`](#lane) | no | The lanes the time selection covers: each a track's own lane or its automation lane (the automation editing spec, R1). Empty when the selection names no lane. |
 
 <details><summary>JSON Schema</summary>
 
@@ -527,6 +528,13 @@ What the Arrangement View shows: every view command returns it.
         }
       ],
       "description": "The selected span of time on the selected tracks, if any."
+    },
+    "time_selection_lanes": {
+      "description": "The lanes the time selection covers: each a track's own lane or its automation lane (the automation editing spec, R1). Empty when the selection names no lane.",
+      "items": {
+        "$ref": "#/$defs/Lane"
+      },
+      "type": "array"
     },
     "visible": {
       "$ref": "#/$defs/TimeRange",
@@ -1632,6 +1640,53 @@ One track's automation lane and the parameter it shows, as `arrangement.show_aut
   "required": [
     "track",
     "target"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `AutomationResult`
+
+What an automation editing command reports: what it changed in the set, and the selection afterwards.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `changes` | [`ChangeSet`](#changeset) | yes | What the edit changed in the set. |
+| `time_selection` | [`TimeRange`](#timerange) or null | yes | The time selected afterwards, if any. |
+| `undo_step` | boolean | yes | Whether the edit was recorded as an undo step: false when it changed nothing. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What an automation editing command reports: what it changed in the set, and the selection afterwards.",
+  "properties": {
+    "changes": {
+      "$ref": "#/$defs/ChangeSet",
+      "description": "What the edit changed in the set."
+    },
+    "time_selection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimeRange"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The time selected afterwards, if any."
+    },
+    "undo_step": {
+      "description": "Whether the edit was recorded as an undo step: false when it changed nothing.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "changes",
+    "time_selection",
+    "undo_step"
   ],
   "type": "object"
 }
@@ -7468,6 +7523,42 @@ A parameter's envelope: breakpoints joined by straight or curved segments, in po
 
 </details>
 
+### `EnvelopeClipboardState`
+
+What `automation.copy` put on the clipboard.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `lanes` | integer, at least 0 | yes | How many lanes' shapes it holds. |
+| `length` | [`Ticks`](#ticks) | yes | How long the shape is. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `automation.copy` put on the clipboard.",
+  "properties": {
+    "lanes": {
+      "description": "How many lanes' shapes it holds.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "How long the shape is."
+    }
+  },
+  "required": [
+    "lanes",
+    "length"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `EnvelopeKind`
 
 What a clip envelope does: `modulation` (the default) moves the value the control or the track's automation gives by a share of the parameter's travel; `automation` (a Session clip's) sets the value outright while the clip plays.
@@ -10305,6 +10396,68 @@ A label as the sidebar lists it.
     "available"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `Lane`
+
+Which lane a selection covers: `track` for a track's own lane, where its clips are, and `automation` for the automation lane under it, which shows a parameter.
+
+One of:
+
+- an object with `type` = `"track"`, `track` ([`TrackId`](#trackid)): A track's own lane, where its clips are.
+- an object with `type` = `"automation"`, `track` ([`TrackId`](#trackid)), `target` ([`AutomationTarget`](#automationtarget)): A track's automation lane, which shows a parameter.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Which lane a selection covers: `track` for a track's own lane, where its clips are, and `automation` for the automation lane under it, which shows a parameter.",
+  "oneOf": [
+    {
+      "description": "A track's own lane, where its clips are.",
+      "properties": {
+        "track": {
+          "$ref": "#/$defs/TrackId",
+          "description": "The track."
+        },
+        "type": {
+          "const": "track",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "track"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A track's automation lane, which shows a parameter.",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/AutomationTarget",
+          "description": "The parameter the lane shows."
+        },
+        "track": {
+          "$ref": "#/$defs/TrackId",
+          "description": "The track."
+        },
+        "type": {
+          "const": "automation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "track",
+        "target"
+      ],
+      "type": "object"
+    }
+  ]
 }
 ```
 
