@@ -1545,6 +1545,40 @@ Arguments:
 
 Result: [`BrowserState`](#browserstate).
 
+#### `browser.add_tag`
+
+**Add Browser Tag**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Makes a tag in the browser: in the group `group`, or under the tag `parent`, which makes it a subtag. A subtag can't hold another subtag. Changes the browser's database.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The tag's name. |
+| `group` | string or null | no | The group to make it in, by its name. Left out with `parent` left out too, the first group. |
+| `parent` | string or null | no | The tag to make it under, by its full name or its own name. It becomes a subtag. |
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
+
+#### `browser.add_tag_group`
+
+**Add Browser Tag Group**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Makes a tag group in the browser, named `name`, at the end of the list. Changes the browser's database.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The group's name. |
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
+
 #### `browser.add_to_arrangement`
 
 **Add Files to Arrangement**. Permission: `external`. Contexts: `arrangement`, `browser`.
@@ -1563,6 +1597,23 @@ Arguments:
 | `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The audio track to put them on. Left out (or `null`), a new audio track below the last track, as dropping in the drop area does. |
 
 Result: [`AddResult`](Command-reference-types#addresult).
+
+#### `browser.delete_tag`
+
+**Delete Browser Tag**. Permission: `destructive`. Contexts: `global`, `browser`.
+
+Deletes a tag or a group in the browser: `tag` for a tag, by its full name (`Format|CLAP`) or its own name, `group` for a group, by its name. Deleting a group deletes its tags. Beatlayer's own tags and groups can't be deleted. A deleted tag is gone from every item that carried it, and undo can't bring it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `group` | string or null | no | The group to delete, by its name. |
+| `tag` | string or null | no | The tag to delete, by its full name or its own name. |
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
 
 #### `browser.focus_search`
 
@@ -1595,6 +1646,24 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: [`AddResult`](Command-reference-types#addresult).
+
+#### `browser.move_tag`
+
+**Move Browser Tag**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Moves a tag or a group in the browser to `position`: 0 is the first place in its group, or the first in the list for a group. Beatlayer's own tags and groups can't be moved. Changes the browser's database.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `position` | integer | yes | Where it goes: 0 is the first place in its group or the list. |
+| `group` | string or null | no | The group to move, by its name. |
+| `tag` | string or null | no | The tag to move, by its full name or its own name. |
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
 
 #### `browser.open_folder`
 
@@ -1661,6 +1730,36 @@ Arguments:
 | `path` | string | yes | The folder's path. |
 
 Result: [`BrowserState`](#browserstate).
+
+#### `browser.rename_tag`
+
+**Rename Browser Tag**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Renames a tag or a group in the browser: `tag` for a tag, by its full name (`Format|CLAP`) or its own name, `group` for a group, by its name; `name` is the new name. Beatlayer's own tags and groups can't be renamed. Renaming a tag keeps it on every item that carries it. Changes the browser's database.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The new name. |
+| `group` | string or null | no | The group to rename, by its name. |
+| `tag` | string or null | no | The tag to rename, by its full name or its own name. |
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
+
+#### `browser.reset_tag_order`
+
+**Reset Browser Tag Order**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Puts every tag group and tag in the browser back in the order it was made in, as Reset Order in the Tag Editor's context menu does. Changes the browser's database.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
 
 #### `browser.scrub_preview`
 
@@ -1763,6 +1862,42 @@ Arguments:
 
 Result: [`BrowserState`](#browserstate).
 
+#### `browser.show_quick_tags`
+
+**Show Quick Tags**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Shows Quick Tags at the browser's content pane's bottom, or hides it, as the Filter View Menu's Show Quick Tags item does. Quick Tags shows the selected items' tags and adds one by typing its name. Whether it shows is kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `show` | boolean or null | no | Whether it shows. Left out, it toggles. |
+
+Result: nothing (`null`).
+
+#### `browser.show_tag_editor`
+
+**Show Tag Editor**. Permission: `read`. Contexts: `global`, `browser`.
+
+Shows the Tag Editor beside the browser's content pane, or hides it, as Cmd-Shift-E (Ctrl-Shift-E) and the Filter View Menu's Tag Editor item do. Whether it shows is kept for the next start.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BRW-014 | `Cmd+Shift+E` | `Ctrl+Shift+E` | `browser` | Show or hide the tag editor | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `show` | boolean or null | no | Whether it shows. Left out, it toggles. |
+
+Result: nothing (`null`).
+
 #### `browser.state`
 
 **Browser State**. Permission: `external`. Contexts: `global`, `browser`, `browser-sidebar`.
@@ -1791,6 +1926,40 @@ Default keys: none.
 Arguments: none (send `{}`).
 
 Result: [`PreviewState`](Command-reference-types#previewstate).
+
+#### `browser.tag_items`
+
+**Tag Items**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Puts tags on items in the browser, or takes them off (`attach` false puts them on). The items are named by their keys: a file or folder by its path, a plug-in by its format and identifier (`clap/org.example.synth`), a device or rack by its row's ID. The tags are named by their full names (`Format|CLAP`) or their own names. Beatlayer's own tags and a tag that comes from a folder can't be taken off. Changes the browser's database, not the files.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `items` | array of string | yes | The items to tag, by their keys. |
+| `tags` | array of string | yes | The tags, by their full names or their own names. |
+| `attach` | boolean or null | no | Put the tags on the items (true) or take them off (false). Left out, they're put on. |
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
+
+#### `browser.tags`
+
+**Browser Tags**. Permission: `external`. Contexts: `global`, `browser`.
+
+Reports the browser's tag groups and their tags, in order: Beatlayer's own groups (Content, Format, Creator and Devices) and the person's. With `items`, the keys of the items to report on, it also says which tags each carries and where each comes from: its own, a folder's, or Beatlayer's. Changes nothing, but lists files outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `items` | array or null | no | The items to report on, by their keys. Left out, none are. |
+
+Result: [`TagsState`](Command-reference-types#tagsstate).
 
 ### Area `chain`
 

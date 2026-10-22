@@ -2539,6 +2539,8 @@ What the browser shows: most browser commands return it.
 | `selected` | array of string | yes | The selected items' paths. |
 | `preview` | [`PreviewState`](#previewstate) | yes | The preview. |
 | `index` | [`IndexState`](#indexstate) | yes | The index. |
+| `tag_editor` | boolean | yes | Whether the Tag Editor is open beside the content pane. |
+| `quick_tags` | boolean | yes | Whether Quick Tags shows at the content pane's bottom. |
 | `note` | string or null | no | What the content pane says when it has no rows, such as which package fills an empty Library label. |
 
 <details><summary>JSON Schema</summary>
@@ -2579,6 +2581,10 @@ What the browser shows: most browser commands return it.
       "$ref": "#/$defs/PreviewState",
       "description": "The preview."
     },
+    "quick_tags": {
+      "description": "Whether Quick Tags shows at the content pane's bottom.",
+      "type": "boolean"
+    },
     "rows": {
       "description": "Rows of the content pane, from `first_row`: the label's contents, with open folders' contents under them, or the search results.",
       "items": {
@@ -2597,6 +2603,10 @@ What the browser shows: most browser commands return it.
       },
       "type": "array"
     },
+    "tag_editor": {
+      "description": "Whether the Tag Editor is open beside the content pane.",
+      "type": "boolean"
+    },
     "total_rows": {
       "description": "How many rows the content pane has in all.",
       "format": "uint",
@@ -2613,7 +2623,9 @@ What the browser shows: most browser commands return it.
     "total_rows",
     "selected",
     "preview",
-    "index"
+    "index",
+    "tag_editor",
+    "quick_tags"
   ],
   "type": "object"
 }
@@ -9582,6 +9594,40 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `ItemTag`
+
+A tag on an item, and where it comes from.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `tag` | string | yes | The tag's full name. |
+| `source` | [`TagSource`](#tagsource) | yes | Where it comes from. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tag on an item, and where it comes from.",
+  "properties": {
+    "source": {
+      "$ref": "#/$defs/TagSource",
+      "description": "Where it comes from."
+    },
+    "tag": {
+      "description": "The tag's full name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "tag",
+    "source"
+  ],
+  "type": "object"
 }
 ```
 
@@ -19405,6 +19451,219 @@ What a command that switches something returns: its new state.
   },
   "required": [
     "on"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TagGroupInfo`
+
+A tag group, as `browser.tags` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Its name. |
+| `builtin` | boolean | yes | Whether Beatlayer gave it: it can't be renamed or deleted. |
+| `tags` | array of [`TagInfo`](#taginfo) | yes | Its tags, in order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tag group, as `browser.tags` reports it.",
+  "properties": {
+    "builtin": {
+      "description": "Whether Beatlayer gave it: it can't be renamed or deleted.",
+      "type": "boolean"
+    },
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Its tags, in order.",
+      "items": {
+        "$ref": "#/$defs/TagInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "builtin",
+    "tags"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TagInfo`
+
+A tag, as `browser.tags` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Its own name, without the group's. |
+| `full_name` | string | yes | Its full name: the group's name, its own, and any subtag's, joined by `\|`, as `Format\|CLAP`. |
+| `builtin` | boolean | yes | Whether Beatlayer gave it: it can't be renamed or deleted. |
+| `position` | integer | yes | Where it sits in its group. |
+| `subtags` | array of [`TagInfo`](#taginfo) | yes | Its subtags, one level deep. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tag, as `browser.tags` reports it.",
+  "properties": {
+    "builtin": {
+      "description": "Whether Beatlayer gave it: it can't be renamed or deleted.",
+      "type": "boolean"
+    },
+    "full_name": {
+      "description": "Its full name: the group's name, its own, and any subtag's, joined by `|`, as `Format|CLAP`.",
+      "type": "string"
+    },
+    "name": {
+      "description": "Its own name, without the group's.",
+      "type": "string"
+    },
+    "position": {
+      "description": "Where it sits in its group.",
+      "format": "int32",
+      "type": "integer"
+    },
+    "subtags": {
+      "description": "Its subtags, one level deep.",
+      "items": {
+        "$ref": "#/$defs/TagInfo"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "full_name",
+    "builtin",
+    "position",
+    "subtags"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TagSource`
+
+Where a tag on an item comes from (spec: browser-tags R16).
+
+One of:
+
+- `"own"`: The item carries it in its own right.
+- `"folder"`: A folder it lies in carries it.
+- `"beatlayer"`: Beatlayer gave it, from what it knows of the item.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Where a tag on an item comes from (spec: browser-tags R16).",
+  "oneOf": [
+    {
+      "const": "own",
+      "description": "The item carries it in its own right.",
+      "type": "string"
+    },
+    {
+      "const": "folder",
+      "description": "A folder it lies in carries it.",
+      "type": "string"
+    },
+    {
+      "const": "beatlayer",
+      "description": "Beatlayer gave it, from what it knows of the item.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `TaggedItem`
+
+An item and the tags it carries.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `item` | string | yes | The item's key: a file or folder by its path, a plug-in by its format and identifier, a device or rack by its row's ID. |
+| `tags` | array of [`ItemTag`](#itemtag) | yes | The tags it carries. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "An item and the tags it carries.",
+  "properties": {
+    "item": {
+      "description": "The item's key: a file or folder by its path, a plug-in by its format and identifier, a device or rack by its row's ID.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "The tags it carries.",
+      "items": {
+        "$ref": "#/$defs/ItemTag"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "item",
+    "tags"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TagsState`
+
+What `browser.tags` reports: the tag groups and their tags, and, for the items named, what each carries.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `groups` | array of [`TagGroupInfo`](#taggroupinfo) | yes | The tag groups, in order, with their tags. |
+| `items` | array of [`TaggedItem`](#taggeditem) | yes | The items named, with the tags each carries. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `browser.tags` reports: the tag groups and their tags, and, for the items named, what each carries.",
+  "properties": {
+    "groups": {
+      "description": "The tag groups, in order, with their tags.",
+      "items": {
+        "$ref": "#/$defs/TagGroupInfo"
+      },
+      "type": "array"
+    },
+    "items": {
+      "description": "The items named, with the tags each carries.",
+      "items": {
+        "$ref": "#/$defs/TaggedItem"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "groups",
+    "items"
   ],
   "type": "object"
 }
