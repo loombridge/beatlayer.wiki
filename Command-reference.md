@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-616 commands in 40 areas.
+618 commands in 40 areas.
 
 ## Permission classes
 
@@ -535,6 +535,8 @@ Each command has:
 | [`set.collect_all_and_save`](Command-reference-commands#setcollect_all_and_save) | Collect All and Save | `external` |  |  |
 | [`set.discard_changes`](Command-reference-commands#setdiscard_changes) | Don't Save | `destructive` |  |  |
 | [`set.discard_recovery`](Command-reference-commands#setdiscard_recovery) | Discard Recovery | `destructive` |  |  |
+| [`set.import_dawproject`](Command-reference-commands#setimport_dawproject) | Import DAWproject File | `external` |  |  |
+| [`set.import_report`](Command-reference-commands#setimport_report) | DAWproject Import Report | `read` |  |  |
 | [`set.list_recoverable`](Command-reference-commands#setlist_recoverable) | List Recoverable Sets | `read` |  |  |
 | [`set.new`](Command-reference-commands#setnew) | New Beatlayer Set | `destructive` | `Cmd+N` | `Ctrl+N` |
 | [`set.open`](Command-reference-commands#setopen) | Open Beatlayer Set... | `external` | `Cmd+O` | `Ctrl+O` |
@@ -974,6 +976,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`session.toggle_follow_actions`](Command-reference-commands#sessiontoggle_follow_actions) | the query tool's `clip` | `launch.follow.enabled` |
 | [`set.collect_all_and_save`](Command-reference-commands#setcollect_all_and_save) | the query tool's `song` | `set.unsaved_changes` |
 | [`set.discard_changes`](Command-reference-commands#setdiscard_changes) | the query tool's `song` | `set.unsaved_changes` |
+| [`set.import_dawproject`](Command-reference-commands#setimport_dawproject) | the query tool's `song` | `set.name` |
 | [`set.new`](Command-reference-commands#setnew) | the query tool's `song` | `set.name` |
 | [`set.open`](Command-reference-commands#setopen) | the query tool's `song` | `set.path` |
 | [`set.open_backup`](Command-reference-commands#setopen_backup) | the query tool's `song` | `set.unsaved_changes` |

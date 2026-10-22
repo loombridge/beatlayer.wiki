@@ -9027,6 +9027,34 @@ Arguments:
 
 Result: [`DiscardedRecovery`](Command-reference-types#discardedrecovery).
 
+#### `set.import_dawproject`
+
+**Import DAWproject File**. Permission: `external`. Contexts: `global`.
+
+Reads the DAWproject file at `path` and opens what it holds as a new set, in place of the open one, as opening a set does: it is refused while the open set has unsaved changes. The new set starts empty and holds what the file carries: its tracks, groups, returns and their mixer and routing, its clips with their notes, media, warping and loops, its scenes and slots, its tempo and time signature. It is unsaved, and its name is the file's name without `.dawproject` until it is first saved. The result's `report` says what the import left out or changed, and `set.import_report` gives that report again while the set the import made is open. Reads a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The DAWproject file to read, absolute or relative to the app's working directory. |
+
+Result: [`ImportDawProjectResult`](Command-reference-types#importdawprojectresult).
+
+#### `set.import_report`
+
+**DAWproject Import Report**. Permission: `read`. Contexts: `global`.
+
+Reports what the last DAWproject import left out or changed: each thing, where it was, how many there were, and what Beatlayer did, and the application and version the file says made it. It gives the report again while the set the import made is open, and nothing after another set opens. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ImportReport`](Command-reference-types#importreport).
+
 #### `set.list_recoverable`
 
 **List Recoverable Sets**. Permission: `read`. Contexts: `global`.

@@ -9241,6 +9241,124 @@ Hot-swapping, while it lasts.
 
 </details>
 
+### `ImportDawProjectResult`
+
+What `set.import_dawproject` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The new set's name, as the title bar shows it: the file's name without `.dawproject`. |
+| `report` | [`ImportReport`](#importreport) | yes | What the import left out or changed. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `set.import_dawproject` returns.",
+  "properties": {
+    "name": {
+      "description": "The new set's name, as the title bar shows it: the file's name without `.dawproject`.",
+      "type": "string"
+    },
+    "report": {
+      "$ref": "#/$defs/ImportReport",
+      "description": "What the import left out or changed."
+    }
+  },
+  "required": [
+    "name",
+    "report"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ImportReport`
+
+What the import left out or changed.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `application` | string or null | no | The application and version the file says made it. |
+| `entries` | array of [`ImportReportEntry`](#importreportentry) | no | Each thing left out or changed, in the file's order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the import left out or changed.",
+  "properties": {
+    "application": {
+      "description": "The application and version the file says made it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "entries": {
+      "description": "Each thing left out or changed, in the file's order.",
+      "items": {
+        "$ref": "#/$defs/ImportReportEntry"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+</details>
+
+### `ImportReportEntry`
+
+One thing the import left out or changed.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `what` | string | yes | What it was: a VST2 plug-in, a send's pan, a note's channel. |
+| `where` | string | yes | Where it was: the track by name, a clip by name and its place, a device by name. |
+| `count` | integer, at least 0 | yes | How many there were. |
+| `did` | string | yes | What Beatlayer did: left out, or changed to what. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One thing the import left out or changed.",
+  "properties": {
+    "count": {
+      "description": "How many there were.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "did": {
+      "description": "What Beatlayer did: left out, or changed to what.",
+      "type": "string"
+    },
+    "what": {
+      "description": "What it was: a VST2 plug-in, a send's pan, a note's channel.",
+      "type": "string"
+    },
+    "where": {
+      "description": "Where it was: the track by name, a clip by name and its place, a device by name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "what",
+    "where",
+    "count",
+    "did"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ImportedClip`
 
 A clip `midi.import_file` placed.
