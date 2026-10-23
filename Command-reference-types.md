@@ -1812,7 +1812,7 @@ What an automation editing command reports: what it changed in the set, and the 
 
 ### `AutomationTarget`
 
-Which parameter of the track an envelope drives: `mixer` with a `param`, `send` with the return track it feeds (`to`), `device` with the device and its `param`, `chain` with a rack's chain and its mixer `param`, or `chain_send` with a drum rack's chain and the return chain it sends to (`to`). A MIDI clip's envelope can instead name a MIDI controller: `midi.cc` with its `number` (1 to 31 or 33 to 119), `midi.pitch_bend` or `midi.channel_pressure`.
+Which parameter of the track an envelope drives: `mixer` with a `param`, `send` with the return track it feeds (`to`), `device` with the device and its `param`, `chain` with a rack's chain and its mixer `param`, or `chain_send` with a drum rack's chain and the return chain it sends to (`to`), or `clip` with a sound setting (`param`) of the track's audio clips (Gain, Transpose, Detune, HiQ and the warp modes' controls). A MIDI clip's envelope can instead name a MIDI controller: `midi.cc` with its `number` (1 to 31 or 33 to 119), `midi.pitch_bend` or `midi.channel_pressure`.
 
 One of:
 
@@ -1821,6 +1821,7 @@ One of:
 - an object with `type` = `"device"`, `device` ([`DeviceId`](#deviceid)), `param` ([`ParamId`](#paramid)): A parameter of a device in the track's chain.
 - an object with `type` = `"chain"`, `chain` ([`ChainId`](#chainid)), `param` ([`MixerParam`](#mixerparam)): A control of a rack chain's mixer (WP-5.1, G2): the chain's Volume, Pan, or Chain Activator (`mute`: 1 muted, 0 not).
 - an object with `type` = `"chain_send"`, `chain` ([`ChainId`](#chainid)), `to` ([`ChainId`](#chainid)): The level of a drum chain's send to a return chain of its rack (drum racks R6, G2).
+- an object with `type` = `"clip"`, `param` ([`ClipParam`](#clipparam)): A sound setting of the track's audio clips (WP-4.8, the warp modes spec R28): a track's envelope for it drives the setting of every audio clip on the track as it plays, and a clip's envelope modulates it.
 - an object with `type` = `"midi.cc"`, `number` (integer from 0 to 255): A continuous controller of a MIDI clip's MIDI Ctrl envelopes (WP-2.29), 1 to 31 or 33 to 119, from 0 to 127. Only a MIDI clip's envelope names it; a track has no automation for it.
 - an object with `type` = `"midi.pitch_bend"`: A MIDI clip's pitch bend envelope, from −8192 to 8191, 0 at rest.
 - an object with `type` = `"midi.channel_pressure"`: A MIDI clip's channel pressure envelope, from 0 to 127.
@@ -1829,7 +1830,7 @@ One of:
 
 ```json
 {
-  "description": "Which parameter of the track an envelope drives: `mixer` with a `param`, `send` with the return track it feeds (`to`), `device` with the device and its `param`, `chain` with a rack's chain and its mixer `param`, or `chain_send` with a drum rack's chain and the return chain it sends to (`to`). A MIDI clip's envelope can instead name a MIDI controller: `midi.cc` with its `number` (1 to 31 or 33 to 119), `midi.pitch_bend` or `midi.channel_pressure`.",
+  "description": "Which parameter of the track an envelope drives: `mixer` with a `param`, `send` with the return track it feeds (`to`), `device` with the device and its `param`, `chain` with a rack's chain and its mixer `param`, or `chain_send` with a drum rack's chain and the return chain it sends to (`to`), or `clip` with a sound setting (`param`) of the track's audio clips (Gain, Transpose, Detune, HiQ and the warp modes' controls). A MIDI clip's envelope can instead name a MIDI controller: `midi.cc` with its `number` (1 to 31 or 33 to 119), `midi.pitch_bend` or `midi.channel_pressure`.",
   "oneOf": [
     {
       "description": "A control of the track's mixer.",
@@ -1933,6 +1934,24 @@ One of:
         "type",
         "chain",
         "to"
+      ],
+      "type": "object"
+    },
+    {
+      "description": "A sound setting of the track's audio clips (WP-4.8, the warp modes spec R28): a track's envelope for it drives the setting of every audio clip on the track as it plays, and a clip's envelope modulates it.",
+      "properties": {
+        "param": {
+          "$ref": "#/$defs/ClipParam",
+          "description": "The setting."
+        },
+        "type": {
+          "const": "clip",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "param"
       ],
       "type": "object"
     },
@@ -4275,6 +4294,103 @@ A Session clip's own launch settings (the Clip View's Launch panel, WP-3.4). The
     }
   },
   "type": "object"
+}
+```
+
+</details>
+
+### `ClipParam`
+
+A sound setting of an audio clip: `gain` (linear, 1 is 0 dB), `transpose` (semitones), `sample_offset` (Beats only, in sixteenth notes, an envelope only), `detune` (cents), `high_quality` (the HiQ switch), `preserve`, `transient_loop_mode` and `transient_envelope` (Beats), `tones_grain_size`, `texture_grain_size` and `texture_flux`, `formants` and `complex_pro_envelope` (Complex Pro).
+
+One of:
+
+- `"gain"`: The clip's gain: a linear gain from silence (−∞ dB) to +24 dB.
+- `"transpose"`: Transpose, in semitones, −48 to 48.
+- `"sample_offset"`: Beats' Sample Offset (R30), in sixteenth notes, −8 to 8. It has no setting of its own: only an envelope or automation moves it.
+- `"detune"`: Detune, in cents, −50 to 50.
+- `"high_quality"`: The HiQ switch.
+- `"preserve"`: Beats' Preserve, by its place in the list.
+- `"transient_loop_mode"`: Beats' Transient Loop Mode, by its place in the list.
+- `"transient_envelope"`: Beats' Transient Envelope, 0 to 100.
+- `"tones_grain_size"`: Tones' Grain Size, in milliseconds.
+- `"texture_grain_size"`: Texture's Grain Size, in milliseconds.
+- `"texture_flux"`: Texture's Flux, in per cent.
+- `"formants"`: Complex Pro's Formants, in per cent.
+- `"complex_pro_envelope"`: Complex Pro's Envelope, 8 to 512.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A sound setting of an audio clip: `gain` (linear, 1 is 0 dB), `transpose` (semitones), `sample_offset` (Beats only, in sixteenth notes, an envelope only), `detune` (cents), `high_quality` (the HiQ switch), `preserve`, `transient_loop_mode` and `transient_envelope` (Beats), `tones_grain_size`, `texture_grain_size` and `texture_flux`, `formants` and `complex_pro_envelope` (Complex Pro).",
+  "oneOf": [
+    {
+      "const": "gain",
+      "description": "The clip's gain: a linear gain from silence (−∞ dB) to +24 dB.",
+      "type": "string"
+    },
+    {
+      "const": "transpose",
+      "description": "Transpose, in semitones, −48 to 48.",
+      "type": "string"
+    },
+    {
+      "const": "sample_offset",
+      "description": "Beats' Sample Offset (R30), in sixteenth notes, −8 to 8. It has no setting of its own: only an envelope or automation moves it.",
+      "type": "string"
+    },
+    {
+      "const": "detune",
+      "description": "Detune, in cents, −50 to 50.",
+      "type": "string"
+    },
+    {
+      "const": "high_quality",
+      "description": "The HiQ switch.",
+      "type": "string"
+    },
+    {
+      "const": "preserve",
+      "description": "Beats' Preserve, by its place in the list.",
+      "type": "string"
+    },
+    {
+      "const": "transient_loop_mode",
+      "description": "Beats' Transient Loop Mode, by its place in the list.",
+      "type": "string"
+    },
+    {
+      "const": "transient_envelope",
+      "description": "Beats' Transient Envelope, 0 to 100.",
+      "type": "string"
+    },
+    {
+      "const": "tones_grain_size",
+      "description": "Tones' Grain Size, in milliseconds.",
+      "type": "string"
+    },
+    {
+      "const": "texture_grain_size",
+      "description": "Texture's Grain Size, in milliseconds.",
+      "type": "string"
+    },
+    {
+      "const": "texture_flux",
+      "description": "Texture's Flux, in per cent.",
+      "type": "string"
+    },
+    {
+      "const": "formants",
+      "description": "Complex Pro's Formants, in per cent.",
+      "type": "string"
+    },
+    {
+      "const": "complex_pro_envelope",
+      "description": "Complex Pro's Envelope, 8 to 512.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
