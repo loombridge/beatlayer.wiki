@@ -10845,6 +10845,22 @@ Arguments:
 
 Result: nothing (`null`).
 
+#### `settings.set_retune_on_tuning_load`
+
+**Retune Set On Loading Tuning Systems**. Permission: `edit`. Contexts: `settings`.
+
+Switches Retune Set On Loading Tuning Systems, the Options menu's item; it's off in a new install. With it off, loading, changing or removing a tuning leaves every note on its key. With it on, `tuning.load` and `tuning.remove` called without `retune` move every note of the MIDI clips on tracks that play the tuning to the key whose new pitch is nearest the pitch it had, and a person who loads or removes a tuning is asked first (Retune, or Cancel to change nothing). The setting is kept for the next start, and isn't part of the set or an undo step. The result's `on` is the setting afterwards.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean | yes | Whether the setting is on. |
+
+Result: [`SwitchResult`](Command-reference-types#switchresult).
+
 #### `settings.set_sample_editor`
 
 **Sample Editor**. Permission: `edit`. Contexts: `settings`.
@@ -12048,6 +12064,23 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `track.set_tuning_bypass`
+
+**Bypass Tuning**. Permission: `edit`. Contexts: `track-headers`, `session`, `arrangement`.
+
+Switches a MIDI track's Bypass Tuning, as its In/Out section's switch does. On, the track plays twelve equal steps whatever tuning the set holds, and its clips' editors show twelve-step keys; off (a new track's), it plays the tuning. A track that holds a Drum Rack plays twelve equal steps whatever the switch says. Only MIDI tracks have it. The switch is saved with the set only where it's on, and each change is one undo step, named "Bypass Tuning".
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The MIDI track. |
+| `bypass` | boolean | yes | Whether it bypasses the tuning. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `track.unfreeze`
 
 **Unfreeze Track**. Permission: `edit`. Contexts: `arrangement`, `session`, `track-headers`.
@@ -12411,6 +12444,105 @@ Default keys: none.
 Arguments: none (send `{}`).
 
 Result: nothing (`null`).
+
+### Area `tuning`
+
+#### `tuning.load`
+
+**Load Tuning**. Permission: `external`. Contexts: `global`.
+
+Reads a Scala `.scl` file, or an `.ascl` file read as one, and makes it the set's tuning in place of any other, as one undo step named "Load Tuning". The set keeps the tuning inside it. A file that holds no pitches, a count that doesn't match its lines, a ratio of 0 or less, or a pseudo-octave at or below the unison is refused with an error naming the problem, and the set's tuning stays as it was. The tuning is named after the file, without its extension, and takes the default reference pitch (octave 3, degree 0, 261.626 Hz) and the 128 notes that put degree 0 of that octave on key 60. With `retune` true, every note of the MIDI clips on tracks that play the tuning moves to the key whose new pitch is nearest the pitch it had; left out, `retune` follows Retune Set On Loading Tuning Systems. The result is the tuning, as `tuning.state` reads it. Reads a file outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The `.scl` or `.ascl` file to read, absolute or relative to the app's working directory. The tuning is named after the file, without its extension. |
+| `retune` | boolean or null | no | Whether every note of the MIDI clips on tracks that play the tuning moves to the key whose new pitch is nearest the pitch it had. Left out, it follows Retune Set On Loading Tuning Systems. |
+
+Result: [`TuningState`](#tuningstate).
+
+#### `tuning.remove`
+
+**Remove Tuning**. Permission: `destructive`. Contexts: `global`.
+
+Removes the set's tuning, which puts the set back to twelve equal steps. With `retune` true, every note of the MIDI clips on tracks that play the tuning moves to the key nearest the pitch it had under the tuning; with it false the notes keep their keys and may sound other pitches. Refused when the set has no tuning. It is one undo step, named "Remove Tuning", and undo brings the tuning back. `tuning.state` reads it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `retune` | boolean | no | Whether the notes are retuned. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `tuning.set`
+
+**Set Tuning**. Permission: `edit`. Contexts: `global`.
+
+Makes a tuning, given whole (`tuning`: its name, description, the `cents` of its degrees above the unison with the pseudo-octave last, optional note `names` and `link`, its `reference` pitch and its `range` of notes), the set's tuning in place of any other. `tuning.load` makes one from a `.scl` or `.ascl` file instead. With `retune` true, every note of the MIDI clips on tracks that play the tuning moves to the key whose new pitch is nearest the pitch it had (the lower key on a tie; of two overlapping notes that land on one key the earlier is shortened, and of two that start together the shorter is deleted); with it false the notes keep their keys. A tuning that breaks the rules (no pitches, a pseudo-octave at or below the unison, a range of more than 128 notes) is refused and the set's tuning stays as it was. It is one undo step, named "Load Tuning", and the set is saved with the tuning inside it. `tuning.state` reads it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tuning` | [`Tuning`](Command-reference-types#tuning) | yes | The tuning. |
+| `retune` | boolean | no | Whether the notes are retuned. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `tuning.set_range`
+
+**Set Tuning Range**. Permission: `edit`. Contexts: `global`.
+
+Sets the set's tuning's note range: the `lowest` note, which key 0 plays, and the `highest`, each an `octave` and a `degree`. Given one, the other moves by as many notes, so the number of notes stays; given both, they are the range. A range of more than 128 notes, or one that starts above its end, is refused. Keys above the highest note play nothing. Refused when the set has no tuning. It is one undo step, named "Change Tuning Range". `tuning.state` reads it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `highest` | [`TuningNote`](Command-reference-types#tuningnote) or null | no | The highest note. |
+| `lowest` | [`TuningNote`](Command-reference-types#tuningnote) or null | no | The lowest note. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `tuning.set_reference`
+
+**Set Tuning Reference Pitch**. Permission: `edit`. Contexts: `global`.
+
+Sets the set's tuning's reference pitch: an `octave`, a `degree` of the tuning and a `frequency` in Hz; a value left out stays as it was. Changing the octave or the degree only names another note as the reference: the frequency becomes that note's present frequency and nothing sounds different. Changing the frequency moves every pitch of the set by one ratio. Refused when the set has no tuning, for a degree the tuning doesn't have, or for a frequency that isn't above 0. It is one undo step, named "Change Reference Pitch". `tuning.state` reads it back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `degree` | integer or null | no | The reference note's degree. |
+| `frequency` | number or null | no | The reference note's frequency in Hz. |
+| `octave` | integer or null | no | The reference note's octave. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `tuning.state`
+
+**Tuning State**. Permission: `read`. Contexts: `global`.
+
+Reports the set's tuning: its name, description, how many notes it holds to the pseudo-octave, the pitch of each in cents, the pseudo-octave's size, the note names and link where it has them, the reference pitch (octave, degree and frequency in Hz), the note range (the lowest note, which key 0 plays, and the highest) and the frequency of each key 0 to 127 (null for a key above the range, which plays nothing). `tuning` is null when the set plays twelve equal steps. Changes nothing. The commands that change the tuning read back through it.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`TuningState`](#tuningstate).
 
 ### Area `view`
 

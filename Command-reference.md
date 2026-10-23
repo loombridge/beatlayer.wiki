@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-737 commands in 44 areas.
+745 commands in 45 areas.
 
 ## Permission classes
 
@@ -642,6 +642,7 @@ Each command has:
 | [`settings.set_loop_warp_short_samples`](Command-reference-commands#settingsset_loop_warp_short_samples) | Loop/Warp Short Samples | `edit` |  |  |
 | [`settings.set_outline_view_in_focus`](Command-reference-commands#settingsset_outline_view_in_focus) | Outline View in Focus | `edit` |  |  |
 | [`settings.set_record_session_automation_in`](Command-reference-commands#settingsset_record_session_automation_in) | Record Session Automation in | `edit` |  |  |
+| [`settings.set_retune_on_tuning_load`](Command-reference-commands#settingsset_retune_on_tuning_load) | Retune Set On Loading Tuning Systems | `edit` |  |  |
 | [`settings.set_sample_editor`](Command-reference-commands#settingsset_sample_editor) | Sample Editor | `edit` |  |  |
 | [`settings.set_select_next_scene_on_launch`](Command-reference-commands#settingsset_select_next_scene_on_launch) | Select Next Scene on Launch | `edit` |  |  |
 | [`settings.set_select_on_launch`](Command-reference-commands#settingsset_select_on_launch) | Select on Launch | `edit` |  |  |
@@ -712,6 +713,7 @@ Each command has:
 | [`track.set_bounced`](Command-reference-commands#trackset_bounced) | Set Track Bounced | `destructive` |  |  |
 | [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | Deactivate All Devices | `edit` |  |  |
 | [`track.set_frozen`](Command-reference-commands#trackset_frozen) | Set Tracks Frozen | `edit` |  |  |
+| [`track.set_tuning_bypass`](Command-reference-commands#trackset_tuning_bypass) | Bypass Tuning | `edit` |  |  |
 | [`track.unfreeze`](Command-reference-commands#trackunfreeze) | Unfreeze Track | `edit` |  |  |
 | [`track.ungroup`](Command-reference-commands#trackungroup) | Ungroup Tracks | `edit` | `Cmd+Shift+G` | `Ctrl+Shift+G` |
 | [`transport.continue`](Command-reference-commands#transportcontinue) | Continue Playback | `read` | `Shift+Space` | `Shift+Space` |
@@ -735,6 +737,12 @@ Each command has:
 | [`transport.state`](Command-reference-commands#transportstate) | Transport Status | `read` |  |  |
 | [`transport.stop`](Command-reference-commands#transportstop) | Stop | `read` |  |  |
 | [`transport.stop_recording`](Command-reference-commands#transportstop_recording) | Stop Recording | `read` |  |  |
+| [`tuning.load`](Command-reference-commands#tuningload) | Load Tuning | `external` |  |  |
+| [`tuning.remove`](Command-reference-commands#tuningremove) | Remove Tuning | `destructive` |  |  |
+| [`tuning.set`](Command-reference-commands#tuningset) | Set Tuning | `edit` |  |  |
+| [`tuning.set_range`](Command-reference-commands#tuningset_range) | Set Tuning Range | `edit` |  |  |
+| [`tuning.set_reference`](Command-reference-commands#tuningset_reference) | Set Tuning Reference Pitch | `edit` |  |  |
+| [`tuning.state`](Command-reference-commands#tuningstate) | Tuning State | `read` |  |  |
 | [`view.clip_envelope`](Command-reference-commands#viewclip_envelope) | Clip View Envelope | `read` |  |  |
 | [`view.clip_tab`](Command-reference-commands#viewclip_tab) | Clip View Tab | `read` | `Option+Tab`; `Option+Tab`; `Option+Shift+1`; `Option+Shift+2` | `Ctrl+Tab`; `Ctrl+Tab`; `Alt+Shift+1`; `Alt+Shift+2` |
 | [`view.close_plug_in_windows`](Command-reference-commands#viewclose_plug_in_windows) | Close All Plug-in Windows | `read` |  |  |
@@ -1163,6 +1171,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`settings.set_loop_warp_short_samples`](Command-reference-commands#settingsset_loop_warp_short_samples) | `settings.state` | `warp.loop_warp_short_samples` |
 | [`settings.set_outline_view_in_focus`](Command-reference-commands#settingsset_outline_view_in_focus) | `settings.state` | `display_input.outline_view_in_focus` |
 | [`settings.set_record_session_automation_in`](Command-reference-commands#settingsset_record_session_automation_in) | `settings.state` | `record_session_automation_in` |
+| [`settings.set_retune_on_tuning_load`](Command-reference-commands#settingsset_retune_on_tuning_load) | `settings.state` | `retune_on_tuning_load` |
 | [`settings.set_sample_editor`](Command-reference-commands#settingsset_sample_editor) | `settings.state` | `file_folder.sample_editor` |
 | [`settings.set_select_next_scene_on_launch`](Command-reference-commands#settingsset_select_next_scene_on_launch) | `settings.state` | `launch.select_next_scene_on_launch` |
 | [`settings.set_select_on_launch`](Command-reference-commands#settingsset_select_on_launch) | `settings.state` | `launch.select_on_launch` |
@@ -1226,6 +1235,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`track.set_bounced`](Command-reference-commands#trackset_bounced) | the query tool's `song` | `tracks` |
 | [`track.set_devices_enabled`](Command-reference-commands#trackset_devices_enabled) | the query tool's `track` | `devices` |
 | [`track.set_frozen`](Command-reference-commands#trackset_frozen) | the query tool's `track` | `frozen` |
+| [`track.set_tuning_bypass`](Command-reference-commands#trackset_tuning_bypass) | the query tool's `track` | `tuning_bypass` |
 | [`track.unfreeze`](Command-reference-commands#trackunfreeze) | the query tool's `track` | `frozen` |
 | [`track.ungroup`](Command-reference-commands#trackungroup) | the query tool's `song` | `tracks` |
 | [`transport.set_loop`](Command-reference-commands#transportset_loop) | `transport.state` | `loop_start` |
@@ -1239,6 +1249,11 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`transport.set_punch_in`](Command-reference-commands#transportset_punch_in) | `transport.state` | `punch_in` |
 | [`transport.set_punch_out`](Command-reference-commands#transportset_punch_out) | `transport.state` | `punch_out` |
 | [`transport.set_recording`](Command-reference-commands#transportset_recording) | `transport.state` | `recording` |
+| [`tuning.load`](Command-reference-commands#tuningload) | `tuning.state` | `tuning` |
+| [`tuning.remove`](Command-reference-commands#tuningremove) | `tuning.state` | `tuning` |
+| [`tuning.set`](Command-reference-commands#tuningset) | `tuning.state` | `tuning` |
+| [`tuning.set_range`](Command-reference-commands#tuningset_range) | `tuning.state` | `tuning` |
+| [`tuning.set_reference`](Command-reference-commands#tuningset_reference) | `tuning.state` | `tuning` |
 | [`view.set_zoom`](Command-reference-commands#viewset_zoom) | `view.state` | `window.zoom` |
 | [`view.zoom_in`](Command-reference-commands#viewzoom_in) | `view.state` | `window.zoom` |
 | [`view.zoom_out`](Command-reference-commands#viewzoom_out) | `view.state` | `window.zoom` |

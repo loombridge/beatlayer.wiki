@@ -18929,6 +18929,50 @@ What `set.later_recovery` returns: the recovery prompt's state.
 
 </details>
 
+### `Reference`
+
+A tuning's reference pitch (the tunings spec, R7): a note, and the frequency in Hz it sounds at, which tunes the whole set.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `octave` | integer | yes | The reference note's octave. |
+| `degree` | integer, at least 0 | yes | The reference note's degree. |
+| `frequency` | number | yes | The reference note's frequency in Hz. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tuning's reference pitch (the tunings spec, R7): a note, and the frequency in Hz it sounds at, which tunes the whole set.",
+  "properties": {
+    "degree": {
+      "description": "The reference note's degree.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "frequency": {
+      "description": "The reference note's frequency in Hz.",
+      "format": "double",
+      "type": "number"
+    },
+    "octave": {
+      "description": "The reference note's octave.",
+      "format": "int32",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "octave",
+    "degree",
+    "frequency"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ReleaseMode`
 
 What a note's end does while a sustain loop is on (R18).
@@ -21240,6 +21284,7 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
 | `audio` | [`AudioPageSettings`](#audiopagesettings) | yes | Audio. |
 | `tempo_midi` | [`MidiPortsResult`](#midiportsresult) | yes | Tempo & MIDI: the MIDI ports' switches and the computer MIDI keyboard, the same as `midi.ports` reports. |
 | `create_fades_on_clip_edges` | boolean | yes | Record, Warp & Launch: Create Fades on Clip Edges, as `settings.set_create_fades_on_clip_edges` sets it. |
+| `retune_on_tuning_load` | boolean | yes | Options ▸ Retune Set On Loading Tuning Systems, as `settings.set_retune_on_tuning_load` sets it (the tunings spec, R15). |
 | `warp_recorded_audio` | boolean | yes | Record, Warp & Launch: Warp Recorded Audio, as `settings.set_warp_recorded_audio` sets it. |
 | `warp` | [`WarpPrefs`](#warpprefs) | yes | Record, Warp & Launch: Loop/Warp Short Samples, Auto-Warp Long Samples and Default Warp Mode. |
 | `launch` | [`LaunchPrefs`](#launchprefs) | yes | Record, Warp & Launch: the Launch section, as the `settings.set_default_launch_*`, `settings.set_select_on_launch`, `settings.set_select_next_scene_on_launch` and `settings.set_start_recording_on_scene_launch` commands set it. |
@@ -21310,6 +21355,10 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
       "$ref": "#/$defs/SessionAutomationTracks",
       "description": "Record, Warp & Launch: Record Session automation in, as `settings.set_record_session_automation_in` sets it."
     },
+    "retune_on_tuning_load": {
+      "description": "Options ▸ Retune Set On Loading Tuning Systems, as `settings.set_retune_on_tuning_load` sets it (the tunings spec, R15).",
+      "type": "boolean"
+    },
     "tempo_midi": {
       "$ref": "#/$defs/MidiPortsResult",
       "description": "Tempo & MIDI: the MIDI ports' switches and the computer MIDI keyboard, the same as `midi.ports` reports."
@@ -21334,6 +21383,7 @@ What `settings.state` returns: the Settings window's preferences by page. Pages 
     "audio",
     "tempo_midi",
     "create_fades_on_clip_edges",
+    "retune_on_tuning_load",
     "warp_recorded_audio",
     "warp",
     "launch",
@@ -24373,6 +24423,294 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `Tuning`
+
+A tuning: its `name`, `description`, the `cents` of degrees 1 to n above the unison (the last is the pseudo-octave), optional note `names` (one per degree) and `link`, its `reference` pitch (octave, degree and frequency in Hz) and its `range` of notes (the `lowest` on key 0 and the `highest`, at most 128 notes).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The tuning's name: its file's name without the extension. |
+| `description` | string | yes | The tuning's description, from its file. |
+| `cents` | array of number | yes | The pitch of degrees 1 to n above degree 0 in cents; the last is the pseudo-octave. The pitches needn't rise in order. |
+| `reference` | [`Reference`](#reference) | yes | The reference pitch. |
+| `range` | [`TuningRange`](#tuningrange) | yes | The note range. |
+| `link` | string or null | no | A link to a page about the tuning. |
+| `names` | array of string | no | The name of each degree, 0 to n − 1, or none at all. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tuning: its `name`, `description`, the `cents` of degrees 1 to n above the unison (the last is the pseudo-octave), optional note `names` (one per degree) and `link`, its `reference` pitch (octave, degree and frequency in Hz) and its `range` of notes (the `lowest` on key 0 and the `highest`, at most 128 notes).",
+  "properties": {
+    "cents": {
+      "description": "The pitch of degrees 1 to n above degree 0 in cents; the last is the pseudo-octave. The pitches needn't rise in order.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "description": {
+      "description": "The tuning's description, from its file.",
+      "type": "string"
+    },
+    "link": {
+      "description": "A link to a page about the tuning.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "The tuning's name: its file's name without the extension.",
+      "type": "string"
+    },
+    "names": {
+      "description": "The name of each degree, 0 to n − 1, or none at all.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "range": {
+      "$ref": "#/$defs/TuningRange",
+      "description": "The note range."
+    },
+    "reference": {
+      "$ref": "#/$defs/Reference",
+      "description": "The reference pitch."
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "cents",
+    "reference",
+    "range"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TuningNote`
+
+A note of a tuning: a degree in an octave. Octave 0 starts at degree 0 of the unison; a note below it has a negative octave.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `octave` | integer | yes | The octave (a pseudo-octave of the tuning), negative below the first. |
+| `degree` | integer, at least 0 | yes | The degree within it, 0 to the tuning's degrees − 1. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A note of a tuning: a degree in an octave. Octave 0 starts at degree 0 of the unison; a note below it has a negative octave.",
+  "properties": {
+    "degree": {
+      "description": "The degree within it, 0 to the tuning's degrees − 1.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "octave": {
+      "description": "The octave (a pseudo-octave of the tuning), negative below the first.",
+      "format": "int32",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "octave",
+    "degree"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TuningRange`
+
+A tuning's note range (the tunings spec, R8): the notes the keys play, from the lowest, on key 0, to the highest.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `lowest` | [`TuningNote`](#tuningnote) | yes | The note key 0 plays. |
+| `highest` | [`TuningNote`](#tuningnote) | yes | The last note a key plays. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tuning's note range (the tunings spec, R8): the notes the keys play, from the lowest, on key 0, to the highest.",
+  "properties": {
+    "highest": {
+      "$ref": "#/$defs/TuningNote",
+      "description": "The last note a key plays."
+    },
+    "lowest": {
+      "$ref": "#/$defs/TuningNote",
+      "description": "The note key 0 plays."
+    }
+  },
+  "required": [
+    "lowest",
+    "highest"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TuningReadout`
+
+A tuning as the agent API reads it back (the tunings spec, R19), by `tuning.state` and the query tool's `song`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The tuning's name. |
+| `description` | string | yes | The tuning's description. |
+| `notes_per_octave` | integer, at least 0 | yes | How many notes it holds to the pseudo-octave. |
+| `pitches` | array of number | yes | The pitch of degrees 1 to n above the unison, in cents. |
+| `pseudo_octave` | number | yes | The pseudo-octave's size in cents. |
+| `names` | array of string | yes | The name of each degree; empty when the tuning names none. |
+| `link` | string or null | yes | A link to a page about the tuning. |
+| `reference` | [`Reference`](#reference) | yes | The reference pitch. |
+| `range` | [`TuningRange`](#tuningrange) | yes | The note range. |
+| `key_count` | integer, at least 0 | yes | How many keys play: 1 to 128. |
+| `frequencies` | array of number or null | yes | The frequency in Hz of each key 0 to 127; null for a key that plays nothing. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tuning as the agent API reads it back (the tunings spec, R19), by `tuning.state` and the query tool's `song`.",
+  "properties": {
+    "description": {
+      "description": "The tuning's description.",
+      "type": "string"
+    },
+    "frequencies": {
+      "description": "The frequency in Hz of each key 0 to 127; null for a key that plays nothing.",
+      "items": {
+        "format": "double",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "type": "array"
+    },
+    "key_count": {
+      "description": "How many keys play: 1 to 128.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "link": {
+      "description": "A link to a page about the tuning.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "The tuning's name.",
+      "type": "string"
+    },
+    "names": {
+      "description": "The name of each degree; empty when the tuning names none.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "notes_per_octave": {
+      "description": "How many notes it holds to the pseudo-octave.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "pitches": {
+      "description": "The pitch of degrees 1 to n above the unison, in cents.",
+      "items": {
+        "format": "double",
+        "type": "number"
+      },
+      "type": "array"
+    },
+    "pseudo_octave": {
+      "description": "The pseudo-octave's size in cents.",
+      "format": "double",
+      "type": "number"
+    },
+    "range": {
+      "$ref": "#/$defs/TuningRange",
+      "description": "The note range."
+    },
+    "reference": {
+      "$ref": "#/$defs/Reference",
+      "description": "The reference pitch."
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "notes_per_octave",
+    "pitches",
+    "pseudo_octave",
+    "names",
+    "link",
+    "reference",
+    "range",
+    "key_count",
+    "frequencies"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TuningState`
+
+What `tuning.load` and `tuning.state` return.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `tuning` | [`TuningReadout`](#tuningreadout) or null | yes | The set's tuning, or null when it plays twelve equal steps. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `tuning.load` and `tuning.state` return.",
+  "properties": {
+    "tuning": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TuningReadout"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The set's tuning, or null when it plays twelve equal steps."
+    }
+  },
+  "required": [
+    "tuning"
+  ],
+  "type": "object"
 }
 ```
 
