@@ -1666,6 +1666,25 @@ Arguments:
 
 Result: [`AutomationResult`](Command-reference-types#automationresult).
 
+#### `automation.insert_shape`
+
+**Insert Shape**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Writes a ready-made shape into the envelopes of the lanes the time selection covers, over the span, replacing each envelope there: `sine`, `triangle`, `sawtooth`, `inverse_sawtooth` or `square` run one cycle between the bottom and top of the parameter's range, and `rise`, `fall`, `rise_to`, `fall_to` and `adsr` join the envelope's value before or after the span. With no time selection, the span is one grid step from the insert marker. The breakpoints follow the shape within 1% of the parameter's travel, and the envelope outside the span stays as it was. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shape` | [`Shape`](Command-reference-types#shape) | yes | The shape to write. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end, or one grid step after the insert marker. |
+| `lanes` | array or null | no | The lanes to write it in: each a track and the parameter its automation lane shows. Left out, the automation lanes the time selection covers, or those the selected tracks show. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start, or the insert marker. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
 #### `automation.move_breakpoint`
 
 **Move Automation Breakpoint**. Permission: `edit`. Contexts: `global`.
@@ -1843,6 +1862,86 @@ Arguments:
 | `points` | array of [`Breakpoint`](Command-reference-types#breakpoint) | yes | The envelope's breakpoints, in position order. Empty takes the parameter's automation with it. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.simplify`
+
+**Simplify Envelope**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Replaces the breakpoints of the lanes the time selection covers, inside the span, with as few as keep each envelope within 0.5% of the parameter's travel of what it was, using curved segments where one follows the shape. The values at the span's edges and the envelope outside the span are kept, and no breakpoint is added. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes the shape is in: each a track and the parameter its automation lane shows. Left out, the automation lanes the time selection covers. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
+#### `automation.skew`
+
+**Skew Automation**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Tilts the top or bottom edge of the box round a span's values, as dragging a corner handle of a time selection in an automation lane does: `at_start` and `at_end` are where the `edge` runs at the span's start and end, as shares of the parameter's travel, and each breakpoint in the span moves to the same position between the bottom and top edges at its own time. The top edge can't pass the bottom. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `edge` | [`SkewEdge`](Command-reference-types#skewedge) | yes | The edge to tilt. |
+| `at_start` | number | yes | Where the edge goes at the span's start, as a share of the parameter's travel. |
+| `at_end` | number | yes | Where it goes at the span's end. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes, as for `automation.copy`. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
+#### `automation.stretch_time`
+
+**Stretch Automation in Time**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Stretches the breakpoints in the span into a new span, as dragging the left or right handle of a time selection in an automation lane does: each moves to the same place in the new span, and the time selection follows. A breakpoint outside the span that a moving end passes over is removed; with `carry`, the breakpoints beyond that end move with it instead. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `carry` | boolean | no | Move the breakpoints beyond a moving end with it, instead of removing the ones it passes over. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends now. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes, as for `automation.copy`. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts now. Left out, the time selection's start. |
+| `to_end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends afterwards. Left out, where it ends now. |
+| `to_start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts afterwards. Left out, where it starts now. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
+
+#### `automation.stretch_values`
+
+**Stretch Automation Values**. Permission: `edit`. Contexts: `arrangement`, `envelope`.
+
+Stretches the values of the breakpoints in the span between a new bottom and top edge, as dragging the top or bottom handle of a time selection in an automation lane does: each moves to the same position between the new edges as it had between the old, which are the whole travel, and a value past the parameter's range is clipped to it. `bottom` and `top` are shares of the travel, and the bottom can't pass the top. One undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `bottom` | number | no | Where the box's bottom edge goes, as a share of the parameter's travel: 0 is the bottom of the control, which is where it starts. It can't pass `top`. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends. Left out, the time selection's end. |
+| `lanes` | array or null | no | The lanes, as for `automation.copy`. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `top` | number | no | Where the box's top edge goes: 1 is the top of the control, which is where it starts. Past 1 or below 0, values are clipped to the travel. |
+
+Result: [`AutomationResult`](Command-reference-types#automationresult).
 
 ### Area `browser`
 

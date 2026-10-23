@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-784 commands in 46 areas.
+789 commands in 46 areas.
 
 ## Permission classes
 
@@ -119,6 +119,7 @@ Each command has:
 | [`automation.delete_breakpoint`](Command-reference-commands#automationdelete_breakpoint) | Delete Automation Breakpoint | `edit` |  |  |
 | [`automation.delete_range`](Command-reference-commands#automationdelete_range) | Delete Automation Range | `destructive` |  |  |
 | [`automation.duplicate`](Command-reference-commands#automationduplicate) | Duplicate Automation | `edit` |  |  |
+| [`automation.insert_shape`](Command-reference-commands#automationinsert_shape) | Insert Shape | `edit` |  |  |
 | [`automation.move_breakpoint`](Command-reference-commands#automationmove_breakpoint) | Move Automation Breakpoint | `edit` |  |  |
 | [`automation.move_breakpoints`](Command-reference-commands#automationmove_breakpoints) | Move Automation Breakpoints | `edit` |  |  |
 | [`automation.paste`](Command-reference-commands#automationpaste) | Paste Automation | `edit` |  |  |
@@ -129,6 +130,10 @@ Each command has:
 | [`automation.set_breakpoint`](Command-reference-commands#automationset_breakpoint) | Set Automation Breakpoint | `edit` |  |  |
 | [`automation.set_curve`](Command-reference-commands#automationset_curve) | Curve Automation Segment | `edit` |  |  |
 | [`automation.set_envelope`](Command-reference-commands#automationset_envelope) | Set Automation Envelope | `edit` |  |  |
+| [`automation.simplify`](Command-reference-commands#automationsimplify) | Simplify Envelope | `edit` |  |  |
+| [`automation.skew`](Command-reference-commands#automationskew) | Skew Automation | `edit` |  |  |
+| [`automation.stretch_time`](Command-reference-commands#automationstretch_time) | Stretch Automation in Time | `edit` |  |  |
+| [`automation.stretch_values`](Command-reference-commands#automationstretch_values) | Stretch Automation Values | `edit` |  |  |
 | [`browser.add_folder`](Command-reference-commands#browseradd_folder) | Add Folder to Browser... | `external` |  |  |
 | [`browser.add_label`](Command-reference-commands#browseradd_label) | Add Label | `edit` |  |  |
 | [`browser.add_tag`](Command-reference-commands#browseradd_tag) | Add Browser Tag | `edit` |  |  |
@@ -860,6 +865,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`automation.delete_breakpoint`](Command-reference-commands#automationdelete_breakpoint) | the query tool's `track` | `automation` |
 | [`automation.delete_range`](Command-reference-commands#automationdelete_range) | the query tool's `track` | `automation` |
 | [`automation.duplicate`](Command-reference-commands#automationduplicate) | the query tool's `track` | `automation` |
+| [`automation.insert_shape`](Command-reference-commands#automationinsert_shape) | the query tool's `track` | `automation` |
 | [`automation.move_breakpoint`](Command-reference-commands#automationmove_breakpoint) | the query tool's `track` | `automation` |
 | [`automation.move_breakpoints`](Command-reference-commands#automationmove_breakpoints) | the query tool's `track` | `automation` |
 | [`automation.paste`](Command-reference-commands#automationpaste) | the query tool's `track` | `automation` |
@@ -868,6 +874,10 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`automation.set_breakpoint`](Command-reference-commands#automationset_breakpoint) | the query tool's `track` | `automation` |
 | [`automation.set_curve`](Command-reference-commands#automationset_curve) | the query tool's `track` | `automation` |
 | [`automation.set_envelope`](Command-reference-commands#automationset_envelope) | the query tool's `track` | `automation` |
+| [`automation.simplify`](Command-reference-commands#automationsimplify) | the query tool's `track` | `automation` |
+| [`automation.skew`](Command-reference-commands#automationskew) | the query tool's `track` | `automation` |
+| [`automation.stretch_time`](Command-reference-commands#automationstretch_time) | the query tool's `track` | `automation` |
+| [`automation.stretch_values`](Command-reference-commands#automationstretch_values) | the query tool's `track` | `automation` |
 | [`browser.add_to_arrangement`](Command-reference-commands#browseradd_to_arrangement) | the query tool's `track` | `clips` |
 | [`browser.load_selected`](Command-reference-commands#browserload_selected) | the query tool's `track` | `clips` |
 | [`chain.add`](Command-reference-commands#chainadd) | the query tool's `device` | `chains` |
