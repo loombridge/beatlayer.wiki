@@ -5417,6 +5417,105 @@ What `file_manager.delete_unused` returns.
 
 </details>
 
+### `DetailState`
+
+What the detail area's commands return, and `view.state` reports under `detail` (detail-views R17): which views show, where the focus is and how tall the Clip View is.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip_view` | boolean | yes | Whether the Clip View shows. |
+| `device_view` | boolean | yes | Whether the Device View shows. |
+| `alone_last` | [`DetailView`](#detailview) | yes | The view that showed alone last, which `view.switch_detail_view` brings back when neither shows. |
+| `hidden` | array of [`DetailView`](#detailview) | yes | The views `view.toggle_detail_area` hid, which it brings back; empty when it hid nothing. |
+| `clip_height` | number | yes | The Clip View's height in points at 100%, as it was set; it is squeezed in a window too short for it. |
+| `expanded` | boolean | yes | Whether the Clip View is expanded to its largest height. |
+| `focus` | [`DetailView`](#detailview) | yes | The view the detail area's keys go to while both show. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the detail area's commands return, and `view.state` reports under `detail` (detail-views R17): which views show, where the focus is and how tall the Clip View is.",
+  "properties": {
+    "alone_last": {
+      "$ref": "#/$defs/DetailView",
+      "description": "The view that showed alone last, which `view.switch_detail_view` brings back when neither shows."
+    },
+    "clip_height": {
+      "description": "The Clip View's height in points at 100%, as it was set; it is squeezed in a window too short for it.",
+      "format": "double",
+      "type": "number"
+    },
+    "clip_view": {
+      "description": "Whether the Clip View shows.",
+      "type": "boolean"
+    },
+    "device_view": {
+      "description": "Whether the Device View shows.",
+      "type": "boolean"
+    },
+    "expanded": {
+      "description": "Whether the Clip View is expanded to its largest height.",
+      "type": "boolean"
+    },
+    "focus": {
+      "$ref": "#/$defs/DetailView",
+      "description": "The view the detail area's keys go to while both show."
+    },
+    "hidden": {
+      "description": "The views `view.toggle_detail_area` hid, which it brings back; empty when it hid nothing.",
+      "items": {
+        "$ref": "#/$defs/DetailView"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "clip_view",
+    "device_view",
+    "alone_last",
+    "hidden",
+    "clip_height",
+    "expanded",
+    "focus"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `DetailView`
+
+One of the detail area's two views.
+
+One of:
+
+- `"clip"`: The Clip View, which edits the selected clip.
+- `"device"`: The Device View, which shows the selected track's devices.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One of the detail area's two views.",
+  "oneOf": [
+    {
+      "const": "clip",
+      "description": "The Clip View, which edits the selected clip.",
+      "type": "string"
+    },
+    {
+      "const": "device",
+      "description": "The Device View, which shows the selected track's devices.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `Device`
 
 A device in a track's chain: a native instrument or effect, or a plug-in.
@@ -24084,6 +24183,7 @@ What `view.state` returns: what the view commands switch, without switching any 
 |---|---|---|---|
 | `window` | [`ViewResult`](#viewresult) | yes | The main window: the main view, the browser, the Info View, full-screen mode and the interface zoom. |
 | `clip_view` | [`ClipViewState`](#clipviewstate) | yes | The Clip View and its note editor: whether it shows, Draw Mode, the clip it holds, the selected notes, the lane and Fold. |
+| `detail` | [`DetailState`](#detailstate) | yes | The detail area: which of the Clip View and the Device View show, the Clip View's height, and where the focus is. |
 | `plugin_list` | [`PluginListState`](#pluginliststate) | yes | The list of the set's plug-ins: whether it shows, and whether Show Only Missing is on. |
 | `assistant` | [`AssistantPanelState`](#assistantpanelstate) | yes | The assistant's panel. |
 | `undo_history` | boolean | yes | Whether the Undo History panel shows. |
@@ -24102,6 +24202,10 @@ What `view.state` returns: what the view commands switch, without switching any 
     "clip_view": {
       "$ref": "#/$defs/ClipViewState",
       "description": "The Clip View and its note editor: whether it shows, Draw Mode, the clip it holds, the selected notes, the lane and Fold."
+    },
+    "detail": {
+      "$ref": "#/$defs/DetailState",
+      "description": "The detail area: which of the Clip View and the Device View show, the Clip View's height, and where the focus is."
     },
     "plug_in_windows": {
       "description": "Whether floating devices' and plug-ins' windows are shown, as `view.toggle_plug_in_windows` sets it.",
@@ -24123,6 +24227,7 @@ What `view.state` returns: what the view commands switch, without switching any 
   "required": [
     "window",
     "clip_view",
+    "detail",
     "plugin_list",
     "assistant",
     "undo_history",

@@ -6283,6 +6283,22 @@ Arguments:
 
 Result: nothing (`null`).
 
+#### `focus.clip_view`
+
+**Clip View**. Permission: `read`. Contexts: `global`.
+
+Moves the keyboard focus to the Clip View's editor, so the Clip View's shortcuts apply, showing the Clip View first if it is hidden. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-004 | `Option+3` | `Alt+3` | `global` | Move focus to the Clip View's editor | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DetailState`](Command-reference-types#detailstate).
+
 #### `focus.control_bar`
 
 **Control Bar**. Permission: `read`. Contexts: `global`.
@@ -6298,6 +6314,22 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: nothing (`null`).
+
+#### `focus.device_view`
+
+**Device View**. Permission: `read`. Contexts: `global`.
+
+Moves the keyboard focus to the Device View, so its shortcuts apply, showing the Device View first if it is hidden. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-FOCUS-005 | `Option+4` | `Alt+4` | `global` | Move focus to the Device View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DetailState`](Command-reference-types#detailstate).
 
 #### `focus.next`
 
@@ -11994,6 +12026,22 @@ Arguments: none (send `{}`).
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
+#### `view.expand_clip_view`
+
+**Expand Clip View**. Permission: `read`. Contexts: `clip-view`.
+
+Gives the Clip View its largest height, the one that leaves the main view 80 points, and run again gives back the height it had before. Refused while the Clip View is hidden. Dragging the detail area's top edge, or hiding the Clip View, ends the expansion. Changes nothing in the set and isn't an undo step. The result is the detail area's state, whose `expanded` says which way it went.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-030 | `Cmd+Option+E` | `Ctrl+Alt+E` | `clip-view` | Expand the Clip View to full size | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DetailState`](Command-reference-types#detailstate).
+
 #### `view.fold_notes`
 
 **Fold to Notes**. Permission: `read`. Contexts: `clip-view`, `note-editor`.
@@ -12067,6 +12115,22 @@ Arguments:
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
+#### `view.set_detail_height`
+
+**Set Clip View Height**. Permission: `read`. Contexts: `global`.
+
+Sets the Clip View's height to `points`, in points at 100% zoom and at least 100, as dragging the detail area's top edge does one frame at a time; a window too short for it shows the Clip View less tall, down to 100 points. Ends an expansion. The Device View's height doesn't change. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `points` | number | yes | The Clip View's height in points at 100%, at least 100. |
+
+Result: [`DetailState`](Command-reference-types#detailstate).
+
 #### `view.set_plugin_list_only_missing`
 
 **Show Only Missing Plug-Ins**. Permission: `read`. Contexts: `global`.
@@ -12099,17 +12163,49 @@ Arguments:
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
 
+#### `view.show_detail_views`
+
+**Show Clip and Device View**. Permission: `read`. Contexts: `global`.
+
+Shows the Clip View and the Device View together, the Clip View above the Device View, as Option-click (Alt-click) on either view's toggle does. With both showing already it changes nothing. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-005 | `Option+click a view toggle` | `Alt+click a view toggle` | `global` | Show Device View and Clip View together (stack them) | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DetailState`](Command-reference-types#detailstate).
+
 #### `view.state`
 
 **View State**. Permission: `read`. Contexts: `global`.
 
-Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the assistant's panel, the Undo History (`view.toggle_undo_history`), and whether plug-in windows are shown (`view.toggle_plug_in_windows`). Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
+Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the detail area under `detail`: which of the Clip View and the Device View show, the Clip View's height and where the focus is (`view.toggle_clip_view`, `view.toggle_device_view`, `view.show_detail_views`, `view.switch_detail_view`, `view.toggle_detail_area`, `view.expand_clip_view`, `view.set_detail_height`, `focus.clip_view`, `focus.device_view`), the assistant's panel, the Undo History (`view.toggle_undo_history`), and whether plug-in windows are shown (`view.toggle_plug_in_windows`). Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
 
 Default keys: none.
 
 Arguments: none (send `{}`).
 
 Result: [`ViewState`](#viewstate).
+
+#### `view.switch_detail_view`
+
+**Toggle Clip/Device View**. Permission: `read`. Contexts: `global`.
+
+With one of the Clip View and the Device View showing, shows the other in its place; with both showing, moves the keyboard focus to the Clip View's editor if the Device View has it, and to the Device View otherwise; with neither showing, shows the view that showed alone last, the Device View in a new session. Shift+Tab does this while Use Tab Key to Move Focus is off; F12 does it always. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-004 | `Shift+Tab`, `F12` | `Shift+Tab`, `F12` | `global` | Switch the detail area between Device View and Clip View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DetailState`](Command-reference-types#detailstate).
 
 #### `view.toggle_assistant`
 
@@ -12144,7 +12240,7 @@ Result: [`ViewResult`](Command-reference-types#viewresult).
 
 **Clip View**. Permission: `read`. Contexts: `global`.
 
-Shows or hides the Clip View in the detail area, which holds the MIDI Note Editor for the Arrangement's selected MIDI clip; while it shows, it takes the detail area in place of the Device View. It shows the clip the Arrangement has selected, with its notes, and selecting another MIDI clip switches the editor to it, clearing the note selection. Changes nothing in the set and isn't an undo step. The result says whether it shows, what clip the editor holds, and which notes are selected.
+Shows or hides the Clip View in the detail area, which holds the MIDI Note Editor for the Arrangement's selected MIDI clip, and leaves the Device View as it is: with the Device View showing, showing the Clip View stacks it above the Device View. It shows the clip the Arrangement has selected, with its notes, and selecting another MIDI clip switches the editor to it, clearing the note selection. Changes nothing in the set and isn't an undo step. The result is the detail area's state, as `view.state` reports it under `detail`.
 
 Default keys:
 
@@ -12154,7 +12250,39 @@ Default keys:
 
 Arguments: none (send `{}`).
 
-Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+Result: [`DetailState`](Command-reference-types#detailstate).
+
+#### `view.toggle_detail_area`
+
+**Hide Device View**. Permission: `read`. Contexts: `global`.
+
+Hides whichever of the Clip View and the Device View show, and run again shows the same ones again; with neither showing and nothing hidden this way, shows the Device View. The View menu's item reads Hide or Show followed by the views it would hide or bring back. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-022 | `Cmd+Option+L` | `Ctrl+Alt+L` | `global` | Hide or show the detail area (the Clip View or Device View) | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DetailState`](Command-reference-types#detailstate).
+
+#### `view.toggle_device_view`
+
+**Device View**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the Device View in the detail area, which shows the selected track's devices, and leaves the Clip View as it is: with the Clip View showing, showing the Device View stacks it below the Clip View. Changes nothing in the set and isn't an undo step. The result is the detail area's state, as `view.state` reports it under `detail`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-016 | `Cmd+Option+4` | `Ctrl+Alt+4` | `global` | Show or hide the Device View | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`DetailState`](Command-reference-types#detailstate).
 
 #### `view.toggle_file_manager`
 

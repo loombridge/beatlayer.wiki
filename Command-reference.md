@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-704 commands in 43 areas.
+712 commands in 43 areas.
 
 ## Permission classes
 
@@ -377,7 +377,9 @@ Each command has:
 | [`file_manager.state`](Command-reference-commands#file_managerstate) | File Manager State | `external` |  |  |
 | [`focus.arrangement`](Command-reference-commands#focusarrangement) | Arrangement View | `read` | `Option+2` | `Alt+2` |
 | [`focus.browser`](Command-reference-commands#focusbrowser) | Browser | `read` | `Option+5` | `Alt+5` |
+| [`focus.clip_view`](Command-reference-commands#focusclip_view) | Clip View | `read` | `Option+3` | `Alt+3` |
 | [`focus.control_bar`](Command-reference-commands#focuscontrol_bar) | Control Bar | `read` | `Option+0` | `Alt+0` |
+| [`focus.device_view`](Command-reference-commands#focusdevice_view) | Device View | `read` | `Option+4` | `Alt+4` |
 | [`focus.next`](Command-reference-commands#focusnext) | Next | `read` | `Tab`; `Tab` | `Tab`; `Tab` |
 | [`focus.next_neighbor`](Command-reference-commands#focusnext_neighbor) | Next Neighbor | `read` | `Option+Tab` | `Ctrl+Tab` |
 | [`focus.previous`](Command-reference-commands#focusprevious) | Previous | `read` | `Shift+Tab`; `Shift+Tab` | `Shift+Tab`; `Shift+Tab` |
@@ -712,16 +714,22 @@ Each command has:
 | [`view.clip_tab`](Command-reference-commands#viewclip_tab) | Clip View Tab | `read` | `Option+Tab`; `Option+Tab`; `Option+Shift+1`; `Option+Shift+2` | `Ctrl+Tab`; `Ctrl+Tab`; `Alt+Shift+1`; `Alt+Shift+2` |
 | [`view.close_plug_in_windows`](Command-reference-commands#viewclose_plug_in_windows) | Close All Plug-in Windows | `read` |  |  |
 | [`view.draw_mode`](Command-reference-commands#viewdraw_mode) | Draw Mode | `read` | `B` | `B` |
+| [`view.expand_clip_view`](Command-reference-commands#viewexpand_clip_view) | Expand Clip View | `read` | `Cmd+Option+E` | `Ctrl+Alt+E` |
 | [`view.fold_notes`](Command-reference-commands#viewfold_notes) | Fold to Notes | `read` | `F` | `F` |
 | [`view.full_screen`](Command-reference-commands#viewfull_screen) | Full Screen | `read` | `Ctrl+Cmd+F` | `F11` |
 | [`view.lane`](Command-reference-commands#viewlane) | Note Editor Lane | `read` |  |  |
 | [`view.lanes`](Command-reference-commands#viewlanes) | Expression Lanes | `read` |  |  |
+| [`view.set_detail_height`](Command-reference-commands#viewset_detail_height) | Set Clip View Height | `read` |  |  |
 | [`view.set_plugin_list_only_missing`](Command-reference-commands#viewset_plugin_list_only_missing) | Show Only Missing Plug-Ins | `read` |  |  |
 | [`view.set_zoom`](Command-reference-commands#viewset_zoom) | Zoom | `edit` |  |  |
+| [`view.show_detail_views`](Command-reference-commands#viewshow_detail_views) | Show Clip and Device View | `read` | `Option+click a view toggle` | `Alt+click a view toggle` |
 | [`view.state`](Command-reference-commands#viewstate) | View State | `read` |  |  |
+| [`view.switch_detail_view`](Command-reference-commands#viewswitch_detail_view) | Toggle Clip/Device View | `read` | `Shift+Tab`, `F12` | `Shift+Tab`, `F12` |
 | [`view.toggle_assistant`](Command-reference-commands#viewtoggle_assistant) | Assistant | `read` |  |  |
 | [`view.toggle_browser`](Command-reference-commands#viewtoggle_browser) | Browser | `read` | `Cmd+Option+B`, `Cmd+Option+5`; `Cmd+Option+B` | `Ctrl+Alt+B`, `Ctrl+Alt+5`; `Ctrl+Alt+B` |
 | [`view.toggle_clip_view`](Command-reference-commands#viewtoggle_clip_view) | Clip View | `read` | `Cmd+Option+3` | `Ctrl+Alt+3` |
+| [`view.toggle_detail_area`](Command-reference-commands#viewtoggle_detail_area) | Hide Device View | `read` | `Cmd+Option+L` | `Ctrl+Alt+L` |
+| [`view.toggle_device_view`](Command-reference-commands#viewtoggle_device_view) | Device View | `read` | `Cmd+Option+4` | `Ctrl+Alt+4` |
 | [`view.toggle_file_manager`](Command-reference-commands#viewtoggle_file_manager) | File Manager | `read` |  |  |
 | [`view.toggle_info_view`](Command-reference-commands#viewtoggle_info_view) | Info | `read` | `Shift+Slash` | `Shift+Slash` |
 | [`view.toggle_plug_in_windows`](Command-reference-commands#viewtoggle_plug_in_windows) | Plug-In Windows | `read` | `Cmd+Option+P` | `Ctrl+Alt+P` |
