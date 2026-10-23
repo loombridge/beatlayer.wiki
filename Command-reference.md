@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-687 commands in 42 areas.
+700 commands in 43 areas.
 
 ## Permission classes
 
@@ -224,6 +224,7 @@ Each command has:
 | [`clip.set_fades`](Command-reference-commands#clipset_fades) | Set Clip Fades | `edit` |  |  |
 | [`clip.set_follow_actions`](Command-reference-commands#clipset_follow_actions) | Set Clip Follow Actions | `edit` |  |  |
 | [`clip.set_gain`](Command-reference-commands#clipset_gain) | Set Clip Gain | `edit` |  |  |
+| [`clip.set_groove`](Command-reference-commands#clipset_groove) | Set Clip Groove | `edit` |  |  |
 | [`clip.set_high_quality`](Command-reference-commands#clipset_high_quality) | Set Clip High Quality | `edit` |  |  |
 | [`clip.set_launch_mode`](Command-reference-commands#clipset_launch_mode) | Set Clip Launch Mode | `edit` |  |  |
 | [`clip.set_launch_quantization`](Command-reference-commands#clipset_launch_quantization) | Set Clip Launch Quantization | `edit` |  |  |
@@ -383,6 +384,18 @@ Each command has:
 | [`focus.previous_neighbor`](Command-reference-commands#focusprevious_neighbor) | Previous Neighbor | `read` | `Option+Shift+Tab` | `Ctrl+Shift+Tab` |
 | [`focus.toggle_tab_navigation`](Command-reference-commands#focustoggle_tab_navigation) | Use Tab Key to Move Focus | `read` |  |  |
 | [`focus.toggle_wrap_navigation`](Command-reference-commands#focustoggle_wrap_navigation) | Wrap Keyboard Navigation | `read` |  |  |
+| [`groove.add`](Command-reference-commands#grooveadd) | Add Groove | `edit` |  |  |
+| [`groove.commit`](Command-reference-commands#groovecommit) | Commit Groove | `edit` |  |  |
+| [`groove.delete`](Command-reference-commands#groovedelete) | Delete Groove | `destructive` |  |  |
+| [`groove.extract`](Command-reference-commands#grooveextract) | Extract Groove | `edit` |  |  |
+| [`groove.load`](Command-reference-commands#grooveload) | Load Groove | `external` |  |  |
+| [`groove.pool`](Command-reference-commands#groovepool) | Groove Pool | `read` |  |  |
+| [`groove.rename`](Command-reference-commands#grooverename) | Rename Groove | `edit` |  |  |
+| [`groove.save`](Command-reference-commands#groovesave) | Save Groove | `external` |  |  |
+| [`groove.set`](Command-reference-commands#grooveset) | Set Groove | `edit` |  |  |
+| [`groove.set_auto_load`](Command-reference-commands#grooveset_auto_load) | Set Auto Load Groove | `edit` |  |  |
+| [`groove.set_global_amount`](Command-reference-commands#grooveset_global_amount) | Set Global Groove Amount | `edit` |  |  |
+| [`groove.to_clip`](Command-reference-commands#grooveto_clip) | Groove to Clip | `edit` |  |  |
 | [`keymap.bind`](Command-reference-commands#keymapbind) | Bind Keys | `edit` |  |  |
 | [`keymap.reset`](Command-reference-commands#keymapreset) | Reset Keys | `edit` |  |  |
 | [`keymap.state`](Command-reference-commands#keymapstate) | Keymap State | `read` |  |  |
@@ -836,6 +849,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.set_fades`](Command-reference-commands#clipset_fades) | the query tool's `clip` | `data.audio.fade_in` |
 | [`clip.set_follow_actions`](Command-reference-commands#clipset_follow_actions) | the query tool's `clip` | `launch.follow` |
 | [`clip.set_gain`](Command-reference-commands#clipset_gain) | the query tool's `clip` | `data.audio.gain` |
+| [`clip.set_groove`](Command-reference-commands#clipset_groove) | the query tool's `clip` | `groove` |
 | [`clip.set_high_quality`](Command-reference-commands#clipset_high_quality) | the query tool's `clip` | `data.audio.high_quality` |
 | [`clip.set_launch_mode`](Command-reference-commands#clipset_launch_mode) | the query tool's `clip` | `launch.mode` |
 | [`clip.set_launch_quantization`](Command-reference-commands#clipset_launch_quantization) | the query tool's `clip` | `launch.quantization` |
@@ -945,6 +959,16 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`export.start`](Command-reference-commands#exportstart) | `export.status` | `export` |
 | [`file_manager.edit_file`](Command-reference-commands#file_manageredit_file) | the query tool's `clip` | `data.audio.media` |
 | [`file_manager.replace_file`](Command-reference-commands#file_managerreplace_file) | the query tool's `clip` | `data.audio.media` |
+| [`groove.add`](Command-reference-commands#grooveadd) | the query tool's `song` | `settings.grooves` |
+| [`groove.commit`](Command-reference-commands#groovecommit) | the query tool's `clip` | `groove` |
+| [`groove.delete`](Command-reference-commands#groovedelete) | the query tool's `song` | `settings.grooves` |
+| [`groove.extract`](Command-reference-commands#grooveextract) | the query tool's `song` | `settings.grooves` |
+| [`groove.load`](Command-reference-commands#grooveload) | the query tool's `song` | `settings.grooves` |
+| [`groove.rename`](Command-reference-commands#grooverename) | the query tool's `song` | `settings.grooves` |
+| [`groove.set`](Command-reference-commands#grooveset) | the query tool's `song` | `settings.grooves` |
+| [`groove.set_auto_load`](Command-reference-commands#grooveset_auto_load) | the query tool's `song` | `settings.grooves` |
+| [`groove.set_global_amount`](Command-reference-commands#grooveset_global_amount) | the query tool's `song` | `settings.grooves` |
+| [`groove.to_clip`](Command-reference-commands#grooveto_clip) | the query tool's `track` | `clips` |
 | [`keymap.bind`](Command-reference-commands#keymapbind) | `keymap.state` | `shortcuts` |
 | [`keymap.reset`](Command-reference-commands#keymapreset) | `keymap.state` | `shortcuts` |
 | [`keymap.unbind`](Command-reference-commands#keymapunbind) | `keymap.state` | `shortcuts` |
@@ -1195,6 +1219,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`file_manager.delete_unused`](Command-reference-commands#file_managerdelete_unused) | moves files outside the set to the trash; the set doesn't change |
 | [`file_manager.hot_swap`](Command-reference-commands#file_managerhot_swap) | the File Manager's state is read with `file_manager.state`, which is `external` because it lists files outside the project |
 | [`file_manager.state`](Command-reference-commands#file_managerstate) | a query of its own: it reads the File Manager, and is `external` for the files it lists |
+| [`groove.save`](Command-reference-commands#groovesave) | writes a file outside the set; the set doesn't change |
 | [`midi.export_clip`](Command-reference-commands#midiexport_clip) | writes a file outside the set; the set doesn't change |
 | [`pad.save_default`](Command-reference-commands#padsave_default) | the default pad is the shell's, kept in memory and in the User Library, not in the set; the next `pad.drop` on an empty pad makes its chain from it |
 | [`plugin.export_list`](Command-reference-commands#pluginexport_list) | writes a file outside the set; the set doesn't change |

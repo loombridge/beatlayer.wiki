@@ -3900,6 +3900,7 @@ A clip on a track's arrangement lane.
 | `mute` | boolean | yes | Whether the clip is switched off, so it stays in place but doesn't play. |
 | `data` | [`ClipData`](#clipdata) | yes | What the clip plays. |
 | `envelopes` | array of [`ClipEnvelope`](#clipenvelope) | no | The clip's envelopes (WP-3.15): one per parameter of its track it modulates, in target order. Empty for a clip with none, which is what a set saved before this package holds. |
+| `groove` | [`GrooveId`](#grooveid) or null | no | The clip's groove (WP-6.19): one of the set's Groove Pool, or none. It changes when the clip's notes play, or where its audio plays, and nothing in the clip itself until it is committed. |
 | `launch` | [`ClipLaunch`](#cliplaunch) | no | The clip's launch settings (WP-3.4), which only a Session clip's launching reads. The defaults for a clip saved without them. |
 | `offset` | [`Ticks`](#ticks) | no | How far into its contents a MIDI clip starts: its notes are placed from `start - offset`, and the part before the clip's start doesn't play. 0 (or left out) plays the contents from their beginning. Never negative. Splitting a MIDI clip or trimming its left edge changes it, so each part plays what it played before. An audio clip's is always 0: its Start marker moves instead, as Live's does. |
 | `scale` | [`Scale`](#scale) | no | The clip's scale (WP-6.7): its Scale Mode switch, its root and its scale name. It never changes what the clip plays; it tells the rest of the set which keys belong. A clip off at C, in Major, writes nothing, so a set saved before the scales loads unchanged. |
@@ -3920,6 +3921,17 @@ A clip on a track's arrangement lane.
         "$ref": "#/$defs/ClipEnvelope"
       },
       "type": "array"
+    },
+    "groove": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GrooveId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The clip's groove (WP-6.19): one of the set's Groove Pool, or none. It changes when the clip's notes play, or where its audio plays, and nothing in the clip itself until it is committed."
     },
     "id": {
       "$ref": "#/$defs/ClipId",
@@ -9858,6 +9870,511 @@ The editing grid, as the Arrangement View uses it now.
     "snap",
     "step",
     "label"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `Groove`
+
+A groove (the grooves spec, R1).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | [`GrooveId`](#grooveid) | yes | The groove's ID. |
+| `name` | string | yes | Its name. |
+| `length` | [`Ticks`](#ticks) | yes | How long it is, in ticks: positive. It repeats along a clip's contents every length. |
+| `notes` | array of [`GrooveNote`](#groovenote) | yes | Its notes, by position, no two at one position. |
+| `base` | [`GrooveBase`](#groovebase) | no | The grid its notes are measured against. |
+| `quantize` | number | no | How much straight quantisation to the Base grid is applied first, from 0 to 100 percent. |
+| `random` | number | no | How much random timing is added, from 0 to 100 percent. |
+| `timing` | number | no | How strongly the groove's timing acts, from 0 to 100 percent. |
+| `velocity` | number | no | How strongly the groove's velocities act, from -100 to +100 percent. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A groove (the grooves spec, R1).",
+  "properties": {
+    "base": {
+      "$ref": "#/$defs/GrooveBase",
+      "default": "1/16",
+      "description": "The grid its notes are measured against."
+    },
+    "id": {
+      "$ref": "#/$defs/GrooveId",
+      "description": "The groove's ID."
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "How long it is, in ticks: positive. It repeats along a clip's contents every length."
+    },
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "notes": {
+      "description": "Its notes, by position, no two at one position.",
+      "items": {
+        "$ref": "#/$defs/GrooveNote"
+      },
+      "type": "array"
+    },
+    "quantize": {
+      "default": 0.0,
+      "description": "How much straight quantisation to the Base grid is applied first, from 0 to 100 percent.",
+      "format": "double",
+      "type": "number"
+    },
+    "random": {
+      "default": 0.0,
+      "description": "How much random timing is added, from 0 to 100 percent.",
+      "format": "double",
+      "type": "number"
+    },
+    "timing": {
+      "default": 100.0,
+      "description": "How strongly the groove's timing acts, from 0 to 100 percent.",
+      "format": "double",
+      "type": "number"
+    },
+    "velocity": {
+      "default": 0.0,
+      "description": "How strongly the groove's velocities act, from -100 to +100 percent.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "length",
+    "notes"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GrooveBase`
+
+The grid a groove's notes are measured against (the grooves spec, R2).
+
+One of:
+
+- `"1/4"`: A quarter note.
+- `"1/8"`: An eighth note.
+- `"1/8T"`: An eighth-note triplet.
+- `"1/16"`: A sixteenth note.
+- `"1/16T"`: A sixteenth-note triplet.
+- `"1/32"`: A thirty-second note.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The grid a groove's notes are measured against (the grooves spec, R2).",
+  "oneOf": [
+    {
+      "const": "1/4",
+      "description": "A quarter note.",
+      "type": "string"
+    },
+    {
+      "const": "1/8",
+      "description": "An eighth note.",
+      "type": "string"
+    },
+    {
+      "const": "1/8T",
+      "description": "An eighth-note triplet.",
+      "type": "string"
+    },
+    {
+      "const": "1/16",
+      "description": "A sixteenth note.",
+      "type": "string"
+    },
+    {
+      "const": "1/16T",
+      "description": "A sixteenth-note triplet.",
+      "type": "string"
+    },
+    {
+      "const": "1/32",
+      "description": "A thirty-second note.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `GrooveClip`
+
+What `groove.to_clip` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip it made. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `groove.to_clip` returns.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip it made."
+    }
+  },
+  "required": [
+    "clip"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GrooveCommitted`
+
+What `groove.commit` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](#clipid) | yes | The clips whose groove was written in. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `groove.commit` returns.",
+  "properties": {
+    "clips": {
+      "description": "The clips whose groove was written in.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "clips"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GrooveExtracted`
+
+What `groove.extract` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `grooves` | array of [`GrooveId`](#grooveid) | yes | The grooves it added to the end of the pool, one for each clip, in the clips' order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `groove.extract` returns.",
+  "properties": {
+    "grooves": {
+      "description": "The grooves it added to the end of the pool, one for each clip, in the clips' order.",
+      "items": {
+        "$ref": "#/$defs/GrooveId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "grooves"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GrooveId`
+
+The ID of a groove: a positive integer, unique within the project and never reused.
+
+Type: integer, at least 1.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The ID of a groove: a positive integer, unique within the project and never reused.",
+  "format": "uint64",
+  "minimum": 1,
+  "type": "integer"
+}
+```
+
+</details>
+
+### `GrooveLoaded`
+
+What `groove.load` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `groove` | [`GrooveId`](#grooveid) | yes | The groove it added to the end of the pool. |
+| `name` | string | yes | Its name. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `groove.load` returns.",
+  "properties": {
+    "groove": {
+      "$ref": "#/$defs/GrooveId",
+      "description": "The groove it added to the end of the pool."
+    },
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "groove",
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GrooveNote`
+
+One note of a groove: where it sits in the groove and how hard.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `position` | [`Ticks`](#ticks) | yes | From 0 to before the groove's length. |
+| `velocity` | integer from 0 to 255 | yes | From 1 to 127. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One note of a groove: where it sits in the groove and how hard.",
+  "properties": {
+    "position": {
+      "$ref": "#/$defs/Ticks",
+      "description": "From 0 to before the groove's length."
+    },
+    "velocity": {
+      "description": "From 1 to 127.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "position",
+    "velocity"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GroovePoolEntry`
+
+One groove of the pool, as `groove.pool` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | [`GrooveId`](#grooveid) | yes | The groove's ID. |
+| `name` | string | yes | Its name. |
+| `length` | [`Ticks`](#ticks) | yes | How long it is, in ticks: positive. It repeats along a clip's contents every length. |
+| `notes` | array of [`GrooveNote`](#groovenote) | yes | Its notes, by position, no two at one position. |
+| `base` | [`GrooveBase`](#groovebase) | yes | The grid its notes are measured against. |
+| `quantize` | number | yes | How much straight quantisation to the Base grid is applied first, from 0 to 100 percent. |
+| `timing` | number | yes | How strongly the groove's timing acts, from 0 to 100 percent. |
+| `random` | number | yes | How much random timing is added, from 0 to 100 percent. |
+| `velocity` | number | yes | How strongly the groove's velocities act, from -100 to +100 percent. |
+| `active` | boolean | yes | Whether any clip uses it: an inactive groove's parameters are greyed. |
+| `clips` | array of [`ClipId`](#clipid) | yes | The clips that use it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One groove of the pool, as `groove.pool` reports it.",
+  "properties": {
+    "active": {
+      "description": "Whether any clip uses it: an inactive groove's parameters are greyed.",
+      "type": "boolean"
+    },
+    "base": {
+      "$ref": "#/$defs/GrooveBase",
+      "default": "1/16",
+      "description": "The grid its notes are measured against."
+    },
+    "clips": {
+      "description": "The clips that use it.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    },
+    "id": {
+      "$ref": "#/$defs/GrooveId",
+      "description": "The groove's ID."
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "How long it is, in ticks: positive. It repeats along a clip's contents every length."
+    },
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "notes": {
+      "description": "Its notes, by position, no two at one position.",
+      "items": {
+        "$ref": "#/$defs/GrooveNote"
+      },
+      "type": "array"
+    },
+    "quantize": {
+      "default": 0.0,
+      "description": "How much straight quantisation to the Base grid is applied first, from 0 to 100 percent.",
+      "format": "double",
+      "type": "number"
+    },
+    "random": {
+      "default": 0.0,
+      "description": "How much random timing is added, from 0 to 100 percent.",
+      "format": "double",
+      "type": "number"
+    },
+    "timing": {
+      "default": 100.0,
+      "description": "How strongly the groove's timing acts, from 0 to 100 percent.",
+      "format": "double",
+      "type": "number"
+    },
+    "velocity": {
+      "default": 0.0,
+      "description": "How strongly the groove's velocities act, from -100 to +100 percent.",
+      "format": "double",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "length",
+    "notes",
+    "base",
+    "quantize",
+    "timing",
+    "random",
+    "velocity",
+    "active",
+    "clips"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GroovePoolState`
+
+What `groove.pool` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `grooves` | array of [`GroovePoolEntry`](#groovepoolentry) | yes | The grooves, in the order they were added. |
+| `global_amount` | number | yes | The Global Amount, from 0 to 130 percent. |
+| `auto_load` | boolean | yes | The Auto Load Groove switch. |
+| `auto_load_groove` | [`GrooveId`](#grooveid) or null | no | The groove new MIDI clips take while the switch is on. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `groove.pool` returns.",
+  "properties": {
+    "auto_load": {
+      "description": "The Auto Load Groove switch.",
+      "type": "boolean"
+    },
+    "auto_load_groove": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GrooveId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The groove new MIDI clips take while the switch is on."
+    },
+    "global_amount": {
+      "description": "The Global Amount, from 0 to 130 percent.",
+      "format": "double",
+      "type": "number"
+    },
+    "grooves": {
+      "description": "The grooves, in the order they were added.",
+      "items": {
+        "$ref": "#/$defs/GroovePoolEntry"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "grooves",
+    "global_amount",
+    "auto_load"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `GrooveSaved`
+
+What `groove.save` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes | The file written. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `groove.save` returns.",
+  "properties": {
+    "path": {
+      "description": "The file written.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path"
   ],
   "type": "object"
 }
