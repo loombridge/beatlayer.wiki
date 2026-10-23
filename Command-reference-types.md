@@ -3906,6 +3906,49 @@ One of:
 
 </details>
 
+### `ChopStep`
+
+One change of a chop's parts, counted from each note's own parts: `more`                    and `fewer` add or take away one, `next_power` and `previous_power` go to                    the next or previous power of two (1, 2, 4 and up to 64).
+
+One of:
+
+- `"more"`: One part more.
+- `"fewer"`: One part fewer.
+- `"next_power"`: The next power of two.
+- `"previous_power"`: The previous power of two.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One change of a chop's parts, counted from each note's own parts: `more`                    and `fewer` add or take away one, `next_power` and `previous_power` go to                    the next or previous power of two (1, 2, 4 and up to 64).",
+  "oneOf": [
+    {
+      "const": "more",
+      "description": "One part more.",
+      "type": "string"
+    },
+    {
+      "const": "fewer",
+      "description": "One part fewer.",
+      "type": "string"
+    },
+    {
+      "const": "next_power",
+      "description": "The next power of two.",
+      "type": "string"
+    },
+    {
+      "const": "previous_power",
+      "description": "The previous power of two.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `Clip`
 
 A clip on a track's arrangement lane.
@@ -15323,6 +15366,43 @@ What the note clipboard holds, as `note.copy` reports it.
 
 </details>
 
+### `NoteCut`
+
+One cut of `note.split`: a note and the tick it is split at.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `note` | integer, at least 0 | yes | The note, by its place in the clip's notes in order. |
+| `at` | [`Ticks`](#ticks) | yes | The tick to split it at, from the beginning of the clip's contents. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "One cut of `note.split`: a note and the tick it is split at.",
+  "properties": {
+    "at": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The tick to split it at, from the beginning of the clip's contents."
+    },
+    "note": {
+      "description": "The note, by its place in the clip's notes in order.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "note",
+    "at"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `NoteEditResult`
 
 What a note edit did, and what's selected afterwards.
@@ -21904,6 +21984,41 @@ What `stems.status` returns.
 
 </details>
 
+### `StretchPoint`
+
+A point inside a stretch's range that moves while both ends stay, as dragging the pseudo marker does.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `from` | [`Ticks`](#ticks) | yes | Where the point is in the range being stretched. |
+| `to` | [`Ticks`](#ticks) | yes | Where it goes. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "A point inside a stretch's range that moves while both ends stay, as dragging the pseudo marker does.",
+  "properties": {
+    "from": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Where the point is in the range being stretched."
+    },
+    "to": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Where it goes."
+    }
+  },
+  "required": [
+    "from",
+    "to"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `SustainMode`
 
 What a voice does between Sample Start and Sample End while a note is held (R17).
@@ -22727,6 +22842,41 @@ Theme & Colors in `settings.state` (themes R12).
     "appearance",
     "drawn_appearance",
     "themes"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `TickRange`
+
+A range of time in a MIDI clip's contents, in ticks.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `start` | [`Ticks`](#ticks) | yes | Where it starts. |
+| `end` | [`Ticks`](#ticks) | yes | Where it ends. In a range a stretch ends at, this may be before `start`, which mirrors the notes' order in time. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "A range of time in a MIDI clip's contents, in ticks.",
+  "properties": {
+    "end": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Where it ends. In a range a stretch ends at, this may be before `start`, which mirrors the notes' order in time."
+    },
+    "start": {
+      "$ref": "#/$defs/Ticks",
+      "description": "Where it starts."
+    }
+  },
+  "required": [
+    "start",
+    "end"
   ],
   "type": "object"
 }

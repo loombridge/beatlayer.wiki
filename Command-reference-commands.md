@@ -7742,6 +7742,26 @@ Arguments:
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
+#### `note.chop`
+
+**Chop Note(s) on Grid**. Permission: `edit`. Contexts: `note-selection`.
+
+Chops notes (`notes`, or the selected notes), as Cmd-E (Ctrl-E) with notes selected does: each is cut at every line of `grid` (ticks apart; the editing grid if left out) that falls strictly inside it, or with `parts`, into that many equal parts, from 1 to 64. `steps` then change each note's number of parts, one part more or fewer or the next or previous power of two, as Cmd with Up and Down does while Cmd is held; the number stays from 1 to 64, and a note keeps parts of at least a tick. The parts keep what Split keeps, and stay selected. The edit is one undo step, `Chop Notes`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `grid` | [`Ticks`](Command-reference-types#ticks) or null | no | Cut at every line of a grid this many ticks apart. Left out (and without `parts`), the editing grid. |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order. Left out, the selected notes. |
+| `parts` | integer or null | no | Instead of the grid: cut every note into this many equal parts, from 1 to 64. |
+| `steps` | array of [`ChopStep`](Command-reference-types#chopstep) | no | Changes to make to each note's parts after the first cut, in order, as Cmd with Up and Down does. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
 #### `note.copy`
 
 **Copy Notes**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
@@ -7845,6 +7865,49 @@ Arguments:
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes, or with none selected the notes that start inside the time selection. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.fit_to_time`
+
+**Fit to Time Range**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Gives every note (`notes`, or the selected notes) the start and end of `range`, or of the time selection, as Cmd-Option-J (Ctrl-Alt-J) does. Each note's pressure points scale with it. Refused with no notes or no range. The edit is one undo step, `Fit to Time Range`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-008 | `Cmd+Option+J` | `Ctrl+Alt+J` | `note-editor` | Fit the selected notes to the time range | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order. Left out, the selected notes. |
+| `range` | [`TickRange`](Command-reference-types#tickrange) or null | no | The range every note takes. Left out, the time selection. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.join`
+
+**Join Notes**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Joins notes (`notes`, or the selected notes), as Cmd-J (Ctrl-J) does: the notes of each pitch that has two or more become one note from the earliest start among them to the latest end, with the values of the earliest of them. Every joined note's pressure points stay at their places in time, and where two overlap the later note's win. A pitch with one note is left alone, and the command is refused when there is nothing to join. The joined notes are selected afterwards. The edit is one undo step, `Join Notes`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-007 | `Cmd+J` | `Ctrl+J` | `note-editor` | Join the selected notes | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order. Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
@@ -7988,6 +8051,61 @@ Arguments:
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 | `value` | number or null | no | The value, within the field's range, for every one of the notes. Give this or `values`. |
 | `values` | array or null | no | One value for each of the notes, in the order they're named, each within the field's range: what drawing across a lane gives. Give this or `value`. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.split`
+
+**Split Note(s)**. Permission: `edit`. Contexts: `note-editor`.
+
+Splits notes at ticks, as holding E and clicking a note, or Cmd-E (Ctrl-E) with no notes selected, does. `notes` (or the selected notes, or with none selected every note) are each split at every tick of `at` (or of the time selection's start and end, or the insert marker) that falls strictly inside them; `cuts` instead names a tick for each note. A note split becomes parts that together cover it: the first keeps its start, the last its end, each keeps the note's pitch, velocity, release velocity, chance, deviation and deactivation, and its pressure points go with the part they fall in. A tick at or outside a note's start or end splits nothing, and when no note splits nothing changes and no undo step is recorded. The parts of the notes that were selected stay selected. The edit is one undo step, `Split Notes`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | array or null | no | The ticks to split them at, from the beginning of the clip's contents. Left out, the time selection's start and end, or the insert marker. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `cuts` | array or null | no | Instead of `notes` and `at`: each note with its own tick, as dragging E across several notes splits each where the drag crosses it. |
+| `notes` | array or null | no | The notes to split, by their place in the clip's notes in order. Left out, the selected notes, or with none selected every note. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.split_clip`
+
+**Split Clip**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Splits the Arrangement clip the Clip View shows at the start and end of the editor's time selection, each that falls strictly inside the clip, as `arrangement.split` does, and selects the part inside. Cmd-Shift-E (Ctrl-Shift-E) runs it. Refused for a Session clip, or with no time selection.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-036 | `Cmd+Shift+E` | `Ctrl+Shift+E` | `note-editor` | Split an Arrangement clip at the time selection | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `note.stretch`
+
+**Stretch Notes**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Scales notes in time from the range `from` (or the time selection) to the range `to`, as dragging a note stretch marker does: `from`'s start goes to `to`'s start and its end to `to`'s end, and each note's start and end keep their place in proportion, so starts and lengths scale together. The notes are `notes`, or the selected notes, or with none selected those that start inside `from`. With `point`, what lies between the start and the point is scaled to end at the point's new place, and what lies between the point and the end to start there, as dragging the pseudo marker does. A `to` that ends before it starts mirrors the notes' order in time. A note's pressure points scale with it, and the breakpoints of the clip's linked envelopes inside `from` move by the same mapping, replacing any breakpoint they land on; unlinked envelopes stay. Refused, changing nothing, if a note would be shorter than a tick or start before the clip's contents. The time selection becomes `to`. The edit is one undo step, `Stretch Notes`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `to` | [`TickRange`](Command-reference-types#tickrange) | yes | The range it becomes: its start is where `from`'s start goes, and its end where `from`'s end goes. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `from` | [`TickRange`](Command-reference-types#tickrange) or null | no | The range being stretched. Left out, the time selection. |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order. Left out, the selected notes, or with none selected the notes that start inside `from`. |
+| `point` | [`StretchPoint`](Command-reference-types#stretchpoint) or null | no | A point inside `from` that goes somewhere else: what lies on either side of it is scaled to meet it there. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
