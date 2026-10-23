@@ -11249,6 +11249,26 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `track.copy`
+
+**Copy Track(s)**. Permission: `read`. Contexts: `track-headers`.
+
+Copies the selected tracks (`tracks`, or the tracks named) to the clipboard, with everything they hold under new IDs, and changes nothing in the set. The clipboard holds whichever was copied last, these tracks or the Arrangement's material. Copying is never an undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-002 | `Cmd+C` | `Ctrl+C` | `global` | Copy | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array or null | no | The tracks; the selected tracks if left out. |
+
+Result: [`TracksCopied`](Command-reference-types#trackscopied).
+
 #### `track.create`
 
 **Insert Track**. Permission: `edit`. Contexts: `global`.
@@ -11293,6 +11313,26 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `track.cut`
+
+**Cut Track(s)**. Permission: `destructive`. Contexts: `track-headers`.
+
+Copies the selected tracks (`tracks`, or the tracks named) to the clipboard, with everything they hold under new IDs, and deletes them as Delete does, as one undo step named Cut Track(s). The clipboard holds whichever was copied last, these tracks or the Arrangement's material.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-001 | `Cmd+X` | `Ctrl+X` | `global` | Cut | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array or null | no | The tracks; the selected tracks if left out. |
+
+Result: [`TracksCopied`](Command-reference-types#trackscopied).
+
 #### `track.delete`
 
 **Delete Track**. Permission: `destructive`. Contexts: `track-headers`.
@@ -11312,6 +11352,26 @@ Arguments:
 | `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.duplicate`
+
+**Duplicate Track(s)**. Permission: `edit`. Contexts: `track-headers`.
+
+Duplicates the selected tracks (`tracks`, or the tracks named), each straight after itself, with everything it holds: its name (the next number where the name starts with the track's number), colour, mixer, sends, routing, devices with their states and sidechains, its Arrangement clips, take lanes and Session clips, its automation and clip envelopes, and its frozen state, all under new IDs. A reference between tracks copied together points at the copies; a reference to a track not copied stays as it is. The copies become the selected tracks. One undo step, named Duplicate Track(s). Main can't be duplicated.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-004 | `Cmd+D` | `Ctrl+D` | `global` | Duplicate | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array or null | no | The tracks; the selected tracks if left out. |
+
+Result: [`TracksDuplicated`](Command-reference-types#tracksduplicated).
 
 #### `track.duplicate_without_clips`
 
@@ -11386,6 +11446,26 @@ Arguments:
 | `parent` | [`TrackId`](Command-reference-types#trackid) or null | no | The group to move it into, or `null` (or nothing) for the top level. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `track.paste`
+
+**Paste Track(s)**. Permission: `edit`. Contexts: `track-headers`.
+
+Pastes the tracks on the clipboard, with everything they hold under new IDs, straight after the last selected track, at its level and inside its group when it is in one, or after the last track when none is selected. Each paste makes new copies, and the tracks pasted are selected afterwards. One undo step, named Paste Track(s). References to tracks that are not in the set are settled as a set added from another set settles them. The files the tracks play go into the set's media table. With the Arrangement's material on the clipboard it is unavailable: that is pasted with `arrangement.paste`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-003 | `Cmd+V` | `Ctrl+V` | `global` | Paste | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track to paste after; the last selected track if left out. |
+
+Result: [`TracksCopied`](Command-reference-types#trackscopied).
 
 #### `track.paste_bounced_audio`
 

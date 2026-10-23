@@ -23122,6 +23122,37 @@ What `search.tracks` returns.
 
 </details>
 
+### `TracksCopied`
+
+What `track.copy`, `track.cut` and `track.paste` return.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array of [`TrackId`](#trackid) | yes | The new tracks: the copies `track.copy` puts on the clipboard, the copies `track.cut` puts on the clipboard, and the tracks `track.paste` makes. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `track.copy`, `track.cut` and `track.paste` return.",
+  "properties": {
+    "tracks": {
+      "description": "The new tracks: the copies `track.copy` puts on the clipboard, the copies `track.cut` puts on the clipboard, and the tracks `track.paste` makes.",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "tracks"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `TracksDuplicated`
 
 What `track.duplicate_without_clips` returns.

@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-700 commands in 43 areas.
+704 commands in 43 areas.
 
 ## Permission classes
 
@@ -669,13 +669,17 @@ Each command has:
 | [`track.bounce_in_place`](Command-reference-commands#trackbounce_in_place) | Bounce Track in Place | `destructive` |  |  |
 | [`track.bounce_to_new_track`](Command-reference-commands#trackbounce_to_new_track) | Bounce to New Track | `edit` | `Cmd+B` | `Ctrl+B` |
 | [`track.clear_frozen`](Command-reference-commands#trackclear_frozen) | Clear Tracks Frozen | `edit` |  |  |
+| [`track.copy`](Command-reference-commands#trackcopy) | Copy Track(s) | `read` | `Cmd+C` | `Ctrl+C` |
 | [`track.create`](Command-reference-commands#trackcreate) | Insert Track | `edit` | `Cmd+T`; `Cmd+Shift+T`; `Cmd+Option+T` | `Ctrl+T`; `Ctrl+Shift+T`; `Ctrl+Alt+T` |
 | [`track.create_bounced_track`](Command-reference-commands#trackcreate_bounced_track) | Create Bounced Track | `edit` |  |  |
+| [`track.cut`](Command-reference-commands#trackcut) | Cut Track(s) | `destructive` | `Cmd+X` | `Ctrl+X` |
 | [`track.delete`](Command-reference-commands#trackdelete) | Delete Track | `destructive` | `Delete` | `Delete` |
+| [`track.duplicate`](Command-reference-commands#trackduplicate) | Duplicate Track(s) | `edit` | `Cmd+D` | `Ctrl+D` |
 | [`track.duplicate_without_clips`](Command-reference-commands#trackduplicate_without_clips) | Duplicate Track Without Clips | `edit` |  |  |
 | [`track.freeze`](Command-reference-commands#trackfreeze) | Freeze Track | `edit` | `Cmd+Option+Shift+F` | `Ctrl+Alt+Shift+F` |
 | [`track.group`](Command-reference-commands#trackgroup) | Group Tracks | `edit` | `Cmd+G` | `Ctrl+G` |
 | [`track.move`](Command-reference-commands#trackmove) | Move Track | `edit` |  |  |
+| [`track.paste`](Command-reference-commands#trackpaste) | Paste Track(s) | `edit` | `Cmd+V` | `Ctrl+V` |
 | [`track.paste_bounced_audio`](Command-reference-commands#trackpaste_bounced_audio) | Paste Bounced Audio | `edit` | `Cmd+Option+V` | `Ctrl+Alt+V` |
 | [`track.rename`](Command-reference-commands#trackrename) | Rename Track | `edit` | `Cmd+R` | `Ctrl+R` |
 | [`track.set_bounced`](Command-reference-commands#trackset_bounced) | Set Track Bounced | `destructive` |  |  |
@@ -1153,11 +1157,14 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`track.clear_frozen`](Command-reference-commands#trackclear_frozen) | the query tool's `track` | `frozen` |
 | [`track.create`](Command-reference-commands#trackcreate) | the query tool's `song` | `tracks` |
 | [`track.create_bounced_track`](Command-reference-commands#trackcreate_bounced_track) | the query tool's `song` | `tracks` |
+| [`track.cut`](Command-reference-commands#trackcut) | the query tool's `song` | `tracks` |
 | [`track.delete`](Command-reference-commands#trackdelete) | the query tool's `song` | `tracks` |
+| [`track.duplicate`](Command-reference-commands#trackduplicate) | the query tool's `song` | `tracks` |
 | [`track.duplicate_without_clips`](Command-reference-commands#trackduplicate_without_clips) | the query tool's `song` | `tracks` |
 | [`track.freeze`](Command-reference-commands#trackfreeze) | the query tool's `track` | `frozen` |
 | [`track.group`](Command-reference-commands#trackgroup) | the query tool's `song` | `tracks` |
 | [`track.move`](Command-reference-commands#trackmove) | the query tool's `song` | `tracks` |
+| [`track.paste`](Command-reference-commands#trackpaste) | the query tool's `song` | `tracks` |
 | [`track.paste_bounced_audio`](Command-reference-commands#trackpaste_bounced_audio) | the query tool's `track` | `clips` |
 | [`track.rename`](Command-reference-commands#trackrename) | the query tool's `track` | `name` |
 | [`track.set_bounced`](Command-reference-commands#trackset_bounced) | the query tool's `song` | `tracks` |
