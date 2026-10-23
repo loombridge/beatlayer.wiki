@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-779 commands in 46 areas.
+780 commands in 46 areas.
 
 ## Permission classes
 
@@ -513,6 +513,7 @@ Each command has:
 | [`note.ramp_value`](Command-reference-commands#noteramp_value) | Ramp Note Values | `edit` |  |  |
 | [`note.randomize`](Command-reference-commands#noterandomize) | Randomize Note Values | `edit` |  |  |
 | [`note.resize`](Command-reference-commands#noteresize) | Resize Notes | `edit` |  |  |
+| [`note.set_expression`](Command-reference-commands#noteset_expression) | Set Note Expression | `edit` |  |  |
 | [`note.set_value`](Command-reference-commands#noteset_value) | Set Note Value | `edit` |  |  |
 | [`note.split`](Command-reference-commands#notesplit) | Split Note(s) | `edit` |  |  |
 | [`note.split_clip`](Command-reference-commands#notesplit_clip) | Split Clip | `edit` | `Cmd+Shift+E` | `Ctrl+Shift+E` |
@@ -1111,6 +1112,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`note.ramp_value`](Command-reference-commands#noteramp_value) | the query tool's `clip` | `data.midi.notes` |
 | [`note.randomize`](Command-reference-commands#noterandomize) | the query tool's `clip` | `data.midi.notes` |
 | [`note.resize`](Command-reference-commands#noteresize) | the query tool's `clip` | `data.midi.notes` |
+| [`note.set_expression`](Command-reference-commands#noteset_expression) | the query tool's `clip` | `data.midi.notes` |
 | [`note.set_value`](Command-reference-commands#noteset_value) | the query tool's `clip` | `data.midi.notes` |
 | [`note.split`](Command-reference-commands#notesplit) | the query tool's `clip` | `data.midi.notes` |
 | [`note.split_clip`](Command-reference-commands#notesplit_clip) | the query tool's `track` | `clips` |

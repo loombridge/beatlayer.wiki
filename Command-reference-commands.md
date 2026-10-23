@@ -7558,7 +7558,7 @@ Result: [`MidiImportResult`](Command-reference-types#midiimportresult).
 
 **MIDI Ports**. Permission: `read`. Contexts: `global`.
 
-Lists every MIDI input and output port the computer offers, each with its Track, Sync, and Remote switches as the Settings window's Tempo & MIDI page shows them, and the computer MIDI keyboard's state. Changes nothing.
+Lists every MIDI input and output port the computer offers, each with its Track, Sync, Remote and MPE switches as the Settings window's Tempo & MIDI page shows them, and the computer MIDI keyboard's state. Changes nothing.
 
 Default keys: none.
 
@@ -7570,7 +7570,7 @@ Result: [`MidiPortsResult`](Command-reference-types#midiportsresult).
 
 **Set MIDI Port**. Permission: `external`. Contexts: `global`.
 
-Changes a MIDI port's Track, Sync, and Remote switches, as the Settings window's MIDI ports table does; switches left out stay as they are. A port is open while any of its switches is on and closed when all are off. An input's notes and controllers reach tracks only while its Track switch is on; Sync and Remote are kept and act when sync and MIDI mapping are built. The port's switches are kept for the next start, and aren't part of the set or an undo step. Opens or closes a device outside Beatlayer. Fails if the computer doesn't offer the port now.
+Changes a MIDI port's Track, Sync, Remote and MPE switches, as the Settings window's MIDI ports table does; switches left out stay as they are. A port is open while its Track, Sync or Remote switch is on and closed when all three are off; MPE opens nothing by itself. An input's notes and controllers reach tracks only while its Track switch is on, and as MPE, each note on a channel of its own with its own pitch, slide and pressure, while its MPE switch is on too; Sync and Remote are kept and act when sync and MIDI mapping are built. Output ports have no MPE switch, and `mpe` on one is refused. The port's switches are kept for the next start, and aren't part of the set or an undo step. Opens or closes a device outside Beatlayer. Fails if the computer doesn't offer the port now.
 
 Default keys: none.
 
@@ -7580,6 +7580,7 @@ Arguments:
 |---|---|---|---|
 | `direction` | [`PortDirection`](Command-reference-types#portdirection) | yes | Input or output. |
 | `name` | string | yes | The port's name, as `midi.ports` lists it. |
+| `mpe` | boolean or null | no | MPE on or off, for an input. Left out, it stays as it is. |
 | `remote` | boolean or null | no | Remote on or off. Left out, it stays as it is. |
 | `sync` | boolean or null | no | Sync on or off. Left out, it stays as it is. |
 | `track` | boolean or null | no | Track on or off. Left out, it stays as it is. |
@@ -8699,6 +8700,25 @@ Arguments:
 | `by` | [`Ticks`](Command-reference-types#ticks) | yes | How far each note's end moves, in ticks; negative is shorter. A note keeps at least one tick of length. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
 | `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.set_expression`
+
+**Set Note Expression**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Replaces one expression envelope of notes (`notes`, or the selected notes) with `breakpoints`, as editing the Clip View's MPE tab does: `envelope` is `pitch` (the note's own pitch bend in semitones from its key, -48 to 48), `slide` (0 to 127) or `pressure` (0 to 127). Each breakpoint is an `at` in ticks counted from the note's start, from 0 to the note's length, a `value` in the envelope's range, and a `bend` from -1 to 1 for the segment starting there (0 is straight); they go in order of `at`, none twice. An empty list clears the envelope. Nothing changes if a value, a position or a bend is out of range, two breakpoints share a position, or the clip isn't a MIDI clip. One undo step, Set Note Expression; the notes stay selected. The clip query's notes read each envelope back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `envelope` | [`Expression`](Command-reference-types#expression) | yes | Which envelope to replace: `pitch` (semitones from the note's key, −48 to 48), `slide` or `pressure` (0 to 127). |
+| `breakpoints` | array of [`Breakpoint`](Command-reference-types#breakpoint) | yes | The breakpoints every one of the notes gets, each at a position in ticks counted from the note's start (0 to its length, in order, none twice), with a value in the envelope's range and an optional `bend` from −1 to 1 for the segment starting there. An empty list clears the envelope. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).

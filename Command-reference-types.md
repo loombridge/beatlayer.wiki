@@ -9629,6 +9629,43 @@ What `plugin.export_list` returns: the file it wrote.
 
 </details>
 
+### `Expression`
+
+Which of a note's three expression envelopes.
+
+One of:
+
+- `"pitch"`: The note's own pitch bend, in semitones from its key, −48 to +48.
+- `"slide"`: The finger's movement along the key, 0 to 127.
+- `"pressure"`: The note's own pressure, 0 to 127.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Which of a note's three expression envelopes.",
+  "oneOf": [
+    {
+      "const": "pitch",
+      "description": "The note's own pitch bend, in semitones from its key, −48 to +48.",
+      "type": "string"
+    },
+    {
+      "const": "slide",
+      "description": "The finger's movement along the key, 0 to 127.",
+      "type": "string"
+    },
+    {
+      "const": "pressure",
+      "description": "The note's own pressure, 0 to 127.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `External`
 
 An external device's routing: `port` (MIDI To, the MIDI output port's name as the MIDI settings list it; absent for No Output), `channel` (the MIDI channel, 1 to 16), `audio_from` (the audio interface's inputs it comes back on, a channel or a pair), and `hardware_latency`.
@@ -16727,9 +16764,11 @@ A note in a MIDI clip.
 | `length` | [`Ticks`](#ticks) | yes | How long the note lasts. Always positive. |
 | `group` | integer or null | no | The probability group the note belongs to, an ID in the clip's `groups` (Spec: note-editing R21). |
 | `mute` | boolean | no | Whether the note is switched off, so it stays in place but doesn't play. |
-| `pressure` | array of [`PressurePoint`](#pressurepoint) | no | The note's own pressure, played as polyphonic pressure over its length: points in order of `at`, none at the same place. A note with none plays no pressure. |
+| `pitch` | array of [`Breakpoint`](#breakpoint) | no | The note's own pitch bend in semitones from its key, from −48 to +48 (WP-6.17; the MPE spec, R1): breakpoints counted from the note's start, in order of position with none at the same place. A note with none bends nowhere. |
+| `pressure` | array of [`Breakpoint`](#breakpoint) | no | The note's own pressure, from 0 to 127, as `pitch` is kept (the MIDI controller data spec, R2). A note with none plays no pressure. |
 | `probability` | number from 0 to 1 | no | The chance the note will play, from 0 to 1: 1 (100 %) unless given. |
 | `release_velocity` | integer from 1 to 127 | no | The release velocity, from 1 to 127; 64 unless given. |
+| `slide` | array of [`Breakpoint`](#breakpoint) | no | The finger's movement along the key, from 0 to 127, as `pitch` is kept. |
 | `velocity_deviation` | integer from -127 to 127 | no | How far velocity may deviate randomly, from -127 to +127: 0 unless given. |
 
 <details><summary>JSON Schema</summary>
@@ -16762,10 +16801,17 @@ A note in a MIDI clip.
       "description": "Whether the note is switched off, so it stays in place but doesn't play.",
       "type": "boolean"
     },
-    "pressure": {
-      "description": "The note's own pressure, played as polyphonic pressure over its length: points in order of `at`, none at the same place. A note with none plays no pressure.",
+    "pitch": {
+      "description": "The note's own pitch bend in semitones from its key, from −48 to +48 (WP-6.17; the MPE spec, R1): breakpoints counted from the note's start, in order of position with none at the same place. A note with none bends nowhere.",
       "items": {
-        "$ref": "#/$defs/PressurePoint"
+        "$ref": "#/$defs/Breakpoint"
+      },
+      "type": "array"
+    },
+    "pressure": {
+      "description": "The note's own pressure, from 0 to 127, as `pitch` is kept (the MIDI controller data spec, R2). A note with none plays no pressure.",
+      "items": {
+        "$ref": "#/$defs/Breakpoint"
       },
       "type": "array"
     },
@@ -16782,6 +16828,13 @@ A note in a MIDI clip.
       "maximum": 127,
       "minimum": 1,
       "type": "integer"
+    },
+    "slide": {
+      "description": "The finger's movement along the key, from 0 to 127, as `pitch` is kept.",
+      "items": {
+        "$ref": "#/$defs/Breakpoint"
+      },
+      "type": "array"
     },
     "start": {
       "$ref": "#/$defs/Ticks",
@@ -18953,6 +19006,7 @@ One MIDI port as the Settings window's table shows it.
 | `track` | boolean | yes | Track: an input's notes and controllers reach tracks; an output takes tracks' MIDI. |
 | `sync` | boolean | yes | Sync: an input's clock and transport messages are followed; an output sends clock. Kept now, acted on when sync is built. |
 | `remote` | boolean | yes | Remote: an input controls Beatlayer through MIDI mapping; an output sends feedback. Kept now, acted on when MIDI mapping is built. |
+| `mpe` | boolean | yes | MPE: an input's messages reach tracks as MPE, each note on a channel of its own; an output has no MPE switch, and reads false. |
 | `present` | boolean | yes | Whether the MIDI system offers the port now. |
 | `open` | boolean | yes | Whether it is open: any of its switches is on. |
 | `error` | string or null | no | Why it couldn't be opened, if it couldn't. |
@@ -18973,6 +19027,11 @@ One MIDI port as the Settings window's table shows it.
         "string",
         "null"
       ]
+    },
+    "mpe": {
+      "default": false,
+      "description": "MPE: an input's messages reach tracks as MPE, each note on a channel of its own; an output has no MPE switch, and reads false.",
+      "type": "boolean"
     },
     "name": {
       "description": "The name the MIDI system gives it.",
@@ -19005,6 +19064,7 @@ One MIDI port as the Settings window's table shows it.
     "track",
     "sync",
     "remote",
+    "mpe",
     "present",
     "open"
   ],
@@ -19136,43 +19196,6 @@ What the preset commands return.
     "device",
     "path",
     "name"
-  ],
-  "type": "object"
-}
-```
-
-</details>
-
-### `PressurePoint`
-
-One point of a note's pressure (WP-2.29): from `at` after the note's start the note's key is pressed to `value`, until the next point.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `at` | [`Ticks`](#ticks) | yes | Where it takes effect, counted from the note's start: 0 or more and before the note's length. |
-| `value` | integer from 0 to 127 | yes | The pressure, from 0 to 127. |
-
-<details><summary>JSON Schema</summary>
-
-```json
-{
-  "description": "One point of a note's pressure (WP-2.29): from `at` after the note's start the note's key is pressed to `value`, until the next point.",
-  "properties": {
-    "at": {
-      "$ref": "#/$defs/Ticks",
-      "description": "Where it takes effect, counted from the note's start: 0 or more and before the note's length."
-    },
-    "value": {
-      "description": "The pressure, from 0 to 127.",
-      "format": "uint8",
-      "maximum": 127,
-      "minimum": 0,
-      "type": "integer"
-    }
-  },
-  "required": [
-    "at",
-    "value"
   ],
   "type": "object"
 }
