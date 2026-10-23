@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-762 commands in 46 areas.
+763 commands in 46 areas.
 
 ## Permission classes
 
@@ -784,6 +784,7 @@ Each command has:
 | [`view.toggle_info_view`](Command-reference-commands#viewtoggle_info_view) | Info | `read` | `Shift+Slash` | `Shift+Slash` |
 | [`view.toggle_plug_in_windows`](Command-reference-commands#viewtoggle_plug_in_windows) | Plug-In Windows | `read` | `Cmd+Option+P` | `Ctrl+Alt+P` |
 | [`view.toggle_plugin_list`](Command-reference-commands#viewtoggle_plugin_list) | Plug-In List | `read` |  |  |
+| [`view.toggle_second_window`](Command-reference-commands#viewtoggle_second_window) | Second Window | `read` | `Cmd+Shift+W` | `Ctrl+Shift+W` |
 | [`view.toggle_session_arrangement`](Command-reference-commands#viewtoggle_session_arrangement) | Toggle Arrangement/Session View | `read` | `Tab` | `Tab` |
 | [`view.toggle_undo_history`](Command-reference-commands#viewtoggle_undo_history) | Undo History | `read` | `Cmd+Option+Z` | `Ctrl+Alt+Z` |
 | [`view.zoom_in`](Command-reference-commands#viewzoom_in) | Zoom In | `edit` | `Cmd+Plus` | `Ctrl+Plus` |

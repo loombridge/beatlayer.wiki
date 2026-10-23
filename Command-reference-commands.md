@@ -6606,7 +6606,7 @@ Result: [`FileManagerState`](Command-reference-types#filemanagerstate).
 
 **Arrangement View**. Permission: `read`. Contexts: `global`.
 
-Shows the Arrangement View if the Session View is in front, and moves the keyboard focus to it, so its shortcuts apply. Changes nothing in the set.
+Shows the Arrangement View if the Session View is in front, and moves the keyboard focus to it, so its shortcuts apply. With the second window open, moves the focus to the window that shows the Arrangement View and brings it to the front, without changing either window's view. Changes nothing in the set.
 
 Default keys:
 
@@ -6642,7 +6642,7 @@ Result: nothing (`null`).
 
 **Clip View**. Permission: `read`. Contexts: `global`.
 
-Moves the keyboard focus to the Clip View's editor, so the Clip View's shortcuts apply, showing the Clip View first if it is hidden. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+Moves the keyboard focus to the Clip View's editor, so the Clip View's shortcuts apply, showing the Clip View first if it is hidden. Changes nothing in the set and isn't an undo step. The result is the detail area's state. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -6650,7 +6650,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-FOCUS-004 | `Option+3` | `Alt+3` | `global` | Move focus to the Clip View's editor | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -6674,7 +6678,7 @@ Result: nothing (`null`).
 
 **Device View**. Permission: `read`. Contexts: `global`.
 
-Moves the keyboard focus to the Device View, so its shortcuts apply, showing the Device View first if it is hidden. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+Moves the keyboard focus to the Device View, so its shortcuts apply, showing the Device View first if it is hidden. Changes nothing in the set and isn't an undo step. The result is the detail area's state. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -6682,7 +6686,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-FOCUS-005 | `Option+4` | `Alt+4` | `global` | Move focus to the Device View | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -10142,7 +10150,7 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 **Move Focus to the Session View**. Permission: `read`. Contexts: `global`.
 
-Shows the Session View if the Arrangement View is in front, and moves the keyboard focus to it, as Navigate > Session View (Option-1, Alt-1) does, so its shortcuts apply. Changes only the view.
+Shows the Session View if the Arrangement View is in front, and moves the keyboard focus to it, as Navigate > Session View (Option-1, Alt-1) does, so its shortcuts apply. With the second window open, moves the focus to the window that shows the Session View and brings it to the front, without changing either window's view. Changes only the view.
 
 Default keys:
 
@@ -12952,7 +12960,7 @@ Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
 **Expand Clip View**. Permission: `read`. Contexts: `clip-view`.
 
-Gives the Clip View its largest height, the one that leaves the main view 80 points, and run again gives back the height it had before. Refused while the Clip View is hidden. Dragging the detail area's top edge, or hiding the Clip View, ends the expansion. Changes nothing in the set and isn't an undo step. The result is the detail area's state, whose `expanded` says which way it went.
+Gives the Clip View its largest height, the one that leaves the main view 80 points, and run again gives back the height it had before. Refused while the Clip View is hidden. Dragging the detail area's top edge, or hiding the Clip View, ends the expansion. Changes nothing in the set and isn't an undo step. The result is the detail area's state, whose `expanded` says which way it went. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -12960,7 +12968,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-NOTE-030 | `Cmd+Option+E` | `Ctrl+Alt+E` | `clip-view` | Expand the Clip View to full size | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -12989,7 +13001,7 @@ Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
 **Full Screen**. Permission: `read`. Contexts: `global`.
 
-Switches the main window into or out of full-screen mode. Changes nothing in the set.
+Switches the main window into or out of full-screen mode. Changes nothing in the set. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -12997,7 +13009,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-VIEW-001 | `Ctrl+Cmd+F` | `F11` | `global` | Toggle full-screen mode | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
 
@@ -13041,7 +13057,7 @@ Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
 **Set Clip View Height**. Permission: `read`. Contexts: `global`.
 
-Sets the Clip View's height to `points`, in points at 100% zoom and at least 100, as dragging the detail area's top edge does one frame at a time; a window too short for it shows the Clip View less tall, down to 100 points. Ends an expansion. The Device View's height doesn't change. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+Sets the Clip View's height to `points`, in points at 100% zoom and at least 100, as dragging the detail area's top edge does one frame at a time; a window too short for it shows the Clip View less tall, down to 100 points. Ends an expansion. The Device View's height doesn't change. Changes nothing in the set and isn't an undo step. The result is the detail area's state. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys: none.
 
@@ -13050,6 +13066,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `points` | number | yes | The Clip View's height in points at 100%, at least 100. |
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window whose detail area it sets, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -13073,7 +13090,7 @@ Result: [`PluginListState`](Command-reference-types#pluginliststate).
 
 **Zoom**. Permission: `edit`. Contexts: `global`, `settings`.
 
-Sets the interface zoom to `percent`, a whole percentage from 50 to 200, as the Zoom setting on the Settings window's Display & Input page does: every window's panes, controls, and text scale together and keep their places, and the main window grows if it's smaller than its minimum size at that zoom (as far as the screen allows). The result's `zoom` is the new zoom as a factor, 1.5 for 150%. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+Sets the interface zoom to `percent`, a whole percentage from 50 to 200, as the Zoom setting on the Settings window's Display & Input page does: every window's panes, controls, and text scale together and keep their places, and the main window grows if it's smaller than its minimum size at that zoom (as far as the screen allows). The result's `zoom` is the new zoom as a factor, 1.5 for 150%. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys: none.
 
@@ -13082,6 +13099,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `percent` | integer from 50 to 200 | yes | The interface zoom as a whole percentage, from 50 to 200; 100 is the size layout.md measures Live at. |
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to zoom, `main` or `second`; `second` while the second window is closed sets the zoom it opens at. Left out, the window with the focus. |
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
 
@@ -13089,7 +13107,7 @@ Result: [`ViewResult`](Command-reference-types#viewresult).
 
 **Show Clip and Device View**. Permission: `read`. Contexts: `global`.
 
-Shows the Clip View and the Device View together, the Clip View above the Device View, as Option-click (Alt-click) on either view's toggle does. With both showing already it changes nothing. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+Shows the Clip View and the Device View together, the Clip View above the Device View, as Option-click (Alt-click) on either view's toggle does. With both showing already it changes nothing. Changes nothing in the set and isn't an undo step. The result is the detail area's state. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13097,7 +13115,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-VIEW-005 | `Option+click a view toggle` | `Alt+click a view toggle` | `global` | Show Device View and Clip View together (stack them) | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -13105,7 +13127,7 @@ Result: [`DetailState`](Command-reference-types#detailstate).
 
 **View State**. Permission: `read`. Contexts: `global`.
 
-Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the detail area under `detail`: which of the Clip View and the Device View show, the Clip View's height and where the focus is (`view.toggle_clip_view`, `view.toggle_device_view`, `view.show_detail_views`, `view.switch_detail_view`, `view.toggle_detail_area`, `view.expand_clip_view`, `view.set_detail_height`, `focus.clip_view`, `focus.device_view`), the assistant's panel, the Undo History (`view.toggle_undo_history`), and whether plug-in windows are shown (`view.toggle_plug_in_windows`). Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
+Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the detail area under `detail`: which of the Clip View and the Device View show, the Clip View's height and where the focus is (`view.toggle_clip_view`, `view.toggle_device_view`, `view.show_detail_views`, `view.switch_detail_view`, `view.toggle_detail_area`, `view.expand_clip_view`, `view.set_detail_height`, `focus.clip_view`, `focus.device_view`), the assistant's panel, the Undo History (`view.toggle_undo_history`), whether plug-in windows are shown (`view.toggle_plug_in_windows`), the second window under `second_window`: whether it is open, its main view, browser, full-screen mode, zoom, frame and detail area (`view.toggle_second_window`, and the commands above with `window` set to `second`), and `focused_window`, `main` or `second`, the window the commands that act on one window act on without `window`. Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
 
 Default keys: none.
 
@@ -13117,7 +13139,7 @@ Result: [`ViewState`](#viewstate).
 
 **Toggle Clip/Device View**. Permission: `read`. Contexts: `global`.
 
-With one of the Clip View and the Device View showing, shows the other in its place; with both showing, moves the keyboard focus to the Clip View's editor if the Device View has it, and to the Device View otherwise; with neither showing, shows the view that showed alone last, the Device View in a new session. Shift+Tab does this while Use Tab Key to Move Focus is off; F12 does it always. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+With one of the Clip View and the Device View showing, shows the other in its place; with both showing, moves the keyboard focus to the Clip View's editor if the Device View has it, and to the Device View otherwise; with neither showing, shows the view that showed alone last, the Device View in a new session. Shift+Tab does this while Use Tab Key to Move Focus is off; F12 does it always. Changes nothing in the set and isn't an undo step. The result is the detail area's state. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13125,7 +13147,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-VIEW-004 | `Shift+Tab`, `F12` | `Shift+Tab`, `F12` | `global` | Switch the detail area between Device View and Clip View | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -13145,7 +13171,7 @@ Result: [`AssistantPanelState`](Command-reference-types#assistantpanelstate).
 
 **Browser**. Permission: `read`. Contexts: `global`.
 
-Shows or hides the browser at the left of the main window; the main view widens to fill its place. Changes nothing in the set.
+Shows or hides the browser at the left of the main window; the main view widens to fill its place. Changes nothing in the set. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13154,7 +13180,11 @@ Default keys:
 | S-VIEW-010 | `Cmd+Option+B`, `Cmd+Option+5` | `Ctrl+Alt+B`, `Ctrl+Alt+5` | `global` | Show or hide the browser | runs it |
 | S-BRW-002 | `Cmd+Option+B` | `Ctrl+Alt+B` | `global` | Show or hide the browser | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
 
@@ -13162,7 +13192,7 @@ Result: [`ViewResult`](Command-reference-types#viewresult).
 
 **Clip View**. Permission: `read`. Contexts: `global`.
 
-Shows or hides the Clip View in the detail area, which holds the MIDI Note Editor for the Arrangement's selected MIDI clip, and leaves the Device View as it is: with the Device View showing, showing the Clip View stacks it above the Device View. It shows the clip the Arrangement has selected, with its notes, and selecting another MIDI clip switches the editor to it, clearing the note selection. Changes nothing in the set and isn't an undo step. The result is the detail area's state, as `view.state` reports it under `detail`.
+Shows or hides the Clip View in the detail area, which holds the MIDI Note Editor for the Arrangement's selected MIDI clip, and leaves the Device View as it is: with the Device View showing, showing the Clip View stacks it above the Device View. It shows the clip the Arrangement has selected, with its notes, and selecting another MIDI clip switches the editor to it, clearing the note selection. Changes nothing in the set and isn't an undo step. The result is the detail area's state, as `view.state` reports it under `detail`. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13170,7 +13200,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-VIEW-015 | `Cmd+Option+3` | `Ctrl+Alt+3` | `global` | Show or hide the Clip View | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -13178,7 +13212,7 @@ Result: [`DetailState`](Command-reference-types#detailstate).
 
 **Hide Device View**. Permission: `read`. Contexts: `global`.
 
-Hides whichever of the Clip View and the Device View show, and run again shows the same ones again; with neither showing and nothing hidden this way, shows the Device View. The View menu's item reads Hide or Show followed by the views it would hide or bring back. Changes nothing in the set and isn't an undo step. The result is the detail area's state.
+Hides whichever of the Clip View and the Device View show, and run again shows the same ones again; with neither showing and nothing hidden this way, shows the Device View. The View menu's item reads Hide or Show followed by the views it would hide or bring back. Changes nothing in the set and isn't an undo step. The result is the detail area's state. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13186,7 +13220,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-VIEW-022 | `Cmd+Option+L` | `Ctrl+Alt+L` | `global` | Hide or show the detail area (the Clip View or Device View) | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -13194,7 +13232,7 @@ Result: [`DetailState`](Command-reference-types#detailstate).
 
 **Device View**. Permission: `read`. Contexts: `global`.
 
-Shows or hides the Device View in the detail area, which shows the selected track's devices, and leaves the Clip View as it is: with the Clip View showing, showing the Device View stacks it below the Clip View. Changes nothing in the set and isn't an undo step. The result is the detail area's state, as `view.state` reports it under `detail`.
+Shows or hides the Device View in the detail area, which shows the selected track's devices, and leaves the Clip View as it is: with the Clip View showing, showing the Device View stacks it below the Clip View. Changes nothing in the set and isn't an undo step. The result is the detail area's state, as `view.state` reports it under `detail`. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13202,7 +13240,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-VIEW-016 | `Cmd+Option+4` | `Ctrl+Alt+4` | `global` | Show or hide the Device View | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`DetailState`](Command-reference-types#detailstate).
 
@@ -13272,11 +13314,27 @@ Arguments: none (send `{}`).
 
 Result: [`PluginListState`](Command-reference-types#pluginliststate).
 
+#### `view.toggle_second_window`
+
+**Second Window**. Permission: `read`. Contexts: `global`.
+
+Opens the second window, or closes it if it is open: a window with its own Control Bar, main view, detail area and Status Bar, showing the main view the main window doesn't (the Arrangement View while the main window shows the Session View), without the browser. It opens at 990 by 703 points the first time and afterwards where and as big as it was. Both windows show one set. Closing it moves its Clip and Device Views into the main window. Whether it is open is saved with the set, but isn't an undo step and doesn't change the set. The result is the second window's state, as `view.state` reports it under `second_window`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-VIEW-002 | `Cmd+Shift+W` | `Ctrl+Shift+W` | `global` | Show or hide the second window | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`SecondWindowState`](Command-reference-types#secondwindowstate).
+
 #### `view.toggle_session_arrangement`
 
 **Toggle Arrangement/Session View**. Permission: `read`. Contexts: `global`.
 
-Switches the main view between the Arrangement View and the Session View. A new set opens in the Arrangement View. Changes nothing in the set.
+Switches the main view between the Arrangement View and the Session View. A new set opens in the Arrangement View. With the second window open, the two windows swap their main views. Which main view the main window shows is saved with the set, but switching it isn't an undo step and doesn't change the set.
 
 Default keys:
 
@@ -13308,7 +13366,7 @@ Result: [`UndoHistoryState`](Command-reference-types#undohistorystate).
 
 **Zoom In**. Permission: `edit`. Contexts: `global`.
 
-Makes the whole interface larger by one step of 10%, up to 200%: every window's panes, controls, and text scale together and keep their places. From a zoom between steps it goes to the next step up. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+Makes the whole interface larger by one step of 10%, up to 200%: every window's panes, controls, and text scale together and keep their places. From a zoom between steps it goes to the next step up. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13316,7 +13374,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-ZOOM-001 | `Cmd+Plus` | `Ctrl+Plus` | `global` | Zoom the interface in | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
 
@@ -13324,7 +13386,7 @@ Result: [`ViewResult`](Command-reference-types#viewresult).
 
 **Zoom Out**. Permission: `edit`. Contexts: `global`.
 
-Makes the whole interface smaller by one step of 10%, down to 50%: every window's panes, controls, and text scale together and keep their places. From a zoom between steps it goes to the next step down. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+Makes the whole interface smaller by one step of 10%, down to 50%: every window's panes, controls, and text scale together and keep their places. From a zoom between steps it goes to the next step down. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys:
 
@@ -13332,7 +13394,11 @@ Default keys:
 |---|---|---|---|---|---|
 | S-ZOOM-002 | `Cmd+Minus` | `Ctrl+Minus` | `global` | Zoom the interface out | runs it |
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
 
@@ -13340,11 +13406,15 @@ Result: [`ViewResult`](Command-reference-types#viewresult).
 
 **Reset Zoom to 100%**. Permission: `edit`. Contexts: `global`.
 
-Returns the interface zoom to 100%, the size Live's layout is measured at. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step.
+Returns the interface zoom to 100%, the size Live's layout is measured at. The zoom is kept for the next start. Changes nothing in the set and isn't an undo step. With the second window open it acts on the window `window` names, `main` or `second`, and on the window with the focus without it.
 
 Default keys: none.
 
-Arguments: none (send `{}`).
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `window` | [`WindowName`](Command-reference-types#windowname) or null | no | The window to act on, `main` or `second`. Left out, the window with the focus. |
 
 Result: [`ViewResult`](Command-reference-types#viewresult).
 

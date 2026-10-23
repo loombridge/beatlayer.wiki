@@ -8044,6 +8044,7 @@ The Display & Input page's settings.
 | `outline_view_in_focus` | boolean | yes | Outline View in Focus, as `settings.set_outline_view_in_focus` sets it. |
 | `use_tab_key_to_move_focus` | boolean | yes | Use Tab Key to Move Focus, as `focus.toggle_tab_navigation` toggles it. |
 | `wrap_tab_navigation` | boolean | yes | Wrap Tab Navigation, as `focus.toggle_wrap_navigation` toggles it. |
+| `second_window_zoom_percent` | integer or null | no | The second window's zoom in percent, as `view.set_zoom` takes it with `window` set to `second`: only while the second window is open, when the page shows Second Window Zoom (interface-zoom R12). |
 
 <details><summary>JSON Schema</summary>
 
@@ -8054,6 +8055,16 @@ The Display & Input page's settings.
     "outline_view_in_focus": {
       "description": "Outline View in Focus, as `settings.set_outline_view_in_focus` sets it.",
       "type": "boolean"
+    },
+    "second_window_zoom_percent": {
+      "description": "The second window's zoom in percent, as `view.set_zoom` takes it with `window` set to `second`: only while the second window is open, when the page shows Second Window Zoom (interface-zoom R12).",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
     },
     "use_tab_key_to_move_focus": {
       "description": "Use Tab Key to Move Focus, as `focus.toggle_tab_navigation` toggles it.",
@@ -21916,6 +21927,77 @@ What the search field shows (R15).
 
 </details>
 
+### `SecondWindowState`
+
+What `view.toggle_second_window` returns and `view.state` reports under `second_window` (second-window R15).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean | yes | Whether the second window is open. |
+| `main_view` | string | yes | The main view it shows, or would show: the one the main window doesn't. |
+| `browser` | boolean | yes | Whether its browser shows; it opens without. |
+| `full_screen` | boolean | yes | Whether it is in full-screen mode. |
+| `zoom` | number | yes | Its interface zoom, where 1 is 100%, kept while it is closed. |
+| `detail` | [`DetailState`](#detailstate) | yes | Its detail area. |
+| `frame` | [`WindowFrame`](#windowframe) or null | no | Where it sat and how big it was when it was last open, in points; none before it has been opened. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `view.toggle_second_window` returns and `view.state` reports under `second_window` (second-window R15).",
+  "properties": {
+    "browser": {
+      "description": "Whether its browser shows; it opens without.",
+      "type": "boolean"
+    },
+    "detail": {
+      "$ref": "#/$defs/DetailState",
+      "description": "Its detail area."
+    },
+    "frame": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WindowFrame"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Where it sat and how big it was when it was last open, in points; none before it has been opened."
+    },
+    "full_screen": {
+      "description": "Whether it is in full-screen mode.",
+      "type": "boolean"
+    },
+    "main_view": {
+      "description": "The main view it shows, or would show: the one the main window doesn't.",
+      "type": "string"
+    },
+    "open": {
+      "description": "Whether the second window is open.",
+      "type": "boolean"
+    },
+    "zoom": {
+      "description": "Its interface zoom, where 1 is 100%, kept while it is closed.",
+      "format": "float",
+      "type": "number"
+    }
+  },
+  "required": [
+    "open",
+    "main_view",
+    "browser",
+    "full_screen",
+    "zoom",
+    "detail"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `Section`
 
 A sidebar section.
@@ -26685,6 +26767,8 @@ What `view.state` returns: what the view commands switch, without switching any 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `window` | [`ViewResult`](#viewresult) | yes | The main window: the main view, the browser, the Info View, full-screen mode and the interface zoom. |
+| `second_window` | [`SecondWindowState`](#secondwindowstate) | yes | The second window: whether it is open, the main view it shows, its browser, zoom, frame and detail area. |
+| `focused_window` | [`WindowName`](#windowname) | yes | The window the commands that act on one window act on when they aren't told which: the one with the focus. |
 | `clip_view` | [`ClipViewState`](#clipviewstate) | yes | The Clip View and its note editor: whether it shows, Draw Mode, the clip it holds, the selected notes, the lane and Fold. |
 | `detail` | [`DetailState`](#detailstate) | yes | The detail area: which of the Clip View and the Device View show, the Clip View's height, and where the focus is. |
 | `plugin_list` | [`PluginListState`](#pluginliststate) | yes | The list of the set's plug-ins: whether it shows, and whether Show Only Missing is on. |
@@ -26710,6 +26794,10 @@ What `view.state` returns: what the view commands switch, without switching any 
       "$ref": "#/$defs/DetailState",
       "description": "The detail area: which of the Clip View and the Device View show, the Clip View's height, and where the focus is."
     },
+    "focused_window": {
+      "$ref": "#/$defs/WindowName",
+      "description": "The window the commands that act on one window act on when they aren't told which: the one with the focus."
+    },
     "plug_in_windows": {
       "description": "Whether floating devices' and plug-ins' windows are shown, as `view.toggle_plug_in_windows` sets it.",
       "type": "boolean"
@@ -26717,6 +26805,10 @@ What `view.state` returns: what the view commands switch, without switching any 
     "plugin_list": {
       "$ref": "#/$defs/PluginListState",
       "description": "The list of the set's plug-ins: whether it shows, and whether Show Only Missing is on."
+    },
+    "second_window": {
+      "$ref": "#/$defs/SecondWindowState",
+      "description": "The second window: whether it is open, the main view it shows, its browser, zoom, frame and detail area."
     },
     "undo_history": {
       "description": "Whether the Undo History panel shows.",
@@ -26729,6 +26821,8 @@ What `view.state` returns: what the view commands switch, without switching any 
   },
   "required": [
     "window",
+    "second_window",
+    "focused_window",
     "clip_view",
     "detail",
     "plugin_list",
@@ -27048,6 +27142,37 @@ Where a floating device's window sits and how big it is (IMP-14, WP-2.5b), in po
     "height"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `WindowName`
+
+One of the two main windows (second-window R15).
+
+One of:
+
+- `"main"`: The main window.
+- `"second"`: The second window.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "One of the two main windows (second-window R15).",
+  "oneOf": [
+    {
+      "const": "main",
+      "description": "The main window.",
+      "type": "string"
+    },
+    {
+      "const": "second",
+      "description": "The second window.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
