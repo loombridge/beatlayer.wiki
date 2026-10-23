@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-760 commands in 46 areas.
+762 commands in 46 areas.
 
 ## Permission classes
 
@@ -260,6 +260,8 @@ Each command has:
 | [`clip.warp_selection_as_loop`](Command-reference-commands#clipwarp_selection_as_loop) | Warp Selection as Loop | `edit` |  |  |
 | [`clip_view.focus_mode`](Command-reference-commands#clip_viewfocus_mode) | Focus Mode | `read` | `N` | `N` |
 | [`clip_view.foreground`](Command-reference-commands#clip_viewforeground) | Foreground Clip | `read` |  |  |
+| [`clip_view.invert_selection`](Command-reference-commands#clip_viewinvert_selection) | Invert Selection | `read` | `Cmd+Shift+A` | `Ctrl+Shift+A` |
+| [`clip_view.note_filters`](Command-reference-commands#clip_viewnote_filters) | Note Filters | `read` | `Cmd+Shift+F` | `Ctrl+Shift+F` |
 | [`clip_view.quantize_settings`](Command-reference-commands#clip_viewquantize_settings) | Quantize Settings | `read` | `Cmd+Shift+U` | `Ctrl+Shift+U` |
 | [`clip_view.sample_editor`](Command-reference-commands#clip_viewsample_editor) | Sample Editor State | `read` |  |  |
 | [`clip_view.sample_view`](Command-reference-commands#clip_viewsample_view) | Zoom Sample Editor | `read` | `Z`; `X`; `W`; `H` | `Z`; `X`; `W`; `H` |

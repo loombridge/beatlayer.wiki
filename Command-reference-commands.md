@@ -4196,6 +4196,59 @@ Arguments:
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
+#### `clip_view.invert_selection`
+
+**Invert Selection**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
+
+Selects every note in the clip's span that was not selected and deselects those that were, as Edit ▸ Invert Selection does (Cmd-Shift-A, Ctrl-Shift-A on Windows). The time selection follows the new selection. It needs a clip that holds notes, is never an undo step, and changes nothing in the set.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-034 | `Cmd+Shift+A` | `Ctrl+Shift+A` | `note-editor` | Invert the note selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `clip_view.note_filters`
+
+**Note Filters**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
+
+Find and Select Notes. Shows or hides the filter bar (`visible`, or `toggle`, as Cmd-Shift-F does), chooses the filter whose controls it shows (`shown`), and sets the controls and Invert of any filter (`pitch`, `time`, `chance`, `condition`, `count`, `duration`, `scale`, `velocity`). Setting a control, or Invert, switches that filter on, and while any filter is on the selection is the notes in the clip's span that every filter that is on lets through, worked out again each time, with the time selection following it. `select` presses the Select button of each filter it lists: it is switched on and the notes are selected again. `off` switches filters off, keeping their settings; a click in the note area switches all eight off. Time's Start, Length and Repeat are in beats of the clip's time signature, to a hundredth, Start from 1; a Repeat of `null` is one bar. Duration's Min and Max are in beats too, a Max of `null` being the clip's span. Chance is in percent. Moving Min past Max takes Max with it, and the other way round. The settings belong to the editor: they are kept while the app runs, every filter is switched off when the editor shows another clip, and none of it is saved with the set or is an undo step. The result is every filter's settings and the selected notes.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-037 | `Cmd+Shift+F` | `Ctrl+Shift+F` | `note-editor` | Show or hide the note filters | fixes `toggle` = `true` |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `chance` | [`ChanceArgs`](Command-reference-types#chanceargs) or null | no | Chance controls. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows. |
+| `condition` | [`ConditionArgs`](Command-reference-types#conditionargs) or null | no | Condition controls. |
+| `count` | [`CountArgs`](Command-reference-types#countargs) or null | no | Count controls. |
+| `duration` | [`DurationArgs`](Command-reference-types#durationargs) or null | no | Duration controls. |
+| `off` | array of [`NoteFilter`](Command-reference-types#notefilter) | no | Filters to switch off, keeping their settings. |
+| `pitch` | [`PitchArgs`](Command-reference-types#pitchargs) or null | no | Pitch controls. |
+| `scale` | [`ScaleArgs`](Command-reference-types#scaleargs) or null | no | Scale controls. |
+| `select` | array of [`NoteFilter`](Command-reference-types#notefilter) | no | Filters whose Select button is pressed: each is switched on, and the notes are selected again. |
+| `shown` | [`NoteFilter`](Command-reference-types#notefilter) or null | no | Chooses the filter whose controls the bar shows. |
+| `time` | [`TimeArgs`](Command-reference-types#timeargs) or null | no | Time controls. |
+| `toggle` | boolean | no | Switches the bar, as Cmd-Shift-F does; `visible` wins if both are given. |
+| `velocity` | [`VelocityArgs`](Command-reference-types#velocityargs) or null | no | Velocity controls. |
+| `visible` | boolean or null | no | Shows or hides the filter bar. |
+
+Result: [`NoteFiltersResult`](Command-reference-types#notefiltersresult).
+
 #### `clip_view.quantize_settings`
 
 **Quantize Settings**. Permission: `read`. Contexts: `note-editor`, `note-selection`, `sample-editor`.
