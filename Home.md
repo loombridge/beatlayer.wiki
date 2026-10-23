@@ -61,8 +61,10 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Comping](Comping) | Comping: take lanes, recording takes, auditioning, and building a comp |
 | [Compressor](Compressor) | The compressor |
 | [Control bar transport](Control-bar-transport) | The Control Bar's transport: Play, Stop, and the position, loop, tempo, and time-signature fields |
+| [Control surfaces](Control-surfaces) | Control surfaces: the surface host, instant mappings, the session ring, and controller templates |
 | [Crash recovery](Crash-recovery) | Crash recovery and Save Continuously |
 | [Custom shortcuts](Custom-shortcuts) | Your own keyboard shortcuts |
+| [CV tools](CV-tools) | CV tools: control voltages to and from modular gear |
 | [DAWproject](DAWproject) | DAWproject import and export |
 | [Delay](Delay) | The delay device |
 | [Delay compensation](Delay-compensation) | Plug-in delay compensation |
@@ -91,14 +93,18 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Interface zoom](Interface-zoom) | Interface zoom |
 | [Launch quantisation](Launch-quantisation) | Session View: clip launching, launch quantisation and stop buttons |
 | [Limiter](Limiter) | The limiter |
+| [Link](Link) | Link: tempo, phase, and start and stop shared with other apps on the network |
+| [Link audio](Link-audio) | Link Audio: tracks streamed to and from other apps in a Link session |
 | [Linked clips](Linked-clips) | Linked clips |
 | [Linked track editing](Linked-track-editing) | Linked-track editing: linking tracks so one edit reaches them all |
 | [Looper](Looper) | Looper |
 | [Macros](Macros) | Macros: macro controls, Map mode, Randomize, and variations |
+| [Map modes](Map-modes) | Map modes: MIDI Map Mode and Key Map Mode, the overlays, the Mapping Browser, and what can be mapped |
 | [Metronome](Metronome) | The metronome: switch, settings, click, and count-in |
 | [MIDI CC sender](MIDI-CC-sender) | CC Control, the MIDI controller sender |
 | [MIDI chord](MIDI-chord) | The chord MIDI effect |
 | [MIDI clips](MIDI-clips) | MIDI clips in the Arrangement: placement, region, loop, notes, and playback |
+| [MIDI clock](MIDI-clock) | MIDI clock: sending and following MIDI clock, Song Position Pointer, sync delay, resync, and EXT |
 | [MIDI controller data](MIDI-controller-data) | MIDI controller data in clips: MIDI Ctrl envelopes, per-note pressure, and recording them |
 | [MIDI echo](MIDI-echo) | The note-echo MIDI effect |
 | [MIDI generators](MIDI-generators) | MIDI Tools: the generators |
@@ -108,6 +114,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [MIDI note length](MIDI-note-length) | The note-length MIDI effect |
 | [MIDI random pitch](MIDI-random-pitch) | The random-pitch MIDI effect |
 | [MIDI scale map](MIDI-scale-map) | The scale-map MIDI effect |
+| [MIDI timecode](MIDI-timecode) | MIDI Timecode: following incoming timecode as a position in the Arrangement |
 | [MIDI tools](MIDI-tools) | MIDI Tools: the Transform and Generate panels, applying a tool, what it acts on, and chains |
 | [MIDI transformations](MIDI-transformations) | MIDI Tools: the transformations |
 | [MIDI transpose](MIDI-transpose) | The transposing MIDI effect |
@@ -133,8 +140,12 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Plugin list](Plugin-list) | The list of a set's plug-ins |
 | [Plugin scanning](Plugin-scanning) | Plug-in scanning |
 | [Polysynth](Polysynth) | The polysynth |
+| [Push 2](Push-2) | Push 2: connecting it, its controls, LEDs and display, and the modes |
+| [Push 2 notes](Push-2-notes) | Notes on Push 2: drum and melodic layouts, step sequencing, recording, and Simpler |
+| [Push 2 tracks](Push-2-tracks) | Tracks on Push 2: browsing, devices, mixing, clips and the Session |
 | [Racks](Racks) | Racks |
 | [Recording](Recording) | Recording: arm, monitoring, and writing armed audio tracks to disk |
+| [Remote mapping](Remote-mapping) | Remote mapping: MIDI and key mappings, the remote input, the value laws, takeover, chromatic slots, and feedback |
 | [Reverb](Reverb) | The reverb |
 | [Routing](Routing) | Routing: the In/Out section, track-to-track audio, resampling, and returns |
 | [Sample editor](Sample-editor) | The Sample Editor in the Clip View: the waveform, its markers, editing them by mouse and keys, and the Audio Utilities panel |
@@ -152,6 +163,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Spectrum analyser](Spectrum-analyser) | Spectrum |
 | [Stem separation](Stem-separation) | Stem separation |
 | [Step recording](Step-recording) | Step recording: the Preview switch, MIDI step recording, and Step Input Mode |
+| [Supported controllers](Supported-controllers) | Supported controllers: the grid surface, Launchpad, APC and Launchkey |
 | [Themes](Themes) | Themes and colours: the Theme & Colors settings, theme files, and the colours of tracks, clips and scenes |
 | [Three band EQ](Three-band-EQ) | The three-band EQ |
 | [Time editing](Time-editing) | Locators and time editing: locators, the song start time, the scrub area, Insert Silence, the …Time commands, and time-signature changes |
