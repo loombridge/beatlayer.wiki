@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-731 commands in 44 areas.
+735 commands in 44 areas.
 
 ## Permission classes
 
@@ -262,6 +262,8 @@ Each command has:
 | [`clip_view.select_transients`](Command-reference-commands#clip_viewselect_transients) | Select Transients | `read` |  |  |
 | [`clip_view.select_warp_markers`](Command-reference-commands#clip_viewselect_warp_markers) | Select Warp Markers | `read` |  |  |
 | [`clip_view.set_insert_marker`](Command-reference-commands#clip_viewset_insert_marker) | Set Insert Marker | `read` |  |  |
+| [`clip_view.set_preview`](Command-reference-commands#clip_viewset_preview) | MIDI Note Editor Preview | `edit` |  |  |
+| [`clip_view.step_input_mode`](Command-reference-commands#clip_viewstep_input_mode) | Step Input Mode | `edit` | `Cmd+Shift+B` | `Ctrl+Shift+B` |
 | [`device.add`](Command-reference-commands#deviceadd) | Add Device | `edit` |  |  |
 | [`device.add_layers`](Command-reference-commands#deviceadd_layers) | Add Samples | `external` |  |  |
 | [`device.add_preset`](Command-reference-commands#deviceadd_preset) | Add Preset | `external` |  |  |
@@ -473,6 +475,7 @@ Each command has:
 | [`note.join`](Command-reference-commands#notejoin) | Join Notes | `edit` | `Cmd+J` | `Ctrl+J` |
 | [`note.move`](Command-reference-commands#notemove) | Move Notes | `edit` |  |  |
 | [`note.paste`](Command-reference-commands#notepaste) | Paste Notes | `edit` | `Cmd+V` | `Ctrl+V` |
+| [`note.preview`](Command-reference-commands#notepreview) | Preview Note | `edit` |  |  |
 | [`note.quantize`](Command-reference-commands#notequantize) | Quantize | `edit` | `Cmd+U` | `Ctrl+U` |
 | [`note.ramp_value`](Command-reference-commands#noteramp_value) | Ramp Note Values | `edit` |  |  |
 | [`note.randomize`](Command-reference-commands#noterandomize) | Randomize Note Values | `edit` |  |  |
@@ -480,6 +483,7 @@ Each command has:
 | [`note.set_value`](Command-reference-commands#noteset_value) | Set Note Value | `edit` |  |  |
 | [`note.split`](Command-reference-commands#notesplit) | Split Note(s) | `edit` |  |  |
 | [`note.split_clip`](Command-reference-commands#notesplit_clip) | Split Clip | `edit` | `Cmd+Shift+E` | `Ctrl+Shift+E` |
+| [`note.step_record`](Command-reference-commands#notestep_record) | Step Record | `edit` |  |  |
 | [`note.stretch`](Command-reference-commands#notestretch) | Stretch Notes | `edit` |  |  |
 | [`pad.delete`](Command-reference-commands#paddelete) | Delete Pad | `destructive` |  |  |
 | [`pad.drop`](Command-reference-commands#paddrop) | Drop on Pad | `edit` |  |  |
@@ -909,6 +913,8 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.warp_as_loop`](Command-reference-commands#clipwarp_as_loop) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.warp_from_here`](Command-reference-commands#clipwarp_from_here) | the query tool's `clip` | `data.audio.warp_markers` |
 | [`clip.warp_selection_as_loop`](Command-reference-commands#clipwarp_selection_as_loop) | the query tool's `clip` | `data.audio.warp_markers` |
+| [`clip_view.set_preview`](Command-reference-commands#clip_viewset_preview) | `view.state` | `clip_view.preview` |
+| [`clip_view.step_input_mode`](Command-reference-commands#clip_viewstep_input_mode) | the query tool's `track` | `mixer.arm` |
 | [`device.add`](Command-reference-commands#deviceadd) | the query tool's `track` | `devices` |
 | [`device.add_layers`](Command-reference-commands#deviceadd_layers) | the query tool's `device` | `layers` |
 | [`device.add_preset`](Command-reference-commands#deviceadd_preset) | the query tool's `track` | `devices` |
@@ -1055,6 +1061,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`note.set_value`](Command-reference-commands#noteset_value) | the query tool's `clip` | `data.midi.notes` |
 | [`note.split`](Command-reference-commands#notesplit) | the query tool's `clip` | `data.midi.notes` |
 | [`note.split_clip`](Command-reference-commands#notesplit_clip) | the query tool's `track` | `clips` |
+| [`note.step_record`](Command-reference-commands#notestep_record) | the query tool's `clip` | `data.midi.notes` |
 | [`note.stretch`](Command-reference-commands#notestretch) | the query tool's `clip` | `data.midi.notes` |
 | [`pad.delete`](Command-reference-commands#paddelete) | the query tool's `device` | `chains` |
 | [`pad.drop`](Command-reference-commands#paddrop) | the query tool's `device` | `chains` |
@@ -1273,6 +1280,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`file_manager.state`](Command-reference-commands#file_managerstate) | a query of its own: it reads the File Manager, and is `external` for the files it lists |
 | [`groove.save`](Command-reference-commands#groovesave) | writes a file outside the set; the set doesn't change |
 | [`midi.export_clip`](Command-reference-commands#midiexport_clip) | writes a file outside the set; the set doesn't change |
+| [`note.preview`](Command-reference-commands#notepreview) | plays a note and changes nothing in the set |
 | [`pad.save_default`](Command-reference-commands#padsave_default) | the default pad is the shell's, kept in memory and in the User Library, not in the set; the next `pad.drop` on an empty pad makes its chain from it |
 | [`plugin.export_list`](Command-reference-commands#pluginexport_list) | writes a file outside the set; the set doesn't change |
 | [`set.discard_recovery`](Command-reference-commands#setdiscard_recovery) | deletes a recovery file outside the set |

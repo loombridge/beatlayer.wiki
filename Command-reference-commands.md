@@ -4240,6 +4240,38 @@ Arguments:
 
 Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
 
+#### `clip_view.set_preview`
+
+**MIDI Note Editor Preview**. Permission: `edit`. Contexts: `global`, `clip-view`, `note-editor`, `note-selection`.
+
+Sets the MIDI Note Editor's Preview switch (`on`), the one above the piano ruler and Options ▸ MIDI Note Editor Preview: with it on, clicking a key, drawing, clicking and keyboard-selecting a note, and dragging notes to a new pitch play into the clip's track, and an armed track can be step-recorded. Left out, `on` flips the switch. It is one switch for every MIDI clip, off in a new install and kept between launches as a preference; it is never an undo step and changes nothing in the set. Switching it off ends the previews sounding.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Whether Preview is on. Left out, the switch flips. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `clip_view.step_input_mode`
+
+**Step Input Mode**. Permission: `edit`. Contexts: `global`, `clip-view`, `note-editor`, `note-selection`.
+
+Gets the editor ready for step recording: arms the track of the clip the Clip View shows (as the track's arm button does), moves the keyboard focus to the Clip View, and switches the computer MIDI keyboard to the other state. It is a command, not a switch, and is available while the editor shows a MIDI clip. Arming is an undo step, as arming is.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-044 | `Cmd+Shift+B` | `Ctrl+Shift+B` | `note-editor` | Turn Step Input Mode on or off | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
 ### Area `device`
 
 #### `device.add`
@@ -7952,6 +7984,25 @@ Arguments:
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
+#### `note.preview`
+
+**Preview Note**. Permission: `edit`. Contexts: `global`, `clip-view`, `note-editor`, `note-selection`.
+
+Plays a note on the track of a MIDI clip (`clip`, or the one the Clip View shows), through its devices and mixer, whether or not the song plays and whether or not the track is armed or monitoring: `on` presses it (`velocity`, 100 unless given) and a later call with `on` false releases it. A press with no release plays until the release, so an agent that presses must release. Needs the Preview switch on. It changes nothing in the set and is never an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `key` | integer from 0 to 255 | yes | The pitch, a MIDI key from 0 to 127; 60 is middle C. |
+| `on` | boolean | yes | Press (true) or release (false) the note. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip whose track plays the note. Left out, the one the Clip View shows. |
+| `velocity` | integer or null | no | The velocity, from 1 to 127; 100 unless given. Used when `on`. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
 #### `note.quantize`
 
 **Quantize**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
@@ -8088,6 +8139,24 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `note.step_record`
+
+**Step Record**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Step-records at the insert marker of a MIDI clip while its track is armed, Preview is on and the transport is stopped. Forward (Right): each held key (`held`, or the keys held on the track's MIDI input) is added at the insert marker, one grid step long at its velocity, and the marker moves one step on; held keys that this stepping just added are made one step longer instead, and a key let go is left as it is. Back (`back`, Left): the held notes just added are made one step shorter, a note left with no length is removed, and the marker moves one step back. With nothing held, the marker moves a step and leaves a rest. No record quantisation applies. One undo step, `Step Record`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `back` | boolean | no | Step back, as Left does, instead of forward, as Right does. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows. |
+| `held` | array or null | no | The keys held, each with its velocity. Left out, the keys held on the track's MIDI input now; an empty list means no key is held. |
+
+Result: [`StepRecordResult`](Command-reference-types#steprecordresult).
 
 #### `note.stretch`
 

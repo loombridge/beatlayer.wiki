@@ -4587,6 +4587,7 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
 | `randomize` | [`RandomizeAmounts`](#randomizeamounts) | yes | The Randomize amounts of the three lanes. |
 | `folded` | boolean | yes | Whether the note editor shows only the rows that hold notes (Fold, F). |
 | `tab` | [`ClipTab`](#cliptab) | yes | The tab the Clip View shows. |
+| `preview` | boolean | yes | Whether the Preview switch is on (Spec: step-recording R1): one switch for every MIDI clip's editor, kept between launches. |
 | `envelope` | [`AutomationTarget`](#automationtarget) or null | yes | The parameter whose envelope the Envelopes tab shows; `null` when it shows none. |
 
 <details><summary>JSON Schema</summary>
@@ -4651,6 +4652,10 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
       "description": "Whether the Show/Hide All Expression Editors switch has hidden every lane.",
       "type": "boolean"
     },
+    "preview": {
+      "description": "Whether the Preview switch is on (Spec: step-recording R1): one switch for every MIDI clip's editor, kept between launches.",
+      "type": "boolean"
+    },
     "randomize": {
       "$ref": "#/$defs/RandomizeAmounts",
       "description": "The Randomize amounts of the three lanes."
@@ -4703,6 +4708,7 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
     "randomize",
     "folded",
     "tab",
+    "preview",
     "envelope"
   ],
   "type": "object"
@@ -10806,6 +10812,47 @@ One of:
       "type": "object"
     }
   ]
+}
+```
+
+</details>
+
+### `HeldKey`
+
+A key held on the track's MIDI input, with the velocity it was played at.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `key` | integer from 0 to 255 | yes | The pitch, a MIDI key from 0 to 127; 60 is middle C. |
+| `velocity` | integer from 0 to 255 | yes | The velocity it was played at, from 1 to 127. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "A key held on the track's MIDI input, with the velocity it was played at.",
+  "properties": {
+    "key": {
+      "description": "The pitch, a MIDI key from 0 to 127; 60 is middle C.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "velocity": {
+      "description": "The velocity it was played at, from 1 to 127.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "key",
+    "velocity"
+  ],
+  "type": "object"
 }
 ```
 
@@ -22134,6 +22181,72 @@ What `stems.status` returns.
     "packages",
     "install",
     "separation"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `StepRecordResult`
+
+What `note.step_record` did.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `added` | integer, at least 0 | yes | How many notes it added. |
+| `lengthened` | integer, at least 0 | yes | How many notes it made one grid step longer. |
+| `shortened` | integer, at least 0 | yes | How many notes it made one grid step shorter. |
+| `removed` | integer, at least 0 | yes | How many notes it removed, having no length left. |
+| `insert_marker` | [`Ticks`](#ticks) | yes | The insert marker afterwards, in ticks from the beginning of the clip's contents. |
+| `undo_step` | boolean | yes | Whether the step was recorded as an undo step: false when it changed no note. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `note.step_record` did.",
+  "properties": {
+    "added": {
+      "description": "How many notes it added.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "insert_marker": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The insert marker afterwards, in ticks from the beginning of the clip's contents."
+    },
+    "lengthened": {
+      "description": "How many notes it made one grid step longer.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "removed": {
+      "description": "How many notes it removed, having no length left.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "shortened": {
+      "description": "How many notes it made one grid step shorter.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "undo_step": {
+      "description": "Whether the step was recorded as an undo step: false when it changed no note.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "added",
+    "lengthened",
+    "shortened",
+    "removed",
+    "insert_marker",
+    "undo_step"
   ],
   "type": "object"
 }
