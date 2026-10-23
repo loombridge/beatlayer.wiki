@@ -7470,6 +7470,25 @@ Arguments:
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
+#### `note.adjust_value`
+
+**Adjust Note Values**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Changes one value of notes (`notes`, or the selected notes) by `by`, as the value keys and dragging a marker in an expression lane do: `field` is `velocity` or `release_velocity` (whole numbers, 1 to 127), `chance` (0 to 1; 0.1 is 10 %), or `velocity_deviation` (whole numbers, held to the room each note's velocity leaves: at most 127 less its velocity and at least 1 less). Each note is held within its range, so a change past an end brings it to that end, and a call that changes no note records no undo step. The edited notes stay selected, and the whole drag is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to change. |
+| `by` | number | yes | How much to add to each note's value; negative lowers it. Whole numbers for the whole-number fields; for `chance`, a fraction (0.1 is 10 %). |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
 #### `note.copy`
 
 **Copy Notes**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
@@ -7509,6 +7528,28 @@ Arguments:
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes, or with none selected the notes that start inside the time selection. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.deactivate`
+
+**Deactivate Note(s)**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Deactivates notes (`notes`, or the selected notes), as 0 does: a deactivated note keeps its place and values, is drawn grey and never plays. With `active` left out the notes are deactivated, or activated again when every one of them is deactivated already (the menu item then reads Activate Note(s)); `active` `true` or `false` sets them. The edit is one undo step, and the notes stay selected.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-041 | `0` | `0` | `note-selection` | Deactivate the selected notes | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `active` | boolean or null | no | Whether the notes end up active (`true`) or deactivated (`false`). Left out, they are deactivated, or activated when every one of them is deactivated already. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
@@ -7623,7 +7664,7 @@ Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
 **Ramp Note Values**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
 
-Sets one value of notes (`notes`, or the selected notes) as a ramp, as dragging across several notes in the Clip View's lane does: the first note in the clip's order takes `from`, the last takes `to`, and those between take values evenly spaced between them (whole numbers for the whole-number fields). `field` takes the same fields and ranges as `note.set_value`; nothing changes if `from` or `to` is out of range. One note takes `from`. The edited notes stay selected, and the whole drag is one undo step.
+Sets one value of notes (`notes`, or the selected notes) as a ramp, as the footer's Ramp Start and Ramp End do: the first note by start takes `from`, the last takes `to`, and those between take values on a straight line between them by their start times, notes that start together taking the same value (whole numbers for the whole-number fields). `field` takes the same fields and ranges as `note.set_value`; nothing changes if `from` or `to` is out of range. One note takes `from`, and so do notes that all start together. The edited notes stay selected, and the whole edit is one undo step.
 
 Default keys: none.
 
@@ -7636,6 +7677,26 @@ Arguments:
 | `to` | number | yes | The value the last note takes. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.randomize`
+
+**Randomize Note Values**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Moves one value of notes (`notes`, or the selected notes, or with none selected every note in the clip's span) at random, as the footer's Randomize does: each note takes a value drawn evenly from its value less `amount` to its value plus `amount`, held within the field's range and whole for the velocities. `field` is `velocity`, `release_velocity` or `chance`; `amount` is in the field's own units, 0 to 127 or 0 to 1 for `chance`. The same `seed` with the same notes gives the same values, each note keeping its own draw so a larger `amount` moves it further the same way; left out, each call draws afresh. An `amount` of 0 changes nothing. The edit is one undo step, and the notes stay selected.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to randomise: `velocity`, `release_velocity` or `chance`. |
+| `amount` | number | yes | How far from its value each note may move, in the field's own units: 0 to 127 for the velocities, 0 to 1 for `chance` (0.25 is 25 %). |
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes, or with none selected every note in the clip's span. |
+| `seed` | integer or null | no | Seeds the draw: the same seed with the same notes gives the same values. Left out, each call draws afresh. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
@@ -7661,7 +7722,7 @@ Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
 **Set Note Value**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
 
-Sets one value of notes (`notes`, or the selected notes) to `value`, as dragging a note's stem in the Clip View's lane does: `field` is `velocity` (whole numbers 1 to 127), `release_velocity` (whole numbers 1 to 127), `chance` (0 to 1), or `velocity_deviation` (whole numbers -127 to 127). Nothing changes if `value` is outside the field's range. The edited notes stay selected, and the whole drag is one undo step.
+Sets one value of notes (`notes`, or the selected notes) to `value`, or to each note's own entry of `values` (one for each note, in the order named), as typing a value or drawing across an expression lane does: `field` is `velocity` (whole numbers 1 to 127), `release_velocity` (whole numbers 1 to 127), `chance` (0 to 1), or `velocity_deviation` (whole numbers -127 to 127). Nothing changes if `value` is outside the field's range. A velocity deviation is held within the room each note's velocity leaves: at most 127 less its velocity and at least 1 less. The edited notes stay selected, and the whole drag is one undo step.
 
 Default keys: none.
 
@@ -7670,9 +7731,10 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to set. |
-| `value` | number | yes | The value, within the field's range. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+| `value` | number or null | no | The value, within the field's range, for every one of the notes. Give this or `values`. |
+| `values` | array or null | no | One value for each of the notes, in the order they're named, each within the field's range: what drawing across a lane gives. Give this or `value`. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
@@ -11672,7 +11734,7 @@ Result: [`ViewResult`](Command-reference-types#viewresult).
 
 **Note Editor Lane**. Permission: `read`. Contexts: `clip-view`, `note-editor`.
 
-Chooses which of a note's values the lane under the MIDI Note Editor shows and edits: `velocity` (the lane's default), `release_velocity`, `chance`, or `velocity_deviation`. Dragging a note's stem in the lane sets that value on that note, and dragging across several notes ramps it; the same edits are the `note.set_value` and `note.ramp_value` commands. Changes only the view, so it's no undo step and isn't saved with the set.
+Makes one of the MIDI Note Editor's expression lanes the active lane, whose controls the footer shows, and shows it: `velocity` (the default), `chance` or `release_velocity`; `velocity_deviation` is the Velocity lane, which shows it. Choosing a lane in the Lane Selector does the same. Changes only the view, so it's no undo step and isn't saved with the set.
 
 Default keys: none.
 
@@ -11681,6 +11743,26 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `lane` | [`NoteField`](Command-reference-types#notefield) | yes | Which value the lane shows. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `view.lanes`
+
+**Expression Lanes**. Permission: `read`. Contexts: `clip-view`, `note-editor`.
+
+Shows, hides and swaps the MIDI Note Editor's expression lanes (`velocity`, `chance`, `release_velocity`, always in that order from the top), and holds Randomize's amounts. With `lane`: `show` shows or hides it as the Lane Selector does (left out, it switches), `swap` hides it and shows in its place the first hidden lane after it, going round to the first (Swap Lane in the lane header's menu), and `amount` sets its Randomize amount, 0 to 127, or 0 to 100 (a percentage) for `chance`. `all` is the Show/Hide All Expression Editors switch: `false` hides every lane and `true` shows them again as they were. A new editor shows the Velocity lane alone, with every amount 0. Changes only the view, so it's no undo step and isn't saved with the set. The result is the Clip View's state, which lists the lanes shown.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `all` | boolean or null | no | The Show/Hide All Expression Editors switch: `false` hides every lane and `true` shows them again as they were; left out, nothing changes. |
+| `amount` | integer or null | no | With `lane`: set its Randomize amount, 0 to 127, or 0 to 100 (a percentage) for `chance`. |
+| `lane` | [`NoteField`](Command-reference-types#notefield) or null | no | The lane the other fields but `all` act on: `velocity`, `chance` or `release_velocity` (`velocity_deviation` is the Velocity lane). |
+| `show` | boolean or null | no | With `lane`: show it (`true`) or hide it (`false`); left out, the Lane Selector's choice, which switches it. Showing a lane makes it the active lane. |
+| `swap` | boolean or null | no | With `lane`: hide it and show in its place the first hidden lane after it, going round to the first (the lane header's Swap Lane). |
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 

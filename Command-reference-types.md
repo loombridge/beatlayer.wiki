@@ -4400,7 +4400,7 @@ What `clip.transients` returns.
 
 ### `ClipViewState`
 
-What the Clip View shows: which clip it is editing, the notes selected in it, its insert marker and time selection, the lane's setting, and the tab with the envelope it shows.
+What the Clip View shows: which clip it is editing, the notes selected in it, its insert marker and time selection, its expression lanes, and the tab with the envelope it shows.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -4410,7 +4410,10 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
 | `selected` | array of integer, at least 0 | yes | The selected notes, by their place in the clip's notes in order (by start, then pitch). |
 | `insert_marker` | [`Ticks`](#ticks) or null | yes | The insert marker, in ticks from the beginning of the clip's contents; `null` when there is none. |
 | `time_selection` | array or null | yes | The time selection's start and end, in ticks from the beginning of the clip's contents; `null` when there is none. |
-| `lane` | [`NoteField`](#notefield) | yes | Which value the lane under the note editor shows and edits. |
+| `lane` | [`NoteField`](#notefield) | yes | The active lane: `velocity`, `chance` or `release_velocity`, whose controls the footer shows. |
+| `lanes` | array of [`NoteField`](#notefield) | yes | The lanes shown under the note editor now, from the top: none while they are all hidden. |
+| `lanes_hidden` | boolean | yes | Whether the Show/Hide All Expression Editors switch has hidden every lane. |
+| `randomize` | [`RandomizeAmounts`](#randomizeamounts) | yes | The Randomize amounts of the three lanes. |
 | `folded` | boolean | yes | Whether the note editor shows only the rows that hold notes (Fold, F). |
 | `tab` | [`ClipTab`](#cliptab) | yes | The tab the Clip View shows. |
 | `envelope` | [`AutomationTarget`](#automationtarget) or null | yes | The parameter whose envelope the Envelopes tab shows; `null` when it shows none. |
@@ -4419,7 +4422,7 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
 
 ```json
 {
-  "description": "What the Clip View shows: which clip it is editing, the notes selected in it, its insert marker and time selection, the lane's setting, and the tab with the envelope it shows.",
+  "description": "What the Clip View shows: which clip it is editing, the notes selected in it, its insert marker and time selection, its expression lanes, and the tab with the envelope it shows.",
   "properties": {
     "clip": {
       "anyOf": [
@@ -4464,7 +4467,22 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
     },
     "lane": {
       "$ref": "#/$defs/NoteField",
-      "description": "Which value the lane under the note editor shows and edits."
+      "description": "The active lane: `velocity`, `chance` or `release_velocity`, whose controls the footer shows."
+    },
+    "lanes": {
+      "description": "The lanes shown under the note editor now, from the top: none while they are all hidden.",
+      "items": {
+        "$ref": "#/$defs/NoteField"
+      },
+      "type": "array"
+    },
+    "lanes_hidden": {
+      "description": "Whether the Show/Hide All Expression Editors switch has hidden every lane.",
+      "type": "boolean"
+    },
+    "randomize": {
+      "$ref": "#/$defs/RandomizeAmounts",
+      "description": "The Randomize amounts of the three lanes."
     },
     "selected": {
       "description": "The selected notes, by their place in the clip's notes in order (by start, then pitch).",
@@ -4509,6 +4527,9 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
     "insert_marker",
     "time_selection",
     "lane",
+    "lanes",
+    "lanes_hidden",
+    "randomize",
     "folded",
     "tab",
     "envelope"
@@ -17198,6 +17219,55 @@ Which views of a rack are shown: `macros` (the Macro Controls), `variations` (th
     "macros",
     "chain_list",
     "devices"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `RandomizeAmounts`
+
+The Randomize amount of each lane, which the footer's control holds (Spec: note-editing R13). A new editor has 0 for each.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `velocity` | integer from 0 to 255 | yes | The Velocity lane's, from 0 to 127. |
+| `chance` | integer from 0 to 255 | yes | The Chance lane's, a percentage from 0 to 100. |
+| `release_velocity` | integer from 0 to 255 | yes | The Release Velocity lane's, from 0 to 127. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The Randomize amount of each lane, which the footer's control holds (Spec: note-editing R13). A new editor has 0 for each.",
+  "properties": {
+    "chance": {
+      "description": "The Chance lane's, a percentage from 0 to 100.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "release_velocity": {
+      "description": "The Release Velocity lane's, from 0 to 127.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "velocity": {
+      "description": "The Velocity lane's, from 0 to 127.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "velocity",
+    "chance",
+    "release_velocity"
   ],
   "type": "object"
 }

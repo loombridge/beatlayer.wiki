@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-683 commands in 42 areas.
+687 commands in 42 areas.
 
 ## Permission classes
 
@@ -447,14 +447,17 @@ Each command has:
 | [`modulator.set_shape`](Command-reference-commands#modulatorset_shape) | Edit Shape | `edit` |  |  |
 | [`modulator.unmap`](Command-reference-commands#modulatorunmap) | Unmap Modulator | `edit` |  |  |
 | [`note.add`](Command-reference-commands#noteadd) | Add Note | `edit` |  |  |
+| [`note.adjust_value`](Command-reference-commands#noteadjust_value) | Adjust Note Values | `edit` |  |  |
 | [`note.copy`](Command-reference-commands#notecopy) | Copy Notes | `read` | `Cmd+C` | `Ctrl+C` |
 | [`note.cut`](Command-reference-commands#notecut) | Cut Notes | `destructive` | `Cmd+X` | `Ctrl+X` |
+| [`note.deactivate`](Command-reference-commands#notedeactivate) | Deactivate Note(s) | `edit` | `0` | `0` |
 | [`note.delete`](Command-reference-commands#notedelete) | Delete Notes | `destructive` | `Delete` | `Delete` |
 | [`note.duplicate`](Command-reference-commands#noteduplicate) | Duplicate Notes | `edit` | `Cmd+D` | `Ctrl+D` |
 | [`note.move`](Command-reference-commands#notemove) | Move Notes | `edit` |  |  |
 | [`note.paste`](Command-reference-commands#notepaste) | Paste Notes | `edit` | `Cmd+V` | `Ctrl+V` |
 | [`note.quantize`](Command-reference-commands#notequantize) | Quantize | `edit` | `Cmd+U` | `Ctrl+U` |
 | [`note.ramp_value`](Command-reference-commands#noteramp_value) | Ramp Note Values | `edit` |  |  |
+| [`note.randomize`](Command-reference-commands#noterandomize) | Randomize Note Values | `edit` |  |  |
 | [`note.resize`](Command-reference-commands#noteresize) | Resize Notes | `edit` |  |  |
 | [`note.set_value`](Command-reference-commands#noteset_value) | Set Note Value | `edit` |  |  |
 | [`pad.delete`](Command-reference-commands#paddelete) | Delete Pad | `destructive` |  |  |
@@ -695,6 +698,7 @@ Each command has:
 | [`view.fold_notes`](Command-reference-commands#viewfold_notes) | Fold to Notes | `read` | `F` | `F` |
 | [`view.full_screen`](Command-reference-commands#viewfull_screen) | Full Screen | `read` | `Ctrl+Cmd+F` | `F11` |
 | [`view.lane`](Command-reference-commands#viewlane) | Note Editor Lane | `read` |  |  |
+| [`view.lanes`](Command-reference-commands#viewlanes) | Expression Lanes | `read` |  |  |
 | [`view.set_plugin_list_only_missing`](Command-reference-commands#viewset_plugin_list_only_missing) | Show Only Missing Plug-Ins | `read` |  |  |
 | [`view.set_zoom`](Command-reference-commands#viewset_zoom) | Zoom | `edit` |  |  |
 | [`view.state`](Command-reference-commands#viewstate) | View State | `read` |  |  |
@@ -979,13 +983,16 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`modulator.set_shape`](Command-reference-commands#modulatorset_shape) | the query tool's `device` | `shape` |
 | [`modulator.unmap`](Command-reference-commands#modulatorunmap) | the query tool's `device` | `mappings` |
 | [`note.add`](Command-reference-commands#noteadd) | the query tool's `clip` | `data.midi.notes` |
+| [`note.adjust_value`](Command-reference-commands#noteadjust_value) | the query tool's `clip` | `data.midi.notes` |
 | [`note.cut`](Command-reference-commands#notecut) | the query tool's `clip` | `data.midi.notes` |
+| [`note.deactivate`](Command-reference-commands#notedeactivate) | the query tool's `clip` | `data.midi.notes` |
 | [`note.delete`](Command-reference-commands#notedelete) | the query tool's `clip` | `data.midi.notes` |
 | [`note.duplicate`](Command-reference-commands#noteduplicate) | the query tool's `clip` | `data.midi.notes` |
 | [`note.move`](Command-reference-commands#notemove) | the query tool's `clip` | `data.midi.notes` |
 | [`note.paste`](Command-reference-commands#notepaste) | the query tool's `clip` | `data.midi.notes` |
 | [`note.quantize`](Command-reference-commands#notequantize) | the query tool's `clip` | `data.midi.notes` |
 | [`note.ramp_value`](Command-reference-commands#noteramp_value) | the query tool's `clip` | `data.midi.notes` |
+| [`note.randomize`](Command-reference-commands#noterandomize) | the query tool's `clip` | `data.midi.notes` |
 | [`note.resize`](Command-reference-commands#noteresize) | the query tool's `clip` | `data.midi.notes` |
 | [`note.set_value`](Command-reference-commands#noteset_value) | the query tool's `clip` | `data.midi.notes` |
 | [`pad.delete`](Command-reference-commands#paddelete) | the query tool's `device` | `chains` |
