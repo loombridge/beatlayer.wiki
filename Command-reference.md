@@ -462,6 +462,7 @@ Each command has:
 | [`mixer.set_volume`](Command-reference-commands#mixerset_volume) | Set Track Volume | `edit` |  |  |
 | [`mixer.solo_exclusive`](Command-reference-commands#mixersolo_exclusive) | Solo Track Exclusively | `edit` |  |  |
 | [`mixer_view.crossfader`](Command-reference-commands#mixer_viewcrossfader) | Mixer Crossfader | `read` |  |  |
+| [`mixer_view.devices`](Command-reference-commands#mixer_viewdevices) | Mixer Devices | `read` |  |  |
 | [`mixer_view.focus`](Command-reference-commands#mixer_viewfocus) | Move Focus to Mixer | `read` | `Option+Shift+M` | `Alt+Shift+M` |
 | [`mixer_view.fold_chains`](Command-reference-commands#mixer_viewfold_chains) | Fold Rack Chains | `read` |  |  |
 | [`mixer_view.in_out`](Command-reference-commands#mixer_viewin_out) | Mixer In/Out | `read` | `Cmd+Option+I` | `Ctrl+Alt+I` |

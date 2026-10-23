@@ -5380,7 +5380,7 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 **Select Device**. Permission: `read`. Contexts: `device-view`.
 
-Selects a device, as clicking its title bar does, or none with `null`. The Device View's keys (Delete, Cmd-C, Cmd-D, Cmd-R) act on it. Selecting changes nothing in the set.
+Selects a device, as clicking its title bar does, or none with `null`. The Device View's keys (Delete, Cmd-C, Cmd-D, Cmd-R) act on it. A device that floats in its own window also brings that window to the front. Selecting changes nothing in the set.
 
 Default keys: none.
 
@@ -7751,6 +7751,22 @@ Arguments:
 
 Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
 
+#### `mixer_view.devices`
+
+**Mixer Devices**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the mixers' Devices section, as View > Mixer Controls > Devices does: between In/Out and Sends, each track's top-level devices in chain order, each with its activator and name. A click on a name selects the device and shows the Device View; a click on an activator switches the device. Hidden in a new install. Switches unless `shown` says which. Changes only the view; the devices and whether each is on are in the query tool's `track` devices, as `enabled`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean or null | no | Show it (true) or hide it (false); switches it if left out. |
+
+Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
+
 #### `mixer_view.focus`
 
 **Move Focus to Mixer**. Permission: `read`. Contexts: `arrangement`.
@@ -7913,7 +7929,7 @@ Result: [`MixerViewState`](Command-reference-types#mixerviewstate).
 
 **Mixer View State**. Permission: `read`. Contexts: `global`.
 
-Reports what the mixers show: whether the Session View's and the Arrangement View's mixers are shown and how far each is scrolled, and which sections (In/Out, Sends, the volume strips, the return tracks, the Performance Impact) show. The Performance Impact values are the engine's last, one entry per track: how many of the six segments are lit and the track's share of the set's processing time. Track values (volume, pan, the activator, Solo, Arm, routing, sends, the crossfader assignment) are in the set; read them with the query tool: a track with `detail: "full"` returns them as the set saves them. Changes nothing.
+Reports what the mixers show: whether the Session View's and the Arrangement View's mixers are shown and how far each is scrolled, and which sections (In/Out, Sends, the volume strips, the return tracks, the Performance Impact, the Devices) show. The Performance Impact values are the engine's last, one entry per track: how many of the six segments are lit and the track's share of the set's processing time. Track values (volume, pan, the activator, Solo, Arm, routing, sends, the crossfader assignment) are in the set; read them with the query tool: a track with `detail: "full"` returns them as the set saves them. Changes nothing.
 
 Default keys: none.
 
