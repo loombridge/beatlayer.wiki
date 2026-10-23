@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-780 commands in 46 areas.
+784 commands in 46 areas.
 
 ## Permission classes
 
@@ -69,6 +69,7 @@ Each command has:
 | [`arrangement.select_clips`](Command-reference-commands#arrangementselect_clips) | Select Clips | `read` | `Cmd+click`; `Cmd+click`; `Shift+click`; `Shift+click`; `Shift+click`, `Shift+drag` | `Ctrl+click`; `Ctrl+click`; `Shift+click`; `Shift+click`; `Shift+click`, `Shift+drag` |
 | [`arrangement.select_fade_handle`](Command-reference-commands#arrangementselect_fade_handle) | Select Fade Handle | `read` |  |  |
 | [`arrangement.select_loop`](Command-reference-commands#arrangementselect_loop) | Select Loop | `read` | `Cmd+Shift+L`; `Cmd+Shift+L` | `Ctrl+Shift+L`; `Ctrl+Shift+L` |
+| [`arrangement.select_take_lanes`](Command-reference-commands#arrangementselect_take_lanes) | Select Take Lanes | `read` |  |  |
 | [`arrangement.select_time`](Command-reference-commands#arrangementselect_time) | Select Time | `read` |  |  |
 | [`arrangement.select_tracks`](Command-reference-commands#arrangementselect_tracks) | Select Tracks | `read` |  |  |
 | [`arrangement.set_crossfade`](Command-reference-commands#arrangementset_crossfade) | Set Crossfade | `edit` |  |  |
@@ -79,6 +80,7 @@ Each command has:
 | [`arrangement.show_in_out`](Command-reference-commands#arrangementshow_in_out) | Arrangement Track Controls In/Out | `read` |  |  |
 | [`arrangement.show_range`](Command-reference-commands#arrangementshow_range) | Show Time Range | `read` |  |  |
 | [`arrangement.show_return_tracks`](Command-reference-commands#arrangementshow_return_tracks) | Arrangement Track Controls Return Tracks | `read` |  |  |
+| [`arrangement.show_take_lanes`](Command-reference-commands#arrangementshow_take_lanes) | Show Take Lanes | `read` | `Cmd+Option+U`; `Left` | `Ctrl+Alt+U`; `Left` |
 | [`arrangement.show_track`](Command-reference-commands#arrangementshow_track) | Show Track | `read` |  |  |
 | [`arrangement.show_volume`](Command-reference-commands#arrangementshow_volume) | Arrangement Track Controls Volume | `read` |  |  |
 | [`arrangement.snap_to_grid`](Command-reference-commands#arrangementsnap_to_grid) | Snap to Grid | `read` | `Cmd+4` | `Ctrl+4` |
@@ -219,6 +221,7 @@ Each command has:
 | [`clip.move`](Command-reference-commands#clipmove) | Move Clip | `edit` |  |  |
 | [`clip.move_by`](Command-reference-commands#clipmove_by) | Move Clips | `edit` |  |  |
 | [`clip.move_envelope_breakpoint`](Command-reference-commands#clipmove_envelope_breakpoint) | Move Envelope Breakpoint | `edit` |  |  |
+| [`clip.move_to_lane`](Command-reference-commands#clipmove_to_lane) | Move Clip to Lane | `edit` |  |  |
 | [`clip.move_to_slot`](Command-reference-commands#clipmove_to_slot) | Move Clip to Slot | `edit` |  |  |
 | [`clip.move_transient`](Command-reference-commands#clipmove_transient) | Move Transient | `edit` |  |  |
 | [`clip.move_warp_markers`](Command-reference-commands#clipmove_warp_markers) | Move Warp Markers | `edit` |  |  |
@@ -713,14 +716,15 @@ Each command has:
 | [`stems.open`](Command-reference-commands#stemsopen) | Separate Stems to New Audio Tracks | `read` |  |  |
 | [`stems.separate`](Command-reference-commands#stemsseparate) | Separate Stems | `edit` |  |  |
 | [`stems.status`](Command-reference-commands#stemsstatus) | Stem Separation Status | `read` |  |  |
+| [`take_lane.audition`](Command-reference-commands#take_laneaudition) | Audition Take Lane | `edit` | `T` | `T` |
 | [`take_lane.comp_sources`](Command-reference-commands#take_lanecomp_sources) | Comp Sources | `read` |  |  |
-| [`take_lane.copy_to_main_lane`](Command-reference-commands#take_lanecopy_to_main_lane) | Copy Selection to Main Lane | `edit` |  |  |
+| [`take_lane.copy_to_main_lane`](Command-reference-commands#take_lanecopy_to_main_lane) | Copy Selection to Main Lane | `edit` | `Enter` | `Enter` |
 | [`take_lane.create_clip`](Command-reference-commands#take_lanecreate_clip) | Create Clip on Take Lane | `edit` |  |  |
 | [`take_lane.delete`](Command-reference-commands#take_lanedelete) | Delete Take Lane(s) | `destructive` |  |  |
 | [`take_lane.delete_all`](Command-reference-commands#take_lanedelete_all) | Delete All Take Lanes | `destructive` |  |  |
 | [`take_lane.delete_unused`](Command-reference-commands#take_lanedelete_unused) | Delete All Unused Take Lanes | `destructive` |  |  |
-| [`take_lane.duplicate`](Command-reference-commands#take_laneduplicate) | Duplicate Take Lane(s) | `edit` |  |  |
-| [`take_lane.insert`](Command-reference-commands#take_laneinsert) | Insert Take Lane | `edit` |  |  |
+| [`take_lane.duplicate`](Command-reference-commands#take_laneduplicate) | Duplicate Take Lane(s) | `edit` | `Cmd+D` | `Ctrl+D` |
+| [`take_lane.insert`](Command-reference-commands#take_laneinsert) | Insert Take Lane | `edit` | `Shift+Option+T` | `Shift+Alt+T` |
 | [`take_lane.move`](Command-reference-commands#take_lanemove) | Move Take Lane(s) | `edit` |  |  |
 | [`take_lane.move_comp_edge`](Command-reference-commands#take_lanemove_comp_edge) | Move Comp Edge | `edit` |  |  |
 | [`take_lane.rename`](Command-reference-commands#take_lanerename) | Rename Take Lane | `edit` |  |  |
@@ -911,6 +915,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.move`](Command-reference-commands#clipmove) | the query tool's `clip` | `start` |
 | [`clip.move_by`](Command-reference-commands#clipmove_by) | the query tool's `clip` | `start` |
 | [`clip.move_envelope_breakpoint`](Command-reference-commands#clipmove_envelope_breakpoint) | the query tool's `clip` | `envelopes` |
+| [`clip.move_to_lane`](Command-reference-commands#clipmove_to_lane) | the query tool's `clip` | `start` |
 | [`clip.move_to_slot`](Command-reference-commands#clipmove_to_slot) | the query tool's `track` | `slots` |
 | [`clip.move_transient`](Command-reference-commands#clipmove_transient) | `clip.transients` | `transients` |
 | [`clip.move_warp_markers`](Command-reference-commands#clipmove_warp_markers) | the query tool's `clip` | `data.audio.warp_markers` |
@@ -1248,6 +1253,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`stems.cancel`](Command-reference-commands#stemscancel) | `stems.status` | `separation` |
 | [`stems.install`](Command-reference-commands#stemsinstall) | `stems.status` | `install` |
 | [`stems.separate`](Command-reference-commands#stemsseparate) | the query tool's `song` | `tracks` |
+| [`take_lane.audition`](Command-reference-commands#take_laneaudition) | the query tool's `track` | `take_lanes` |
 | [`take_lane.copy_to_main_lane`](Command-reference-commands#take_lanecopy_to_main_lane) | the query tool's `track` | `clips` |
 | [`take_lane.create_clip`](Command-reference-commands#take_lanecreate_clip) | the query tool's `track` | `take_lanes` |
 | [`take_lane.delete`](Command-reference-commands#take_lanedelete) | the query tool's `track` | `take_lanes` |
