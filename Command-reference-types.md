@@ -452,7 +452,9 @@ What the Arrangement View shows: every view command returns it.
 | `show_volume` | boolean | yes | Whether the track headers show their volume, pan, and sends. |
 | `show_return_tracks` | boolean | yes | Whether the return tracks' rows show in the lanes. |
 | `automation_lanes` | array of [`AutomationLane`](#automationlane) | no | The parameter each track's automation lane shows, for the tracks whose lane isn't showing the default (their volume): the choosers' choice. `target` `null` means the lane draws no envelope. |
+| `selected_breakpoint` | [`SelectedBreakpoint`](#selectedbreakpoint) or null | no | The breakpoint selected in that lane (WP-6.26), if any: `automation.select_breakpoint` sets it. |
 | `selected_fade` | [`FadeHandleState`](#fadehandlestate) or null | no | The selected fade handle (WP-6.51), if any: Delete deletes its fade. |
+| `selected_lane` | [`Lane`](#lane) or null | no | The automation lane that has the keyboard (WP-6.26): the one the last click, or Up and Down, selected, while Automation Mode is on. The keys of the automation editing spec's R20 to R26 act on its envelope. |
 | `time_selection_lanes` | array of [`Lane`](#lane) | no | The lanes the time selection covers: each a track's own lane or its automation lane (the automation editing spec, R1). Empty when the selection names no lane. |
 
 <details><summary>JSON Schema</summary>
@@ -516,6 +518,17 @@ What the Arrangement View shows: every view command returns it.
       "format": "double",
       "type": "number"
     },
+    "selected_breakpoint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SelectedBreakpoint"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The breakpoint selected in that lane (WP-6.26), if any: `automation.select_breakpoint` sets it."
+    },
     "selected_clips": {
       "default": [],
       "description": "The selected clips (WP-1.8b), in the order they were selected. The editing commands act on these when there are any, and on the time selection otherwise.",
@@ -534,6 +547,17 @@ What the Arrangement View shows: every view command returns it.
         }
       ],
       "description": "The selected fade handle (WP-6.51), if any: Delete deletes its fade."
+    },
+    "selected_lane": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Lane"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The automation lane that has the keyboard (WP-6.26): the one the last click, or Up and Down, selected, while Automation Mode is on. The keys of the automation editing spec's R20 to R26 act on its envelope."
     },
     "selected_locators": {
       "default": [],
@@ -628,6 +652,49 @@ What the Arrangement View shows: every view command returns it.
     "show_return_tracks"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `ArrowKey`
+
+A direction a key points.
+
+One of:
+
+- `"left"`: Earlier in time.
+- `"right"`: Later in time.
+- `"up"`: A higher value.
+- `"down"`: A lower value.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A direction a key points.",
+  "oneOf": [
+    {
+      "const": "left",
+      "description": "Earlier in time.",
+      "type": "string"
+    },
+    {
+      "const": "right",
+      "description": "Later in time.",
+      "type": "string"
+    },
+    {
+      "const": "up",
+      "description": "A higher value.",
+      "type": "string"
+    },
+    {
+      "const": "down",
+      "description": "A lower value.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
@@ -4685,6 +4752,8 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
 | `tab` | [`ClipTab`](#cliptab) | yes | The tab the Clip View shows. |
 | `preview` | boolean | yes | Whether the Preview switch is on (Spec: step-recording R1): one switch for every MIDI clip's editor, kept between launches. |
 | `envelope` | [`AutomationTarget`](#automationtarget) or null | yes | The parameter whose envelope the Envelopes tab shows; `null` when it shows none. |
+| `envelope_breakpoint` | [`Ticks`](#ticks) or null | no | The breakpoint selected in the Envelope Editor (WP-6.26), if any: `clip.select_envelope_breakpoint` sets it. |
+| `envelope_marker` | [`Ticks`](#ticks) or null | no | The Envelope Editor's insert marker, in ticks from the beginning of the clip's contents (WP-6.26), which Left and Right move along the envelope; `null` until it has been moved. |
 
 <details><summary>JSON Schema</summary>
 
@@ -4731,6 +4800,28 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
         }
       ],
       "description": "The parameter whose envelope the Envelopes tab shows; `null` when it shows none."
+    },
+    "envelope_breakpoint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ticks"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The breakpoint selected in the Envelope Editor (WP-6.26), if any: `clip.select_envelope_breakpoint` sets it."
+    },
+    "envelope_marker": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ticks"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The Envelope Editor's insert marker, in ticks from the beginning of the clip's contents (WP-6.26), which Left and Right move along the envelope; `null` until it has been moved."
     },
     "focus_mode": {
       "description": "Whether Focus Mode is on (Spec: multi-clip-editing R13).",
@@ -8390,6 +8481,90 @@ What `automation.copy` put on the clipboard.
     "length"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `EnvelopeKeyState`
+
+What the envelope keys' commands report: the envelope they acted on, the insert marker, the selected breakpoint, and the envelope's value at the marker as its parameter reads.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `envelope` | [`EnvelopeKeys`](#envelopekeys) | yes | The envelope that has the keyboard. |
+| `marker` | [`Ticks`](#ticks) | yes | The insert marker, in ticks (from the beginning of the clip's contents in the Envelope Editor). |
+| `selected` | [`Ticks`](#ticks) or null | yes | The selected breakpoint's position, or `null` when none is selected. |
+| `value` | string | yes | The envelope's value at the insert marker, in the parameter's own units as its control shows it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the envelope keys' commands report: the envelope they acted on, the insert marker, the selected breakpoint, and the envelope's value at the marker as its parameter reads.",
+  "properties": {
+    "envelope": {
+      "$ref": "#/$defs/EnvelopeKeys",
+      "description": "The envelope that has the keyboard."
+    },
+    "marker": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The insert marker, in ticks (from the beginning of the clip's contents in the Envelope Editor)."
+    },
+    "selected": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ticks"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The selected breakpoint's position, or `null` when none is selected."
+    },
+    "value": {
+      "description": "The envelope's value at the insert marker, in the parameter's own units as its control shows it.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "envelope",
+    "marker",
+    "selected",
+    "value"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `EnvelopeKeys`
+
+Which envelope has the keyboard.
+
+One of:
+
+- `"lane"`: An automation lane in the Arrangement.
+- `"clip"`: The Clip View's Envelope Editor.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Which envelope has the keyboard.",
+  "oneOf": [
+    {
+      "const": "lane",
+      "description": "An automation lane in the Arrangement.",
+      "type": "string"
+    },
+    {
+      "const": "clip",
+      "description": "The Clip View's Envelope Editor.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
@@ -14163,6 +14338,37 @@ One slot's mapping as its panel names it.
     "label"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `MarkerStep`
+
+How far `envelope.move_marker` moves the insert marker.
+
+One of:
+
+- `"grid"`: One grid step.
+- `"breakpoint"`: To the previous or next breakpoint.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "How far `envelope.move_marker` moves the insert marker.",
+  "oneOf": [
+    {
+      "const": "grid",
+      "description": "One grid step.",
+      "type": "string"
+    },
+    {
+      "const": "breakpoint",
+      "description": "To the previous or next breakpoint.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
@@ -21003,6 +21209,46 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `SelectedBreakpoint`
+
+The breakpoint selected in an automation lane, with the edit it opens (the automation editing spec, R22, R23).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](#trackid) | yes | The track. |
+| `target` | [`AutomationTarget`](#automationtarget) | yes | The parameter the lane shows. |
+| `at` | [`Ticks`](#ticks) | yes | The breakpoint's position. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The breakpoint selected in an automation lane, with the edit it opens (the automation editing spec, R22, R23).",
+  "properties": {
+    "at": {
+      "$ref": "#/$defs/Ticks",
+      "description": "The breakpoint's position."
+    },
+    "target": {
+      "$ref": "#/$defs/AutomationTarget",
+      "description": "The parameter the lane shows."
+    },
+    "track": {
+      "$ref": "#/$defs/TrackId",
+      "description": "The track."
+    }
+  },
+  "required": [
+    "track",
+    "target",
+    "at"
+  ],
+  "type": "object"
 }
 ```
 

@@ -820,7 +820,7 @@ Result: [`ArrangementState`](#arrangementstate).
 
 **Select Tracks**. Permission: `read`. Contexts: `arrangement`.
 
-Selects tracks in the Arrangement, replacing the selection or, with `add`, adding to it; with `title_bars`, their title bars, as clicking a title bar does, so the fold and grouped-track keys apply. Changes only the view.
+Selects tracks in the Arrangement, replacing the selection or, with `add`, adding to it; with `title_bars`, their title bars, as clicking a title bar does, so the fold and grouped-track keys apply; with `automation_lane` and one track, its automation lane, as Up and Down select it while Automation Mode is on, and the lane gets the keyboard. Changes only the view.
 
 Default keys: none.
 
@@ -830,6 +830,7 @@ Arguments:
 |---|---|---|---|
 | `tracks` | array of [`TrackId`](Command-reference-types#trackid) | yes | The tracks to select. Empty clears the track selection. |
 | `add` | boolean | no | Add them to the tracks already selected instead of replacing them. |
+| `automation_lane` | boolean | no | Select the track's automation lane, as Up and Down do through the lanes while Automation Mode is on (the automation editing spec, R20): the lane gets the keyboard. One track only. |
 | `title_bars` | boolean | no | Select their title bars, so the track-header shortcuts (fold, show and hide grouped tracks) apply, as clicking a title bar does. |
 
 Result: [`ArrangementState`](#arrangementstate).
@@ -877,7 +878,7 @@ Result: [`ArrangementState`](#arrangementstate).
 
 **Set Insert Marker**. Permission: `read`. Contexts: `arrangement`.
 
-Places the Arrangement's insert marker at `at` and, with `track`, selects that track, as clicking in a track's lane does; a click also snaps to the grid when Snap to Grid is on, and resumes Follow. Clears the time selection. Not an undo step; changes only the view.
+Places the Arrangement's insert marker at `at` and, with `track`, selects that track, as clicking in a track's lane does; a click also snaps to the grid when Snap to Grid is on, and resumes Follow. Clears the time selection. With `automation_lane`, the track's automation lane is selected too, as clicking its background does, and gets the keyboard. Not an undo step; changes only the view.
 
 Default keys: none.
 
@@ -886,6 +887,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where to put it. It isn't snapped: snap first if you want the grid. |
+| `automation_lane` | boolean | no | Select the track's automation lane too, as clicking the lane's background does (the automation editing spec, R1): the lane gets the keyboard. |
 | `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track to select with it, as clicking a track's lane does. Left out, the selected tracks stay selected. |
 
 Result: [`ArrangementState`](#arrangementstate).
@@ -1697,6 +1699,24 @@ Arguments:
 | `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `automation.select_breakpoint`
+
+**Select Automation Breakpoint**. Permission: `read`. Contexts: `arrangement`, `envelope`.
+
+Selects a breakpoint in a track's automation lane, as Enter or Option-click does: the lane gets the keyboard, the insert marker moves to the breakpoint, and an edit begins that ends when the selection is cleared with `at` `null` (keeping the changes) or the focus leaves; every change in between is one undo step. `at` may be a position where no breakpoint is yet, for `automation.set_breakpoint` to make one there as part of the same edit. `arrangement.state` reports the selection. Changes nothing in the set itself.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track whose automation lane holds the breakpoint. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter the lane shows. |
+| `at` | [`Ticks`](Command-reference-types#ticks) or null | no | The position of the breakpoint to select, or `null` to keep the edit and select none. |
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
 
 #### `automation.select_segment`
 
@@ -3397,6 +3417,24 @@ Arguments:
 | `factor` | number | yes | What to multiply by: 2 for ×2, 0.5 for ÷2. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.select_envelope_breakpoint`
+
+**Select Envelope Breakpoint**. Permission: `read`. Contexts: `clip-view`, `envelope`.
+
+Selects a breakpoint of a clip's envelope in the Clip View's Envelope Editor, as `automation.select_breakpoint` does in an automation lane: the insert marker moves to it, and an edit begins that ends when the selection is cleared with `at` `null` or the focus leaves; every change in between is one undo step. `clip_view.state` reports the selection. Changes nothing in the set itself.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip whose envelope holds the breakpoint. |
+| `target` | [`AutomationTarget`](Command-reference-types#automationtarget) | yes | The parameter of the clip's track the envelope modulates. |
+| `at` | [`Ticks`](Command-reference-types#ticks) or null | no | The position of the breakpoint to select, in ticks from the beginning of the clip's contents, or `null` to keep the edit and select none. |
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
 
 #### `clip.set_1_1_1_here`
 
@@ -6080,6 +6118,142 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `envelope`
+
+#### `envelope.cancel`
+
+**Envelope Cancel**. Permission: `edit`. Contexts: `envelope`.
+
+Drops the edit of the selected breakpoint of the envelope that has the keyboard: it goes back to how it was when it was selected, a breakpoint `envelope.enter` made is removed, and nothing is selected. No undo step is recorded.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-A11Y-024 | `Esc` | `Esc` | `envelope` | Cancel the breakpoint edit and deselect | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
+
+#### `envelope.delete`
+
+**Delete Shown Envelope**. Permission: `destructive`. Contexts: `envelope`.
+
+Deletes the automation of the parameter the selected automation lane shows, as `automation.delete` does, or clears the envelope the Envelope Editor shows, as `clip.delete_envelope` does. One undo step. Because it removes the person's work, an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ENV-005 | `Cmd+Delete` | `Ctrl+Delete` | `envelope` | Delete the selected envelope | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
+
+#### `envelope.delete_breakpoint`
+
+**Delete Envelope Breakpoint**. Permission: `destructive`. Contexts: `envelope`.
+
+Deletes the selected breakpoint of the envelope that has the keyboard, or with none selected the one at the insert marker, if there is one. One undo step. Because it removes the person's work, an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-A11Y-025 | `Delete` | `Delete` | `envelope` | Delete the selected breakpoint | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
+
+#### `envelope.enter`
+
+**Envelope Enter**. Permission: `edit`. Contexts: `envelope`.
+
+With no breakpoint selected, selects the breakpoint at the insert marker of the envelope that has the keyboard, or makes one there at the envelope's value at that point (the parameter's value when there is no envelope) and selects it. With one selected, keeps the changes made since it was selected and deselects it. All of it is one undo step.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-A11Y-019 | `Enter` | `Enter` | `envelope` | Create or select a breakpoint at the insert marker, or confirm an edit | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
+
+#### `envelope.move_marker`
+
+**Move Insert Marker Along Envelope**. Permission: `read`. Contexts: `arrangement`, `clip-view`, `envelope`.
+
+Moves the insert marker along the envelope that has the keyboard, one grid step to the `left` or `right` with `by` `grid`, or to the previous or next breakpoint with `by` `breakpoint`; it stays at the end if there is none further. The result says the envelope's value at the marker. Does nothing while a breakpoint is selected: `envelope.move_selected` moves that. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `direction` | [`ArrowKey`](Command-reference-types#arrowkey) | yes | `left` for earlier, `right` for later. |
+| `by` | [`MarkerStep`](Command-reference-types#markerstep) | yes | `grid` for one grid step, or `breakpoint` for the previous or next breakpoint. |
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
+
+#### `envelope.move_selected`
+
+**Move Selected Breakpoint**. Permission: `edit`. Contexts: `arrangement`, `clip-view`, `envelope`.
+
+Moves the selected breakpoint of the envelope that has the keyboard: `left` and `right` one grid step in time, not past its neighbours, and `up` and `down` by one step of the parameter's control (1% of its travel, or one step of a stepped value), within its range. The insert marker goes with it. It is part of the edit that began when the breakpoint was selected.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `direction` | [`ArrowKey`](Command-reference-types#arrowkey) | yes | `left` and `right` move it one grid step in time, `up` and `down` change its value by the step its parameter's control takes for an arrow key. |
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
+
+#### `envelope.select_adjacent`
+
+**Select Adjacent Breakpoint**. Permission: `read`. Contexts: `envelope`.
+
+While a breakpoint of the envelope that has the keyboard is selected, selects the next one (the previous one with `reverse`) and moves the insert marker to it; it stays on the last or first. Part of the edit that began when the first breakpoint was selected. Does nothing with none selected.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-A11Y-022 | `Tab`, `Shift+Tab` | `Tab`, `Shift+Tab` | `envelope` | Select the next or previous breakpoint | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `reverse` | boolean | no | Select the previous breakpoint instead of the next. |
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
+
+#### `envelope.set_value`
+
+**Set Breakpoint Value**. Permission: `edit`. Contexts: `arrangement`, `clip-view`, `envelope`.
+
+Types a value for the selected breakpoint of the envelope that has the keyboard, as its parameter's control reads it (`-6 dB`, `25L`, `50%`); the other selected breakpoints of a lane move by the same share of the travel. With `at`, makes a new breakpoint there with the value instead. A value the parameter doesn't read is refused. Part of the edit that began when the breakpoint was selected, or one undo step on its own.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `text` | string | yes | The value, as the parameter's control shows it: `-6` or `-6 dB` for a volume, `25L` for a pan, `50%` for a clip envelope. |
+| `at` | [`Ticks`](Command-reference-types#ticks) or null | no | Where to make a new breakpoint with the value. Left out, the value goes to the selected breakpoint. |
+
+Result: [`EnvelopeKeyState`](Command-reference-types#envelopekeystate).
 
 ### Area `export`
 

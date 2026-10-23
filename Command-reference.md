@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-750 commands in 45 areas.
+760 commands in 46 areas.
 
 ## Permission classes
 
@@ -122,6 +122,7 @@ Each command has:
 | [`automation.paste`](Command-reference-commands#automationpaste) | Paste Automation | `edit` |  |  |
 | [`automation.re_enable`](Command-reference-commands#automationre_enable) | Re-Enable Automation | `edit` |  |  |
 | [`automation.re_enable_for`](Command-reference-commands#automationre_enable_for) | Re-Enable Automation for a Parameter | `edit` |  |  |
+| [`automation.select_breakpoint`](Command-reference-commands#automationselect_breakpoint) | Select Automation Breakpoint | `read` |  |  |
 | [`automation.select_segment`](Command-reference-commands#automationselect_segment) | Select Automation Segment | `read` |  |  |
 | [`automation.set_breakpoint`](Command-reference-commands#automationset_breakpoint) | Set Automation Breakpoint | `edit` |  |  |
 | [`automation.set_curve`](Command-reference-commands#automationset_curve) | Curve Automation Segment | `edit` |  |  |
@@ -217,6 +218,7 @@ Each command has:
 | [`clip.save_default`](Command-reference-commands#clipsave_default) | Save Default Clip | `external` |  |  |
 | [`clip.save_file`](Command-reference-commands#clipsave_file) | Save Clip as File | `external` |  |  |
 | [`clip.scale_tempo`](Command-reference-commands#clipscale_tempo) | Scale Clip Tempo | `edit` |  |  |
+| [`clip.select_envelope_breakpoint`](Command-reference-commands#clipselect_envelope_breakpoint) | Select Envelope Breakpoint | `read` |  |  |
 | [`clip.set_1_1_1_here`](Command-reference-commands#clipset_1_1_1_here) | Set 1.1.1 Here | `edit` |  |  |
 | [`clip.set_data`](Command-reference-commands#clipset_data) | Replace Clip Contents | `edit` |  |  |
 | [`clip.set_envelope_breakpoint`](Command-reference-commands#clipset_envelope_breakpoint) | Add Envelope Breakpoint | `edit` |  |  |
@@ -364,6 +366,14 @@ Each command has:
 | [`edit.go_to_step`](Command-reference-commands#editgo_to_step) | Go to Step | `edit` |  |  |
 | [`edit.redo`](Command-reference-commands#editredo) | Redo | `edit` | `Cmd+Shift+Z` | `Ctrl+Y` |
 | [`edit.undo`](Command-reference-commands#editundo) | Undo | `edit` | `Cmd+Z` | `Ctrl+Z` |
+| [`envelope.cancel`](Command-reference-commands#envelopecancel) | Envelope Cancel | `edit` | `Esc` | `Esc` |
+| [`envelope.delete`](Command-reference-commands#envelopedelete) | Delete Shown Envelope | `destructive` | `Cmd+Delete` | `Ctrl+Delete` |
+| [`envelope.delete_breakpoint`](Command-reference-commands#envelopedelete_breakpoint) | Delete Envelope Breakpoint | `destructive` | `Delete` | `Delete` |
+| [`envelope.enter`](Command-reference-commands#envelopeenter) | Envelope Enter | `edit` | `Enter` | `Enter` |
+| [`envelope.move_marker`](Command-reference-commands#envelopemove_marker) | Move Insert Marker Along Envelope | `read` |  |  |
+| [`envelope.move_selected`](Command-reference-commands#envelopemove_selected) | Move Selected Breakpoint | `edit` |  |  |
+| [`envelope.select_adjacent`](Command-reference-commands#envelopeselect_adjacent) | Select Adjacent Breakpoint | `read` | `Tab`, `Shift+Tab` | `Tab`, `Shift+Tab` |
+| [`envelope.set_value`](Command-reference-commands#envelopeset_value) | Set Breakpoint Value | `edit` |  |  |
 | [`export.audio`](Command-reference-commands#exportaudio) | Export Audio | `external` |  |  |
 | [`export.cancel`](Command-reference-commands#exportcancel) | Cancel Export | `read` |  |  |
 | [`export.close_dialog`](Command-reference-commands#exportclose_dialog) | Close Export Dialog | `read` |  |  |
@@ -1006,6 +1016,12 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`edit.go_to_step`](Command-reference-commands#editgo_to_step) | the query tool's `song` | `undo.current` |
 | [`edit.redo`](Command-reference-commands#editredo) | the query tool's `song` | `undo.next_redo` |
 | [`edit.undo`](Command-reference-commands#editundo) | the query tool's `song` | `undo.next_undo` |
+| [`envelope.cancel`](Command-reference-commands#envelopecancel) | the query tool's `track` | `automation` |
+| [`envelope.delete`](Command-reference-commands#envelopedelete) | the query tool's `track` | `automation` |
+| [`envelope.delete_breakpoint`](Command-reference-commands#envelopedelete_breakpoint) | the query tool's `track` | `automation` |
+| [`envelope.enter`](Command-reference-commands#envelopeenter) | the query tool's `track` | `automation` |
+| [`envelope.move_selected`](Command-reference-commands#envelopemove_selected) | the query tool's `track` | `automation` |
+| [`envelope.set_value`](Command-reference-commands#envelopeset_value) | the query tool's `track` | `automation` |
 | [`export.realtime.auto_restart`](Command-reference-commands#exportrealtimeauto_restart) | `export.realtime.status` | `auto_restart` |
 | [`export.realtime.cancel`](Command-reference-commands#exportrealtimecancel) | `export.realtime.status` | `phase` |
 | [`export.realtime.restart`](Command-reference-commands#exportrealtimerestart) | `export.realtime.status` | `phase` |
