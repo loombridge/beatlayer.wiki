@@ -1810,6 +1810,18 @@ Arguments:
 
 Result: [`BrowserState`](#browserstate).
 
+#### `browser.add_label`
+
+**Add Label**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Keeps what the browser shows as a saved label, as the Results bar's Add Label button does: the label it was made under, the search words and the selected tags. It goes at the end of the Library section, named after its words and tags, with its name open for editing (`browser.state`'s `renaming_label`); `browser.rename_label` finishes it. Choosing it lists what those words and tags find under that label now. Refused when there are no search words and no selected tags. Kept in the browser's database.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`BrowserState`](#browserstate).
+
 #### `browser.add_tag`
 
 **Add Browser Tag**. Permission: `edit`. Contexts: `global`, `browser`.
@@ -1863,11 +1875,27 @@ Arguments:
 
 Result: [`AddResult`](Command-reference-types#addresult).
 
-#### `browser.delete_tag`
+#### `browser.back`
 
-**Delete Browser Tag**. Permission: `destructive`. Contexts: `global`, `browser`.
+**Browser History Back**. Permission: `external`. Contexts: `global`, `browser`.
 
-Deletes a tag or a group in the browser: `tag` for a tag, by its full name (`Format|CLAP`) or its own name, `group` for a group, by its name. Deleting a group deletes its tags. Beatlayer's own tags and groups can't be deleted. A deleted tag is gone from every item that carried it, and undo can't bring it back.
+Goes back one step in the browser's history, as Browse Back and Cmd-[ (Ctrl-[) do, showing that step's label, search words, selected tags, open folders and selection. A step is taken when the label changes, when the selected tags change, and when a search starts or its words change (changes in a row make one step); the history holds 100 steps and isn't kept between launches. Refused at the first step (`browser.state`'s `can_back`).
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BRW-011 | `Cmd+LeftBracket` | `Ctrl+LeftBracket` | `browser` | Go back in the browser's history | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.clear_filters`
+
+**Clear Browser Filters**. Permission: `external`. Contexts: `global`, `browser`, `browser-search`.
+
+Clears the selected filter tags and the search words (`words` and `tags`, both true if left out), as the Results bar's Clear button and Esc in the search field do. Changes nothing, but lists files outside the project.
 
 Default keys: none.
 
@@ -1875,10 +1903,45 @@ Arguments:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
+| `tags` | boolean or null | no | Clear the selected tags. Left out, true. |
+| `words` | boolean or null | no | Clear the search words. Left out, true. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.delete_tag`
+
+**Delete Browser Tag**. Permission: `destructive`. Contexts: `global`, `browser`.
+
+Deletes a tag or a group in the browser: `tag` for a tag, by its full name (`Format|CLAP`) or its own name, `group` for a group, by its name. Deleting a group deletes its tags. Beatlayer's own tags and groups can't be deleted. A deleted tag is gone from every item that carried it, and undo can't bring it back. When saved labels use the tag (or the group's tags) the command is refused, naming them, unless `confirm` is true; the labels then leave it out.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `confirm` | boolean | no | Delete although saved labels use the tag or the group's tags: they then leave it out. Otherwise the command is refused, naming them (spec: browser-tags R8). |
 | `group` | string or null | no | The group to delete, by its name. |
 | `tag` | string or null | no | The tag to delete, by its full name or its own name. |
 
 Result: [`TagsState`](Command-reference-types#tagsstate).
+
+#### `browser.filter`
+
+**Filter Browser**. Permission: `external`. Contexts: `global`, `browser`.
+
+Selects filter tags, as clicking tag buttons in the Filter View does. Without `add`, each tag in `tags` becomes the only one selected in its group (a tag that is already the only one is cleared). With `add`, each tag is added to its group's selection, or taken out if it is in it already. The list then holds the items under the label that carry, for each group with a selection, at least one of its selected tags, and match every search word. Selected tags stay when another Library label is chosen. Changes nothing, but lists files outside the project.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tags` | array of string | yes | The tags, by their full names or their own names. |
+| `add` | boolean | no | Add the tags to their groups' selections, or take a selected one out, as Cmd-click (Ctrl-click) does. Otherwise each tag is the only one selected in its group, and a tag that is already the only one is cleared. |
+
+Result: [`BrowserState`](#browserstate).
 
 #### `browser.focus_search`
 
@@ -1896,6 +1959,22 @@ Arguments: none (send `{}`).
 
 Result: nothing (`null`).
 
+#### `browser.forward`
+
+**Browser History Forward**. Permission: `external`. Contexts: `global`, `browser`.
+
+Goes forward one step in the browser's history, as Browse Forward and Cmd-] (Ctrl-]) do. Refused at the last step (`browser.state`'s `can_forward`).
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BRW-012 | `Cmd+RightBracket` | `Ctrl+RightBracket` | `browser` | Go forward in the browser's history | runs it |
+
+Arguments: none (send `{}`).
+
+Result: [`BrowserState`](#browserstate).
+
 #### `browser.load_selected`
 
 **Load Selected Item**. Permission: `external`. Contexts: `browser`.
@@ -1911,6 +1990,23 @@ Default keys:
 Arguments: none (send `{}`).
 
 Result: [`AddResult`](Command-reference-types#addresult).
+
+#### `browser.move_label`
+
+**Move Label**. Permission: `edit`. Contexts: `global`, `browser`, `browser-sidebar`.
+
+Moves a Library label or a saved label to `position` within the Library section, as dragging it does; All stays first, so 1 is the earliest place another label can take. Kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `label` | [`Label`](Command-reference-types#label) | yes | The Library label or saved label to move. |
+| `position` | integer, at least 0 | yes | Where it goes in the Library section: 0 is the first place, which All keeps, so 1 is the first place anything else can take. |
+
+Result: [`BrowserState`](#browserstate).
 
 #### `browser.move_tag`
 
@@ -1996,6 +2092,22 @@ Arguments:
 
 Result: [`BrowserState`](#browserstate).
 
+#### `browser.remove_label`
+
+**Remove Label**. Permission: `destructive`. Contexts: `global`, `browser`, `browser-sidebar`.
+
+Deletes a saved label, as Remove in its context menu does. Nothing else is deleted: not the files, the tags or the search words it kept. It can't be brought back.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `label` | [`Label`](Command-reference-types#label) | yes | The saved label to delete. |
+
+Result: [`BrowserState`](#browserstate).
+
 #### `browser.rename_file`
 
 **Rename Browser File**. Permission: `external`. Contexts: `browser`.
@@ -2010,6 +2122,27 @@ Arguments:
 |---|---|---|---|
 | `name` | string or null | no | The new name, without the extension. Left out (or `null`), the name is kept and editing ends, as Esc does. |
 | `path` | string or null | no | The file to rename. Left out, the file whose name is open for editing. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.rename_label`
+
+**Rename Label**. Permission: `edit`. Contexts: `browser-sidebar`.
+
+Renames a saved label or a Library label, as Rename (Cmd-R) in its context menu does (`label`, or the chosen label). With `name`, the label has that name (empty gives a Library label its own name back). Without it, the name opens for editing, or, if it is open already, editing ends and the name is kept. A place's label (the User Library, Current Project, an added folder) takes its folder's name and isn't renamed. Kept for the next start.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-EDIT-008 | `Cmd+R` | `Ctrl+R` | `global` | Rename the selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `label` | [`Label`](Command-reference-types#label) or null | no | The label to rename. Left out, the chosen label. |
+| `name` | string or null | no | The new name; empty gives a Library label its own name back. Left out, the label's name opens for editing, or, if it's open already, editing ends and the name is kept. |
 
 Result: [`BrowserState`](#browserstate).
 
@@ -2030,6 +2163,18 @@ Arguments:
 | `tag` | string or null | no | The tag to rename, by its full name or its own name. |
 
 Result: [`TagsState`](Command-reference-types#tagsstate).
+
+#### `browser.reset_label_order`
+
+**Reset Label Order**. Permission: `edit`. Contexts: `global`, `browser`, `browser-sidebar`.
+
+Puts the Library labels back in their first order, the saved labels after them, as Reset Label Order in the Library heading's context menu does. Hidden labels stay hidden.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`BrowserState`](#browserstate).
 
 #### `browser.reset_tag_order`
 
@@ -2091,6 +2236,99 @@ Arguments:
 |---|---|---|---|
 | `paths` | array of string | yes | The items to select, by path, as rows of the content pane give them. Empty clears the selection. |
 | `add` | boolean | no | Add them to the selection instead of replacing it. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.set_columns`
+
+**Set Browser Columns**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Sets the content pane's columns: `shown`, the optional columns after Name (date_modified, size, kind, length, sample_rate, channels) in their order; `sort`, the column the list is sorted by, with `descending` to reverse it (folders stay first; ties go by name); and `file_extensions`, whether names show their extensions. Fields left out keep their values. Kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `descending` | boolean or null | no | Reverse the order. |
+| `file_extensions` | boolean or null | no | Show file extensions in names. |
+| `shown` | array or null | no | The optional columns shown, in their order after Name. |
+| `sort` | [`Column`](Command-reference-types#column) or null | no | The column to sort by. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.set_filter_groups`
+
+**Set Filter Groups**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Chooses which filter groups a label shows in the Filter View (`label`, or the chosen one): `group` with `shown` true (the default) or false shows or hides that group; `show_all` shows every group; `reset` puts the label's groups back to the default ones. Give one of `group`, `show_all` and `reset`. Kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `group` | string or null | no | The group to show or hide, by its name. |
+| `label` | [`Label`](Command-reference-types#label) or null | no | The label whose groups change. Left out, the chosen label. |
+| `reset` | boolean | no | Put the label's groups back to its default ones. |
+| `show_all` | boolean | no | Show every group. |
+| `shown` | boolean or null | no | Show (true) or hide (false) `group`. Left out, true. |
+
+Result: [`FilterViewState`](Command-reference-types#filterviewstate).
+
+#### `browser.set_filter_view`
+
+**Show Filter View**. Permission: `edit`. Contexts: `global`, `browser`.
+
+Shows or hides the Filter View, the tag groups at the top of the browser's content pane, as Cmd-Option-G (Ctrl-Alt-G) and View > Show Filter View do. It shows in a new install. Left out, `show` toggles. Kept for the next start. Read the Filter View in `browser.state`'s `filter_view`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-BRW-013 | `Cmd+Option+G` | `Ctrl+Alt+G` | `browser` | Show or hide the filter view | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `show` | boolean or null | no | Whether the Filter View shows. Left out, it toggles. |
+
+Result: [`FilterViewState`](Command-reference-types#filterviewstate).
+
+#### `browser.set_label_icon`
+
+**Choose Label Icon**. Permission: `edit`. Contexts: `global`, `browser`, `browser-sidebar`.
+
+Gives a label one of Beatlayer's icons (`icon`: star, heart, circle, square, triangle, diamond, bolt, note, wave or cross), or takes it away (Reset Icon) when `icon` is left out. All, User Library and Current Project keep theirs. Kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `label` | [`Label`](Command-reference-types#label) | yes | The label to give an icon. |
+| `icon` | string or null | no | One of [`LABEL_ICONS`]. Left out (or `null`), Reset Icon. |
+
+Result: [`BrowserState`](#browserstate).
+
+#### `browser.set_label_shown`
+
+**Show Label in Sidebar**. Permission: `edit`. Contexts: `global`, `browser`, `browser-sidebar`.
+
+Shows or hides a Library label or a saved label in the sidebar, as the check boxes in the Library section's Edit mode do. All can't be hidden. Hiding the chosen label chooses All. Kept for the next start.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `label` | [`Label`](Command-reference-types#label) | yes | The Library label or saved label. |
+| `shown` | boolean | yes | Whether the sidebar shows it. |
 
 Result: [`BrowserState`](#browserstate).
 
@@ -13281,6 +13519,18 @@ Arguments:
 | `view` | [`Scope`](Command-reference-types#scope) or null | no | Which files the File Manager shows: "set", "project" or "user-library". Left out, it keeps the view it shows. |
 
 Result: [`FileManagerState`](Command-reference-types#filemanagerstate).
+
+#### `view.toggle_full_height_browser`
+
+**Full-Height Browser**. Permission: `edit`. Contexts: `global`.
+
+Runs the browser column from under the Control Bar down to the Status Bar, instead of to the detail area's top; the Info View and the Clip or Device View stay open, under the main view to the browser's right. Calling it again puts the column back. Kept for the next start. Read in `view.state`'s `window.full_height_browser`. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
 
 #### `view.toggle_info_view`
 

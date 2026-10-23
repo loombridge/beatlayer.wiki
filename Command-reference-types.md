@@ -2808,8 +2808,14 @@ What the browser shows: most browser commands return it.
 | `index` | [`IndexState`](#indexstate) | yes | The index. |
 | `tag_editor` | boolean | yes | Whether the Tag Editor is open beside the content pane. |
 | `quick_tags` | boolean | yes | Whether Quick Tags shows at the content pane's bottom. |
+| `filter_view` | [`FilterViewState`](#filterviewstate) | yes | The Filter View: whether it shows, its groups under the chosen label, and the tags selected (spec: browser-tags R18 to R22). |
+| `saved_labels` | array of [`SavedLabelInfo`](#savedlabelinfo) | yes | The saved labels, in the order they were made (spec: browser-tags R24). |
+| `columns` | [`ColumnsState`](#columnsstate) | yes | The content pane's columns and sort (spec: browser-tags R27, R28). |
+| `can_back` | boolean | yes | Whether Browse Back can go back a step (spec: browser-tags R30). |
+| `can_forward` | boolean | yes | Whether Browse Forward can go forward a step. |
 | `note` | string or null | no | What the content pane says when it has no rows, such as which package fills an empty Library label. |
 | `renaming` | string or null | no | The file whose name is open for editing, after `clip.save_file` saved it: `browser.rename_file` gives it its new name. |
+| `renaming_label` | [`Label`](#label) or null | no | The label whose name is open for editing, after `browser.add_label` or `browser.rename_label` without a name. |
 
 <details><summary>JSON Schema</summary>
 
@@ -2817,6 +2823,22 @@ What the browser shows: most browser commands return it.
 {
   "description": "What the browser shows: most browser commands return it.",
   "properties": {
+    "can_back": {
+      "description": "Whether Browse Back can go back a step (spec: browser-tags R30).",
+      "type": "boolean"
+    },
+    "can_forward": {
+      "description": "Whether Browse Forward can go forward a step.",
+      "type": "boolean"
+    },
+    "columns": {
+      "$ref": "#/$defs/ColumnsState",
+      "description": "The content pane's columns and sort (spec: browser-tags R27, R28)."
+    },
+    "filter_view": {
+      "$ref": "#/$defs/FilterViewState",
+      "description": "The Filter View: whether it shows, its groups under the chosen label, and the tags selected (spec: browser-tags R18 to R22)."
+    },
     "first_row": {
       "description": "The index of the first row returned.",
       "format": "uint",
@@ -2860,10 +2882,29 @@ What the browser shows: most browser commands return it.
         "null"
       ]
     },
+    "renaming_label": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Label"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The label whose name is open for editing, after `browser.add_label` or `browser.rename_label` without a name."
+    },
     "rows": {
       "description": "Rows of the content pane, from `first_row`: the label's contents, with open folders' contents under them, or the search results.",
       "items": {
         "$ref": "#/$defs/Item"
+      },
+      "type": "array"
+    },
+    "saved_labels": {
+      "default": [],
+      "description": "The saved labels, in the order they were made (spec: browser-tags R24).",
+      "items": {
+        "$ref": "#/$defs/SavedLabelInfo"
       },
       "type": "array"
     },
@@ -2900,7 +2941,12 @@ What the browser shows: most browser commands return it.
     "preview",
     "index",
     "tag_editor",
-    "quick_tags"
+    "quick_tags",
+    "filter_view",
+    "saved_labels",
+    "columns",
+    "can_back",
+    "can_forward"
   ],
   "type": "object"
 }
@@ -5140,6 +5186,116 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `Column`
+
+A column of the content pane (spec: browser-tags R27). Name always shows, first.
+
+One of:
+
+- `"name"`: The item's name.
+- `"date_modified"`: When it changed.
+- `"size"`: Its size.
+- `"kind"`: What it is.
+- `"length"`: An audio file's length.
+- `"sample_rate"`: An audio file's sample rate.
+- `"channels"`: An audio file's channels.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A column of the content pane (spec: browser-tags R27). Name always shows, first.",
+  "oneOf": [
+    {
+      "const": "name",
+      "description": "The item's name.",
+      "type": "string"
+    },
+    {
+      "const": "date_modified",
+      "description": "When it changed.",
+      "type": "string"
+    },
+    {
+      "const": "size",
+      "description": "Its size.",
+      "type": "string"
+    },
+    {
+      "const": "kind",
+      "description": "What it is.",
+      "type": "string"
+    },
+    {
+      "const": "length",
+      "description": "An audio file's length.",
+      "type": "string"
+    },
+    {
+      "const": "sample_rate",
+      "description": "An audio file's sample rate.",
+      "type": "string"
+    },
+    {
+      "const": "channels",
+      "description": "An audio file's channels.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `ColumnsState`
+
+The content pane's columns, sort and file extensions (spec: browser-tags R27, R28).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `shown` | array of [`Column`](#column) | yes | The optional columns shown, in their order, after Name. |
+| `sort` | [`Column`](#column) | yes | The column the list is sorted by. |
+| `descending` | boolean | yes | Whether the order is reversed. |
+| `file_extensions` | boolean | yes | Whether names show their extensions. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The content pane's columns, sort and file extensions (spec: browser-tags R27, R28).",
+  "properties": {
+    "descending": {
+      "description": "Whether the order is reversed.",
+      "type": "boolean"
+    },
+    "file_extensions": {
+      "description": "Whether names show their extensions.",
+      "type": "boolean"
+    },
+    "shown": {
+      "description": "The optional columns shown, in their order, after Name.",
+      "items": {
+        "$ref": "#/$defs/Column"
+      },
+      "type": "array"
+    },
+    "sort": {
+      "$ref": "#/$defs/Column",
+      "description": "The column the list is sorted by."
+    }
+  },
+  "required": [
+    "shown",
+    "sort",
+    "descending",
+    "file_extensions"
+  ],
+  "type": "object"
 }
 ```
 
@@ -10250,6 +10406,172 @@ One of:
 
 </details>
 
+### `FilterGroup`
+
+A filter group as the Filter View shows it: its tags that some item under the label carries.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The group's name. |
+| `tags` | array of [`FilterTag`](#filtertag) | yes | Its tag buttons, in the Tag Editor's order. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A filter group as the Filter View shows it: its tags that some item under the label carries.",
+  "properties": {
+    "name": {
+      "description": "The group's name.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Its tag buttons, in the Tag Editor's order.",
+      "items": {
+        "$ref": "#/$defs/FilterTag"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "tags"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FilterGroupChoice`
+
+A group the chosen label can show, as the Filter View Menu lists it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The group's name. |
+| `shown` | boolean | yes | Whether the label shows it. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A group the chosen label can show, as the Filter View Menu lists it.",
+  "properties": {
+    "name": {
+      "description": "The group's name.",
+      "type": "string"
+    },
+    "shown": {
+      "description": "Whether the label shows it.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "shown"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FilterTag`
+
+A tag button in the Filter View.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | What the button says: the tag's name, a subtag's with its tag's. |
+| `full_name` | string | yes | The tag's full name. |
+| `selected` | boolean | yes | Whether the tag is selected. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A tag button in the Filter View.",
+  "properties": {
+    "full_name": {
+      "description": "The tag's full name.",
+      "type": "string"
+    },
+    "name": {
+      "description": "What the button says: the tag's name, a subtag's with its tag's.",
+      "type": "string"
+    },
+    "selected": {
+      "description": "Whether the tag is selected.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "full_name",
+    "selected"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FilterViewState`
+
+The Filter View (spec: browser-tags R18 to R22).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `shown` | boolean | yes | Whether the Filter View shows. |
+| `groups` | array of [`FilterGroup`](#filtergroup) | yes | The groups it shows under the chosen label that have tags to show. |
+| `menu` | array of [`FilterGroupChoice`](#filtergroupchoice) | yes | Every group the chosen label can show, with whether it shows. |
+| `selected` | array of string | yes | The selected tags' full names. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The Filter View (spec: browser-tags R18 to R22).",
+  "properties": {
+    "groups": {
+      "description": "The groups it shows under the chosen label that have tags to show.",
+      "items": {
+        "$ref": "#/$defs/FilterGroup"
+      },
+      "type": "array"
+    },
+    "menu": {
+      "description": "Every group the chosen label can show, with whether it shows.",
+      "items": {
+        "$ref": "#/$defs/FilterGroupChoice"
+      },
+      "type": "array"
+    },
+    "selected": {
+      "description": "The selected tags' full names.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "shown": {
+      "description": "Whether the Filter View shows.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "shown",
+    "groups",
+    "menu",
+    "selected"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `FixedGrid`
 
 A fixed grid's spacing, whatever the zoom: `eight_bars`, `four_bars`, `two_bars`, `one_bar`, or a note value from `half` to `thirty_second`.
@@ -12058,6 +12380,7 @@ One row of the content pane.
 | `depth` | integer from 0 to 65535 | yes | How deep it's indented: 0 at the top of the list. |
 | `open` | boolean | yes | For a folder, whether it's open. |
 | `clip_kind` | [`ClipFileKind`](#clipfilekind) or null | no | For a clip file, what it holds; `null` when its first bytes don't say (a damaged file), which placing refuses (clip files R6). |
+| `details` | [`ItemDetails`](#itemdetails) or null | no | What the optional columns show for it, left out while none shows (spec: browser-tags R27). |
 | `folder` | string or null | no | In search results, the folder it's in, relative to its place. |
 | `format` | [`PluginFormat`](#pluginformat) or null | no | For a plug-in, its format, which the row's badge shows (the plug-in scanning spec, R11). |
 
@@ -12084,6 +12407,17 @@ One row of the content pane.
       "maximum": 65535,
       "minimum": 0,
       "type": "integer"
+    },
+    "details": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ItemDetails"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "What the optional columns show for it, left out while none shows (spec: browser-tags R27)."
     },
     "folder": {
       "description": "In search results, the folder it's in, relative to its place.",
@@ -12128,6 +12462,83 @@ One row of the content pane.
     "depth",
     "open"
   ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `ItemDetails`
+
+What an item's optional columns show (spec: browser-tags R27); a value the item doesn't have, such as a folder's length, is left out.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `channels` | integer or null | no | For an audio file, its number of channels. |
+| `kind` | string or null | no | What it is, in words: `Folder`, `Audio File`. |
+| `length_seconds` | number or null | no | For an audio file, how long it plays, in seconds. |
+| `modified` | integer or null | no | When it changed, in seconds since the epoch. |
+| `sample_rate` | integer or null | no | For an audio file, its sample rate in hertz. |
+| `size` | integer or null | no | Its size in bytes. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What an item's optional columns show (spec: browser-tags R27); a value the item doesn't have, such as a folder's length, is left out.",
+  "properties": {
+    "channels": {
+      "description": "For an audio file, its number of channels.",
+      "format": "uint16",
+      "maximum": 65535,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "kind": {
+      "description": "What it is, in words: `Folder`, `Audio File`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "length_seconds": {
+      "description": "For an audio file, how long it plays, in seconds.",
+      "format": "double",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "modified": {
+      "description": "When it changed, in seconds since the epoch.",
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sample_rate": {
+      "description": "For an audio file, its sample rate in hertz.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "size": {
+      "description": "Its size in bytes.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
   "type": "object"
 }
 ```
@@ -12572,7 +12983,7 @@ The keymap in use, as `keymap.state` reports it.
 
 ### `Label`
 
-A label in the browser's sidebar: `all`, a Library category (`sounds`, `drums`, `instruments`, `audio_effects`, `midi_effects`, `modulators`, `plug_ins`, `clips`, `samples`, `grooves`, `tunings`, `templates`), a place (`user_library`, `current_project`), or a folder added to Places, as `{"folder": "/its/path"}`.
+A label in the browser's sidebar: `all`, a Library category (`sounds`, `drums`, `instruments`, `audio_effects`, `midi_effects`, `modulators`, `plug_ins`, `clips`, `samples`, `grooves`, `tunings`, `templates`), a place (`user_library`, `current_project`), or a folder added to Places, as `{"folder": "/its/path"}`, or a saved label, as `{"saved": 3}`.
 
 One of:
 
@@ -12592,12 +13003,13 @@ One of:
 - `"user_library"`: The User Library folder.
 - `"current_project"`: The open set's project folder.
 - an object with `folder` (string): A folder the person added to Places, by its path.
+- an object with `saved` (integer): A saved label, by its ID (spec: browser-tags R24).
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "A label in the browser's sidebar: `all`, a Library category (`sounds`, `drums`, `instruments`, `audio_effects`, `midi_effects`, `modulators`, `plug_ins`, `clips`, `samples`, `grooves`, `tunings`, `templates`), a place (`user_library`, `current_project`), or a folder added to Places, as `{\"folder\": \"/its/path\"}`.",
+  "description": "A label in the browser's sidebar: `all`, a Library category (`sounds`, `drums`, `instruments`, `audio_effects`, `midi_effects`, `modulators`, `plug_ins`, `clips`, `samples`, `grooves`, `tunings`, `templates`), a place (`user_library`, `current_project`), or a folder added to Places, as `{\"folder\": \"/its/path\"}`, or a saved label, as `{\"saved\": 3}`.",
   "oneOf": [
     {
       "const": "all",
@@ -12686,6 +13098,20 @@ One of:
         "folder"
       ],
       "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "A saved label, by its ID (spec: browser-tags R24).",
+      "properties": {
+        "saved": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "saved"
+      ],
+      "type": "object"
     }
   ]
 }
@@ -12703,6 +13129,8 @@ A label as the sidebar lists it.
 | `name` | string | yes | Its name. |
 | `section` | [`Section`](#section) | yes | Its section. |
 | `available` | boolean | yes | Whether its folder can be read now (a place) or it has content (a Library label). A missing folder is listed greyed, as in Live. |
+| `shown` | boolean | yes | Whether the sidebar shows it: the person can hide Library labels and saved labels (spec: browser-tags R26). |
+| `icon` | string or null | no | The icon the person gave it, from [`LABEL_ICONS`] (spec: browser-tags R25). |
 | `path` | string or null | no | For a place, its folder; `null` for Current Project while the set has never been saved. |
 
 <details><summary>JSON Schema</summary>
@@ -12714,6 +13142,13 @@ A label as the sidebar lists it.
     "available": {
       "description": "Whether its folder can be read now (a place) or it has content (a Library label). A missing folder is listed greyed, as in Live.",
       "type": "boolean"
+    },
+    "icon": {
+      "description": "The icon the person gave it, from [`LABEL_ICONS`] (spec: browser-tags R25).",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "label": {
       "$ref": "#/$defs/Label",
@@ -12733,13 +13168,19 @@ A label as the sidebar lists it.
     "section": {
       "$ref": "#/$defs/Section",
       "description": "Its section."
+    },
+    "shown": {
+      "default": true,
+      "description": "Whether the sidebar shows it: the person can hide Library labels and saved labels (spec: browser-tags R26).",
+      "type": "boolean"
     }
   },
   "required": [
     "label",
     "name",
     "section",
-    "available"
+    "available",
+    "shown"
   ],
   "type": "object"
 }
@@ -21299,6 +21740,69 @@ What `clip.save_default` and `clip.defaults` return.
 
 </details>
 
+### `SavedLabelInfo`
+
+A saved label (spec: browser-tags R24).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | [`Label`](#label) | yes | The label, `{"saved": id}`. |
+| `name` | string | yes | Its name. |
+| `base` | [`Label`](#label) | yes | The label it was made under. |
+| `search` | string | yes | The search words it keeps. |
+| `tags` | array of string | yes | The tags it keeps, by their full names. |
+| `icon` | string or null | no | The icon it was given. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A saved label (spec: browser-tags R24).",
+  "properties": {
+    "base": {
+      "$ref": "#/$defs/Label",
+      "description": "The label it was made under."
+    },
+    "icon": {
+      "description": "The icon it was given.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "label": {
+      "$ref": "#/$defs/Label",
+      "description": "The label, `{\"saved\": id}`."
+    },
+    "name": {
+      "description": "Its name.",
+      "type": "string"
+    },
+    "search": {
+      "description": "The search words it keeps.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "The tags it keeps, by their full names.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "label",
+    "name",
+    "base",
+    "search",
+    "tags"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `Scale`
 
 A scale: whether Scale Mode is on (`enabled`), the root note (0 is C, 11 is B), and the scale's `name`, from the scale list. A scale with `enabled` false is the chromatic scale, whose degree is a semitone.
@@ -26722,6 +27226,7 @@ What the view commands return: the window's view state afterwards.
 |---|---|---|---|
 | `main_view` | string | yes | The main view: `arrangement` or `session`. |
 | `browser` | boolean | yes | Whether the browser shows. |
+| `full_height_browser` | boolean | yes | Whether the browser runs down to the Status Bar (Full-Height Browser, spec: browser R26). |
 | `info_view` | boolean | yes | Whether the Info View shows. |
 | `full_screen` | boolean | yes | Whether the main window is in full-screen mode. |
 | `zoom` | number | yes | The interface zoom, where 1 is 100%. |
@@ -26734,6 +27239,11 @@ What the view commands return: the window's view state afterwards.
   "properties": {
     "browser": {
       "description": "Whether the browser shows.",
+      "type": "boolean"
+    },
+    "full_height_browser": {
+      "default": false,
+      "description": "Whether the browser runs down to the Status Bar (Full-Height Browser, spec: browser R26).",
       "type": "boolean"
     },
     "full_screen": {
@@ -26757,6 +27267,7 @@ What the view commands return: the window's view state afterwards.
   "required": [
     "main_view",
     "browser",
+    "full_height_browser",
     "info_view",
     "full_screen",
     "zoom"

@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-763 commands in 46 areas.
+779 commands in 46 areas.
 
 ## Permission classes
 
@@ -128,23 +128,37 @@ Each command has:
 | [`automation.set_curve`](Command-reference-commands#automationset_curve) | Curve Automation Segment | `edit` |  |  |
 | [`automation.set_envelope`](Command-reference-commands#automationset_envelope) | Set Automation Envelope | `edit` |  |  |
 | [`browser.add_folder`](Command-reference-commands#browseradd_folder) | Add Folder to Browser... | `external` |  |  |
+| [`browser.add_label`](Command-reference-commands#browseradd_label) | Add Label | `edit` |  |  |
 | [`browser.add_tag`](Command-reference-commands#browseradd_tag) | Add Browser Tag | `edit` |  |  |
 | [`browser.add_tag_group`](Command-reference-commands#browseradd_tag_group) | Add Browser Tag Group | `edit` |  |  |
 | [`browser.add_to_arrangement`](Command-reference-commands#browseradd_to_arrangement) | Add Files to Arrangement | `external` |  |  |
+| [`browser.back`](Command-reference-commands#browserback) | Browser History Back | `external` | `Cmd+LeftBracket` | `Ctrl+LeftBracket` |
+| [`browser.clear_filters`](Command-reference-commands#browserclear_filters) | Clear Browser Filters | `external` |  |  |
 | [`browser.delete_tag`](Command-reference-commands#browserdelete_tag) | Delete Browser Tag | `destructive` |  |  |
+| [`browser.filter`](Command-reference-commands#browserfilter) | Filter Browser | `external` |  |  |
 | [`browser.focus_search`](Command-reference-commands#browserfocus_search) | Search in Browser | `read` | `Cmd+F` | `Ctrl+F` |
+| [`browser.forward`](Command-reference-commands#browserforward) | Browser History Forward | `external` | `Cmd+RightBracket` | `Ctrl+RightBracket` |
 | [`browser.load_selected`](Command-reference-commands#browserload_selected) | Load Selected Item | `external` | `Enter` | `Enter` |
+| [`browser.move_label`](Command-reference-commands#browsermove_label) | Move Label | `edit` |  |  |
 | [`browser.move_tag`](Command-reference-commands#browsermove_tag) | Move Browser Tag | `edit` |  |  |
 | [`browser.open_folder`](Command-reference-commands#browseropen_folder) | Open Folder | `external` |  |  |
 | [`browser.open_place`](Command-reference-commands#browseropen_place) | Open Browser Label | `external` |  |  |
 | [`browser.preview`](Command-reference-commands#browserpreview) | Preview | `external` |  |  |
 | [`browser.remove_folder`](Command-reference-commands#browserremove_folder) | Remove from Sidebar | `edit` |  |  |
+| [`browser.remove_label`](Command-reference-commands#browserremove_label) | Remove Label | `destructive` |  |  |
 | [`browser.rename_file`](Command-reference-commands#browserrename_file) | Rename Browser File | `external` |  |  |
+| [`browser.rename_label`](Command-reference-commands#browserrename_label) | Rename Label | `edit` | `Cmd+R` | `Ctrl+R` |
 | [`browser.rename_tag`](Command-reference-commands#browserrename_tag) | Rename Browser Tag | `edit` |  |  |
+| [`browser.reset_label_order`](Command-reference-commands#browserreset_label_order) | Reset Label Order | `edit` |  |  |
 | [`browser.reset_tag_order`](Command-reference-commands#browserreset_tag_order) | Reset Browser Tag Order | `edit` |  |  |
 | [`browser.scrub_preview`](Command-reference-commands#browserscrub_preview) | Scrub Preview | `external` |  |  |
 | [`browser.search`](Command-reference-commands#browsersearch) | Browser Search | `external` |  |  |
 | [`browser.select`](Command-reference-commands#browserselect) | Select in Browser | `external` |  |  |
+| [`browser.set_columns`](Command-reference-commands#browserset_columns) | Set Browser Columns | `edit` |  |  |
+| [`browser.set_filter_groups`](Command-reference-commands#browserset_filter_groups) | Set Filter Groups | `edit` |  |  |
+| [`browser.set_filter_view`](Command-reference-commands#browserset_filter_view) | Show Filter View | `edit` | `Cmd+Option+G` | `Ctrl+Alt+G` |
+| [`browser.set_label_icon`](Command-reference-commands#browserset_label_icon) | Choose Label Icon | `edit` |  |  |
+| [`browser.set_label_shown`](Command-reference-commands#browserset_label_shown) | Show Label in Sidebar | `edit` |  |  |
 | [`browser.set_preview`](Command-reference-commands#browserset_preview) | Browser File Preview | `edit` |  |  |
 | [`browser.set_raw`](Command-reference-commands#browserset_raw) | Raw Preview | `edit` |  |  |
 | [`browser.show_file`](Command-reference-commands#browsershow_file) | Show in Browser | `external` |  |  |
@@ -782,6 +796,7 @@ Each command has:
 | [`view.toggle_detail_area`](Command-reference-commands#viewtoggle_detail_area) | Hide Device View | `read` | `Cmd+Option+L` | `Ctrl+Alt+L` |
 | [`view.toggle_device_view`](Command-reference-commands#viewtoggle_device_view) | Device View | `read` | `Cmd+Option+4` | `Ctrl+Alt+4` |
 | [`view.toggle_file_manager`](Command-reference-commands#viewtoggle_file_manager) | File Manager | `read` |  |  |
+| [`view.toggle_full_height_browser`](Command-reference-commands#viewtoggle_full_height_browser) | Full-Height Browser | `edit` |  |  |
 | [`view.toggle_info_view`](Command-reference-commands#viewtoggle_info_view) | Info | `read` | `Shift+Slash` | `Shift+Slash` |
 | [`view.toggle_plug_in_windows`](Command-reference-commands#viewtoggle_plug_in_windows) | Plug-In Windows | `read` | `Cmd+Option+P` | `Ctrl+Alt+P` |
 | [`view.toggle_plugin_list`](Command-reference-commands#viewtoggle_plugin_list) | Plug-In List | `read` |  |  |
@@ -1282,6 +1297,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`tuning.set_range`](Command-reference-commands#tuningset_range) | `tuning.state` | `tuning` |
 | [`tuning.set_reference`](Command-reference-commands#tuningset_reference) | `tuning.state` | `tuning` |
 | [`view.set_zoom`](Command-reference-commands#viewset_zoom) | `view.state` | `window.zoom` |
+| [`view.toggle_full_height_browser`](Command-reference-commands#viewtoggle_full_height_browser) | `view.state` | `window.full_height_browser` |
 | [`view.zoom_in`](Command-reference-commands#viewzoom_in) | `view.state` | `window.zoom` |
 | [`view.zoom_out`](Command-reference-commands#viewzoom_out) | `view.state` | `window.zoom` |
 | [`view.zoom_reset`](Command-reference-commands#viewzoom_reset) | `view.state` | `window.zoom` |
@@ -1294,20 +1310,34 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`agent.new_token`](Command-reference-commands#agentnew_token) | a new random token, which an agent is never told: the Settings window shows it to the person |
 | [`app.quit`](Command-reference-commands#appquit) | the app ends, so there is nothing left to read from |
 | [`browser.add_folder`](Command-reference-commands#browseradd_folder) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.add_label`](Command-reference-commands#browseradd_label) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.add_tag`](Command-reference-commands#browseradd_tag) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
 | [`browser.add_tag_group`](Command-reference-commands#browseradd_tag_group) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
+| [`browser.back`](Command-reference-commands#browserback) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.clear_filters`](Command-reference-commands#browserclear_filters) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.delete_tag`](Command-reference-commands#browserdelete_tag) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
+| [`browser.filter`](Command-reference-commands#browserfilter) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.forward`](Command-reference-commands#browserforward) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.move_label`](Command-reference-commands#browsermove_label) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.move_tag`](Command-reference-commands#browsermove_tag) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
 | [`browser.open_folder`](Command-reference-commands#browseropen_folder) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.open_place`](Command-reference-commands#browseropen_place) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.preview`](Command-reference-commands#browserpreview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.remove_folder`](Command-reference-commands#browserremove_folder) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.remove_label`](Command-reference-commands#browserremove_label) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.rename_file`](Command-reference-commands#browserrename_file) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.rename_label`](Command-reference-commands#browserrename_label) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.rename_tag`](Command-reference-commands#browserrename_tag) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
+| [`browser.reset_label_order`](Command-reference-commands#browserreset_label_order) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.reset_tag_order`](Command-reference-commands#browserreset_tag_order) | the browser's tags are read with `browser.tags`, which is `external` because it lists files outside the project |
 | [`browser.scrub_preview`](Command-reference-commands#browserscrub_preview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.search`](Command-reference-commands#browsersearch) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.select`](Command-reference-commands#browserselect) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.set_columns`](Command-reference-commands#browserset_columns) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.set_filter_groups`](Command-reference-commands#browserset_filter_groups) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.set_filter_view`](Command-reference-commands#browserset_filter_view) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.set_label_icon`](Command-reference-commands#browserset_label_icon) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
+| [`browser.set_label_shown`](Command-reference-commands#browserset_label_shown) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.set_preview`](Command-reference-commands#browserset_preview) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.set_raw`](Command-reference-commands#browserset_raw) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
 | [`browser.show_file`](Command-reference-commands#browsershow_file) | the Browser's state is read with `browser.state`, which is `external` because it lists files outside the project |
