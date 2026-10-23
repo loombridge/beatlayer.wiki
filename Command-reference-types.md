@@ -452,6 +452,7 @@ What the Arrangement View shows: every view command returns it.
 | `show_volume` | boolean | yes | Whether the track headers show their volume, pan, and sends. |
 | `show_return_tracks` | boolean | yes | Whether the return tracks' rows show in the lanes. |
 | `automation_lanes` | array of [`AutomationLane`](#automationlane) | no | The parameter each track's automation lane shows, for the tracks whose lane isn't showing the default (their volume): the choosers' choice. `target` `null` means the lane draws no envelope. |
+| `selected_fade` | [`FadeHandleState`](#fadehandlestate) or null | no | The selected fade handle (WP-6.51), if any: Delete deletes its fade. |
 | `time_selection_lanes` | array of [`Lane`](#lane) | no | The lanes the time selection covers: each a track's own lane or its automation lane (the automation editing spec, R1). Empty when the selection names no lane. |
 
 <details><summary>JSON Schema</summary>
@@ -522,6 +523,17 @@ What the Arrangement View shows: every view command returns it.
         "$ref": "#/$defs/ClipId"
       },
       "type": "array"
+    },
+    "selected_fade": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FadeHandleState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The selected fade handle (WP-6.51), if any: Delete deletes its fade."
     },
     "selected_locators": {
       "default": [],
@@ -1069,7 +1081,11 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
 | `detune` | number from -50 to 50 | no | The clip's Detune, in cents, from −50 to 50 (R2): 0 unless given. It shifts the clip's pitch in every mode but Re-Pitch (R10, R26). |
 | `end` | number or null | no | The End marker: where in the file, in seconds, a clip whose loop is off stops playing, after the Start marker; `null` (or nothing) for the end of the file. |
 | `fade_in` | number, at least 0 | no | The fade-in's length in seconds, from the clip's start in the Arrangement: 0 (no fade) unless given. |
+| `fade_in_before` | number, at least 0 | no | How many seconds before the clip's start a crossfade (R24) begins its fade-in, over the clip that ends where this one starts: 0 unless this clip is the later of two crossfaded ones. The fade-in's length is then this much before the start and `fade_in` after it. |
+| `fade_in_curve` | number from -1 to 1 | no | The fade-in's curve (the audio clips spec, R23), from −1 to 1: 0, the straight line, unless given. |
 | `fade_out` | number, at least 0 | no | The fade-out's length in seconds, up to the clip's end in the Arrangement: 0 (no fade) unless given. |
+| `fade_out_after` | number, at least 0 | no | How many seconds past the clip's end a crossfade (R24) ends its fade-out, under the clip that starts where this one ends: 0 unless this clip is the earlier of two crossfaded ones. The fade-out's length is then `fade_out` before the end and this much after it. |
+| `fade_out_curve` | number from -1 to 1 | no | The fade-out's curve, from −1 to 1: 0 unless given. |
 | `gain` | number, at least 0 | no | The clip's gain, as a linear gain: 1 (0 dB) unless given, 0.5 about −6 dB, and 0 silence (−∞ dB). Finite and 0 or more. |
 | `high_quality` | boolean | no | The HiQ switch (R12): on unless given. On, the clip is resampled by a band-limited interpolator wherever it is read at another rate than 1. |
 | `loop_end` | number or null | no | Where the loop brace ends in the file, in seconds, after its start; `null` (or nothing) for the end of the file. While the loop is on, the Start marker must be before it. |
@@ -1114,10 +1130,36 @@ An audio clip's data: the audio file it plays, named by content hash, and how it
       "minimum": 0.0,
       "type": "number"
     },
+    "fade_in_before": {
+      "description": "How many seconds before the clip's start a crossfade (R24) begins its fade-in, over the clip that ends where this one starts: 0 unless this clip is the later of two crossfaded ones. The fade-in's length is then this much before the start and `fade_in` after it.",
+      "format": "double",
+      "minimum": 0.0,
+      "type": "number"
+    },
+    "fade_in_curve": {
+      "description": "The fade-in's curve (the audio clips spec, R23), from −1 to 1: 0, the straight line, unless given.",
+      "format": "double",
+      "maximum": 1.0,
+      "minimum": -1.0,
+      "type": "number"
+    },
     "fade_out": {
       "description": "The fade-out's length in seconds, up to the clip's end in the Arrangement: 0 (no fade) unless given.",
       "format": "double",
       "minimum": 0.0,
+      "type": "number"
+    },
+    "fade_out_after": {
+      "description": "How many seconds past the clip's end a crossfade (R24) ends its fade-out, under the clip that starts where this one ends: 0 unless this clip is the earlier of two crossfaded ones. The fade-out's length is then `fade_out` before the end and this much after it.",
+      "format": "double",
+      "minimum": 0.0,
+      "type": "number"
+    },
+    "fade_out_curve": {
+      "description": "The fade-out's curve, from −1 to 1: 0 unless given.",
+      "format": "double",
+      "maximum": 1.0,
+      "minimum": -1.0,
       "type": "number"
     },
     "gain": {
@@ -8614,6 +8656,83 @@ What `chain.extract` and `chain.extract_return` return.
     "track",
     "devices",
     "clips"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `FadeHandle`
+
+A fade's handle: `peak`, where it reaches full level; `outer`, where it reaches silence, at the clip's edge or a crossfade's far end; or `curve`, between them.
+
+One of:
+
+- `"peak"`: Where the fade reaches full level.
+- `"outer"`: Where it reaches silence.
+- `"curve"`: The handle that shapes it.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A fade's handle: `peak`, where it reaches full level; `outer`, where it reaches silence, at the clip's edge or a crossfade's far end; or `curve`, between them.",
+  "oneOf": [
+    {
+      "const": "peak",
+      "description": "Where the fade reaches full level.",
+      "type": "string"
+    },
+    {
+      "const": "outer",
+      "description": "Where it reaches silence.",
+      "type": "string"
+    },
+    {
+      "const": "curve",
+      "description": "The handle that shapes it.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
+### `FadeHandleState`
+
+A selected fade handle.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The audio clip. |
+| `edge` | [`Edge`](#edge) | yes | Which edge's fade: the fade-in at `start`, the fade-out at `end`. |
+| `handle` | [`FadeHandle`](#fadehandle) | yes | Which of its handles. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A selected fade handle.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The audio clip."
+    },
+    "edge": {
+      "$ref": "#/$defs/Edge",
+      "description": "Which edge's fade: the fade-in at `start`, the fade-out at `end`."
+    },
+    "handle": {
+      "$ref": "#/$defs/FadeHandle",
+      "description": "Which of its handles."
+    }
+  },
+  "required": [
+    "clip",
+    "edge",
+    "handle"
   ],
   "type": "object"
 }

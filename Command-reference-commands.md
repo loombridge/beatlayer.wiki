@@ -265,6 +265,29 @@ Arguments:
 
 Result: [`ClipboardState`](Command-reference-types#clipboardstate).
 
+#### `arrangement.create_fade`
+
+**Create Fade**. Permission: `edit`. Contexts: `arrangement`.
+
+Makes fades and crossfades from the Arrangement's selection, as Create Fade (Cmd-Option-F) does, on the selected audio clips (`clips`) or the time selection on its audio tracks (`tracks`, `start`, `end`). With a span of time: a clip whose start the span holds, and not its end, gets a fade-in from its start to the span's end; a clip whose end it holds, and not its start, gets a fade-out from the span's start to its end; two audio clips that meet inside the span get a crossfade over it; a clip the span holds whole, or holds neither edge of, is left as it is. With clips, each boundary where two of them meet gets a 4 ms crossfade, 2 ms each side, whatever the Create Fades on Clip Edges setting. Each fade is kept within its clip's limits, so a span longer than a clip allows makes the longest fade there is. One undo step, named Create Fade or Create Crossfade. Refused where the selection gives no fade. Read the result back from the clips' `data` with the query tool: `fade_in`, `fade_out`, their curves, `fade_in_before` and `fade_out_after`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-008 | `Cmd+Option+F` | `Ctrl+Alt+F` | `arrangement` | Create a fade or crossfade from the selection | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | Whole clips to act on. Give either `clips` or a span of time, not both. |
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+| `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
 #### `arrangement.cut`
 
 **Cut**. Permission: `destructive`. Contexts: `arrangement`.
@@ -308,6 +331,44 @@ Arguments:
 | `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
 | `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
 | `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.delete_crossfade`
+
+**Delete Crossfade**. Permission: `edit`. Contexts: `arrangement`.
+
+Ends the crossfade between the two audio clips on a track that meet at `boundary`, leaving neither a fade there. Refused where they have no crossfade. The shell's `arrangement.delete_fades` does what Delete does on a selected fade handle, which with Create Fades on Clip Edges on gives the clips a 4 ms crossfade instead.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `boundary` | [`Ticks`](Command-reference-types#ticks) | yes | Where the earlier clip ends and the later one starts. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `arrangement.delete_fades`
+
+**Delete Fades**. Permission: `edit`. Contexts: `arrangement`.
+
+Deletes the fades and crossfades of audio clips (`clips`, or the selected clips), or only those at one `edge` of each, as Delete does with a fade handle selected. With Create Fades on Clip Edges on, a fade goes back to 4 ms and a crossfade to the 4 ms crossfade of two clips that meet; with it off, fades go, and a crossfade with them, leaving the clips meeting with no fade. One undo step, named Delete Fade or Delete Fades. Cmd-Option-Delete (Ctrl-Alt-Backspace) runs this.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-009 | `Cmd+Option+Delete` | `Ctrl+Alt+Backspace` | `arrangement` | Delete the fades in the selected clips | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | The audio clips. Left out, the selected clips. |
+| `edge` | [`Edge`](Command-reference-types#edge) or null | no | Only the fade at this edge of each clip, as Delete does with one fade handle selected. Left out, both edges. |
 
 Result: [`EditResult`](Command-reference-types#editresult).
 
@@ -701,6 +762,24 @@ Arguments:
 
 Result: [`ArrangementState`](#arrangementstate).
 
+#### `arrangement.select_fade_handle`
+
+**Select Fade Handle**. Permission: `read`. Contexts: `arrangement`.
+
+Selects one of an audio clip's fade handles, as clicking it does: the `peak` handle where the fade reaches full level, the `outer` handle where it reaches silence, or the `curve` handle, of the fade-in at the clip's `start` or the fade-out at its `end`. A selected handle shows how far it can go, and Delete deletes its fade (`arrangement.delete_fades`). Left without `clip`, it clears the selection. Changes only the view.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The audio clip. Left out, no handle is selected. |
+| `edge` | [`Edge`](Command-reference-types#edge) or null | no | Which edge's fade: the fade-in at `start`, the fade-out at `end`. |
+| `handle` | [`FadeHandle`](Command-reference-types#fadehandle) or null | no | Which of the fade's handles; `peak` if left out. |
+
+Result: [`ArrangementState`](#arrangementstate).
+
 #### `arrangement.select_loop`
 
 **Select Loop**. Permission: `read`. Contexts: `arrangement`, `loop-brace`.
@@ -754,6 +833,26 @@ Arguments:
 | `title_bars` | boolean | no | Select their title bars, so the track-header shortcuts (fold, show and hide grouped tracks) apply, as clicking a title bar does. |
 
 Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.set_crossfade`
+
+**Set Crossfade**. Permission: `edit`. Contexts: `arrangement`.
+
+Makes or changes the crossfade between two audio clips on a track that meet, the earlier one ending exactly where the later one starts: `boundary` is that position. The crossfade runs from `before` seconds before the boundary to `after` seconds past it, at least one of them above 0; over it the earlier clip fades out and the later one fades in, each playing what it would play there if its edge were moved to the span's far end, as resizing it would. `curve`, from -1 to 1, shapes both fades; 0, the default, is a straight line, so the two gains add to 1. Refused where no two audio clips meet at the boundary, or past a clip's fade limits: a crossfade reaches no further into a clip than the clip's other fade allows, takes in no point where a clip goes round its loop brace, and reads nothing before the start of a file. Read it back with the query tool's `clip` field `data`: the earlier clip's `fade_out` and `fade_out_after` and the later clip's `fade_in` and `fade_in_before`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The track. |
+| `boundary` | [`Ticks`](Command-reference-types#ticks) | yes | Where the earlier clip ends and the later one starts. |
+| `before` | number, at least 0 | yes | How many seconds before the boundary the crossfade starts. |
+| `after` | number, at least 0 | yes | How many seconds after the boundary the crossfade ends. |
+| `curve` | number from -1 to 1 | no | The curve of both fades, from −1 to 1: 0 is a straight line, so the two gains add to 1. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
 
 #### `arrangement.set_grid`
 
@@ -3377,7 +3476,7 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 **Set Clip Fades**. Permission: `edit`. Contexts: `arrangement`.
 
-Sets the lengths, in seconds, of an audio clip's fade-in, from silence at the clip's start in the arrangement, and its fade-out, to silence at its end; 0 is no fade. Each fade is a straight line in amplitude. Short fades stop a clip that starts or ends mid-waveform from clicking: 0.004 (4 ms) is the length that Create Fades on Clip Edges gives new clips. Lengths must be finite and at least 0.
+Sets the lengths, in seconds, of an audio clip's fade-in, from silence at the clip's start in the arrangement, and its fade-out, to silence at its end; 0 is no fade. `fade_in_curve` and `fade_out_curve`, from -1 to 1, shape each: 0, the default, is a straight line in amplitude, a positive curve bows the fade towards full level and a negative one towards silence; left out, a curve stays as it is. Short fades stop a clip that starts or ends mid-waveform from clicking: 0.004 (4 ms) is the length that Create Fades on Clip Edges gives new clips. Lengths must be finite, at least 0 and within the clip's limits: a fade-in ends no later than the fade-out begins, and a fade takes in no point where the clip goes round its loop brace. Where a crossfade begins or ends at the clip, this sets the crossfade's part inside the clip and its curve, and the clip it meets follows; if it can't (its file doesn't reach back that far), the crossfade ends and each clip keeps its own fade. Read the result back with the query tool's `clip` field `data` and the clip's `fade_in_before` and `fade_out_after`.
 
 Default keys: none.
 
@@ -3386,8 +3485,10 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The audio clip. |
-| `fade_in` | number, at least 0 | yes | The fade-in's length in seconds from the clip's start: 0 for none. |
-| `fade_out` | number, at least 0 | yes | The fade-out's length in seconds up to the clip's end: 0 for none. |
+| `fade_in` | number, at least 0 | yes | The fade-in's length in seconds from the clip's start: 0 for none. Where a crossfade begins at the clip's start, this is how far past the start it runs. |
+| `fade_out` | number, at least 0 | yes | The fade-out's length in seconds up to the clip's end: 0 for none. Where a crossfade ends at the clip's end, this is how far before the end it begins. |
+| `fade_in_curve` | number or null | no | The fade-in's curve, from −1 to 1: 0 is a straight line, a positive curve bows towards full level and a negative one towards silence. Left out, the curve stays as it is. |
+| `fade_out_curve` | number or null | no | The fade-out's curve, from −1 to 1. Left out, the curve stays as it is. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 

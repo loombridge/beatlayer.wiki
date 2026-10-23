@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-678 commands in 42 areas.
+683 commands in 42 areas.
 
 ## Permission classes
 
@@ -43,8 +43,11 @@ Each command has:
 | [`arrangement.consolidate`](Command-reference-commands#arrangementconsolidate) | Consolidate | `destructive` | `Cmd+J` | `Ctrl+J` |
 | [`arrangement.consolidate_to_scene`](Command-reference-commands#arrangementconsolidate_to_scene) | Consolidate Time to New Scene | `edit` |  |  |
 | [`arrangement.copy`](Command-reference-commands#arrangementcopy) | Copy | `read` | `Cmd+C` | `Ctrl+C` |
+| [`arrangement.create_fade`](Command-reference-commands#arrangementcreate_fade) | Create Fade | `edit` | `Cmd+Option+F` | `Ctrl+Alt+F` |
 | [`arrangement.cut`](Command-reference-commands#arrangementcut) | Cut | `destructive` | `Cmd+X` | `Ctrl+X` |
 | [`arrangement.delete`](Command-reference-commands#arrangementdelete) | Delete | `destructive` | `Delete` | `Delete` |
+| [`arrangement.delete_crossfade`](Command-reference-commands#arrangementdelete_crossfade) | Delete Crossfade | `edit` |  |  |
+| [`arrangement.delete_fades`](Command-reference-commands#arrangementdelete_fades) | Delete Fades | `edit` | `Cmd+Option+Delete` | `Ctrl+Alt+Backspace` |
 | [`arrangement.duplicate`](Command-reference-commands#arrangementduplicate) | Duplicate | `edit` | `Cmd+D` | `Ctrl+D` |
 | [`arrangement.fixed_grid`](Command-reference-commands#arrangementfixed_grid) | Fixed Grid | `read` | `Cmd+5` | `Ctrl+5` |
 | [`arrangement.focus_title_bar`](Command-reference-commands#arrangementfocus_title_bar) | Go to Track Title Bar | `read` | `Esc` | `Esc` |
@@ -64,9 +67,11 @@ Each command has:
 | [`arrangement.scroll`](Command-reference-commands#arrangementscroll) | Scroll Arrangement | `read` | `Shift+scroll`; `Cmd+Option+drag`; `Cmd+Option+drag` | `Shift+scroll`; `Ctrl+Alt+drag`; `Ctrl+Alt+drag` |
 | [`arrangement.select_all`](Command-reference-commands#arrangementselect_all) | Select All | `read` | `Cmd+A` | `Ctrl+A` |
 | [`arrangement.select_clips`](Command-reference-commands#arrangementselect_clips) | Select Clips | `read` | `Cmd+click`; `Cmd+click`; `Shift+click`; `Shift+click`; `Shift+click`, `Shift+drag` | `Ctrl+click`; `Ctrl+click`; `Shift+click`; `Shift+click`; `Shift+click`, `Shift+drag` |
+| [`arrangement.select_fade_handle`](Command-reference-commands#arrangementselect_fade_handle) | Select Fade Handle | `read` |  |  |
 | [`arrangement.select_loop`](Command-reference-commands#arrangementselect_loop) | Select Loop | `read` | `Cmd+Shift+L`; `Cmd+Shift+L` | `Ctrl+Shift+L`; `Ctrl+Shift+L` |
 | [`arrangement.select_time`](Command-reference-commands#arrangementselect_time) | Select Time | `read` |  |  |
 | [`arrangement.select_tracks`](Command-reference-commands#arrangementselect_tracks) | Select Tracks | `read` |  |  |
+| [`arrangement.set_crossfade`](Command-reference-commands#arrangementset_crossfade) | Set Crossfade | `edit` |  |  |
 | [`arrangement.set_grid`](Command-reference-commands#arrangementset_grid) | Grid | `read` |  |  |
 | [`arrangement.set_insert_marker`](Command-reference-commands#arrangementset_insert_marker) | Set Insert Marker | `read` |  |  |
 | [`arrangement.set_track_height`](Command-reference-commands#arrangementset_track_height) | Set Track Height | `read` |  |  |
@@ -723,8 +728,11 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`agent.set_server`](Command-reference-commands#agentset_server) | `settings.state` | `agents.server` |
 | [`arrangement.consolidate`](Command-reference-commands#arrangementconsolidate) | the query tool's `track` | `clips` |
 | [`arrangement.consolidate_to_scene`](Command-reference-commands#arrangementconsolidate_to_scene) | the query tool's `song` | `scenes` |
+| [`arrangement.create_fade`](Command-reference-commands#arrangementcreate_fade) | the query tool's `clip` | `data.audio.fade_in` |
 | [`arrangement.cut`](Command-reference-commands#arrangementcut) | the query tool's `track` | `clips` |
 | [`arrangement.delete`](Command-reference-commands#arrangementdelete) | the query tool's `track` | `clips` |
+| [`arrangement.delete_crossfade`](Command-reference-commands#arrangementdelete_crossfade) | the query tool's `clip` | `data.audio.fade_in_before` |
+| [`arrangement.delete_fades`](Command-reference-commands#arrangementdelete_fades) | the query tool's `clip` | `data.audio.fade_in` |
 | [`arrangement.duplicate`](Command-reference-commands#arrangementduplicate) | the query tool's `track` | `clips` |
 | [`arrangement.loop_selection`](Command-reference-commands#arrangementloop_selection) | `transport.state` | `loop_start` |
 | [`arrangement.move_clips`](Command-reference-commands#arrangementmove_clips) | the query tool's `track` | `clips` |
@@ -732,6 +740,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`arrangement.paste`](Command-reference-commands#arrangementpaste) | the query tool's `track` | `clips` |
 | [`arrangement.resize_clips`](Command-reference-commands#arrangementresize_clips) | the query tool's `track` | `clips` |
 | [`arrangement.reverse`](Command-reference-commands#arrangementreverse) | the query tool's `track` | `clips` |
+| [`arrangement.set_crossfade`](Command-reference-commands#arrangementset_crossfade) | the query tool's `clip` | `data.audio.fade_in_before` |
 | [`arrangement.split`](Command-reference-commands#arrangementsplit) | the query tool's `track` | `clips` |
 | [`articulation.add`](Command-reference-commands#articulationadd) | `articulation.list` | `articulations` |
 | [`articulation.delete`](Command-reference-commands#articulationdelete) | `articulation.list` | `articulations` |
