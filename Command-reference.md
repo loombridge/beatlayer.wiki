@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-718 commands in 43 areas.
+731 commands in 44 areas.
 
 ## Permission classes
 
@@ -673,6 +673,19 @@ Each command has:
 | [`stems.open`](Command-reference-commands#stemsopen) | Separate Stems to New Audio Tracks | `read` |  |  |
 | [`stems.separate`](Command-reference-commands#stemsseparate) | Separate Stems | `edit` |  |  |
 | [`stems.status`](Command-reference-commands#stemsstatus) | Stem Separation Status | `read` |  |  |
+| [`take_lane.comp_sources`](Command-reference-commands#take_lanecomp_sources) | Comp Sources | `read` |  |  |
+| [`take_lane.copy_to_main_lane`](Command-reference-commands#take_lanecopy_to_main_lane) | Copy Selection to Main Lane | `edit` |  |  |
+| [`take_lane.create_clip`](Command-reference-commands#take_lanecreate_clip) | Create Clip on Take Lane | `edit` |  |  |
+| [`take_lane.delete`](Command-reference-commands#take_lanedelete) | Delete Take Lane(s) | `destructive` |  |  |
+| [`take_lane.delete_all`](Command-reference-commands#take_lanedelete_all) | Delete All Take Lanes | `destructive` |  |  |
+| [`take_lane.delete_unused`](Command-reference-commands#take_lanedelete_unused) | Delete All Unused Take Lanes | `destructive` |  |  |
+| [`take_lane.duplicate`](Command-reference-commands#take_laneduplicate) | Duplicate Take Lane(s) | `edit` |  |  |
+| [`take_lane.insert`](Command-reference-commands#take_laneinsert) | Insert Take Lane | `edit` |  |  |
+| [`take_lane.move`](Command-reference-commands#take_lanemove) | Move Take Lane(s) | `edit` |  |  |
+| [`take_lane.move_comp_edge`](Command-reference-commands#take_lanemove_comp_edge) | Move Comp Edge | `edit` |  |  |
+| [`take_lane.rename`](Command-reference-commands#take_lanerename) | Rename Take Lane | `edit` |  |  |
+| [`take_lane.replace_with_take`](Command-reference-commands#take_lanereplace_with_take) | Replace with Next or Previous Take | `edit` |  |  |
+| [`take_lane.set_audition`](Command-reference-commands#take_laneset_audition) | Audition Take Lane | `edit` |  |  |
 | [`track.add_take_lane`](Command-reference-commands#trackadd_take_lane) | Add Take Lane | `edit` |  |  |
 | [`track.bounce_in_place`](Command-reference-commands#trackbounce_in_place) | Bounce Track in Place | `destructive` |  |  |
 | [`track.bounce_to_new_track`](Command-reference-commands#trackbounce_to_new_track) | Bounce to New Track | `edit` | `Cmd+B` | `Ctrl+B` |
@@ -1171,6 +1184,18 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`stems.cancel`](Command-reference-commands#stemscancel) | `stems.status` | `separation` |
 | [`stems.install`](Command-reference-commands#stemsinstall) | `stems.status` | `install` |
 | [`stems.separate`](Command-reference-commands#stemsseparate) | the query tool's `song` | `tracks` |
+| [`take_lane.copy_to_main_lane`](Command-reference-commands#take_lanecopy_to_main_lane) | the query tool's `track` | `clips` |
+| [`take_lane.create_clip`](Command-reference-commands#take_lanecreate_clip) | the query tool's `track` | `take_lanes` |
+| [`take_lane.delete`](Command-reference-commands#take_lanedelete) | the query tool's `track` | `take_lanes` |
+| [`take_lane.delete_all`](Command-reference-commands#take_lanedelete_all) | the query tool's `track` | `take_lanes` |
+| [`take_lane.delete_unused`](Command-reference-commands#take_lanedelete_unused) | the query tool's `track` | `take_lanes` |
+| [`take_lane.duplicate`](Command-reference-commands#take_laneduplicate) | the query tool's `track` | `take_lanes` |
+| [`take_lane.insert`](Command-reference-commands#take_laneinsert) | the query tool's `track` | `take_lanes` |
+| [`take_lane.move`](Command-reference-commands#take_lanemove) | the query tool's `track` | `take_lanes` |
+| [`take_lane.move_comp_edge`](Command-reference-commands#take_lanemove_comp_edge) | the query tool's `track` | `clips` |
+| [`take_lane.rename`](Command-reference-commands#take_lanerename) | the query tool's `track` | `take_lanes` |
+| [`take_lane.replace_with_take`](Command-reference-commands#take_lanereplace_with_take) | the query tool's `track` | `clips` |
+| [`take_lane.set_audition`](Command-reference-commands#take_laneset_audition) | the query tool's `track` | `audition` |
 | [`track.add_take_lane`](Command-reference-commands#trackadd_take_lane) | the query tool's `track` | `take_lanes` |
 | [`track.bounce_in_place`](Command-reference-commands#trackbounce_in_place) | the query tool's `song` | `tracks` |
 | [`track.bounce_to_new_track`](Command-reference-commands#trackbounce_to_new_track) | the query tool's `song` | `tracks` |

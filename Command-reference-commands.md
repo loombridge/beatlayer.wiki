@@ -11323,13 +11323,13 @@ Arguments: none (send `{}`).
 
 Result: [`StemsStatus`](#stemsstatus).
 
-### Area `track`
+### Area `take_lane`
 
-#### `track.add_take_lane`
+#### `take_lane.comp_sources`
 
-**Add Take Lane**. Permission: `edit`. Contexts: `arrangement`.
+**Comp Sources**. Permission: `read`. Contexts: `arrangement`.
 
-Adds a take lane under an audio track's arrangement lane, after the lanes it has. `lane.name` names it and `lane.clips` are the recorded passes it holds, each with a `name`, a `start` and `length` in ticks (705,600 to the quarter note), and audio `data` as `clip.create` takes it. The track plays only its arrangement lane: loop recording adds a lane for every pass and copies the latest pass to the arrangement lane. Audio tracks only.
+Reports which take-lane material a track's main lane uses: a main-lane clip uses a take-lane clip over the stretch where both lie when they play the same thing there, the same data apart from the Start and End markers, the loop brace and the fades, with the same clip envelopes and the same contents at every point. A deactivated main-lane clip uses nothing. `stretches` lists each, and `unused_lanes` the take lanes none of whose material is used, which `take_lane.delete_unused` deletes.
 
 Default keys: none.
 
@@ -11337,8 +11337,232 @@ Arguments:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The audio track. |
-| `lane` | [`TakeLane`](Command-reference-types#takelane) | yes | The lane and its passes. |
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The audio or MIDI track. |
+
+Result: [`CompSourcesResult`](Command-reference-types#compsourcesresult).
+
+#### `take_lane.copy_to_main_lane`
+
+**Copy Selection to Main Lane**. Permission: `edit`. Contexts: `arrangement`.
+
+Copies a take lane's material in `start`..`end` to its track's main lane, at the same place: each of the lane's clips the range reaches, cut at the range's edges as Split cuts, is copied under a new ID onto the main lane, where it replaces what it covers. Where the lane has no clip in the range, the main lane is left as it was. Of several `lanes` on one track, the last listed is copied from; lanes on several tracks each copy to their own track. The copies are independent of the take-lane clips. It is one undo step, an edit, and destructive as well when it replaces or shortens a main-lane clip. A frozen track refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lanes` | array of [`TakeLaneId`](Command-reference-types#takelaneid) | yes | The take lanes to copy from. Of those on one track, the last listed is copied from. |
+| `start` | [`Position`](Command-reference-types#position) | yes | Where the range starts, in ticks or as `bar.beat.sixteenth` text. |
+| `end` | [`Position`](Command-reference-types#position) | yes | Where the range ends, after `start`. |
+
+Result: [`CompResult`](Command-reference-types#compresult).
+
+#### `take_lane.create_clip`
+
+**Create Clip on Take Lane**. Permission: `edit`. Contexts: `arrangement`.
+
+Puts a new clip on a take lane, at `clip.start` for `clip.length` ticks (705,600 to the quarter note), as `clip.create` puts one on a main lane: an audio clip on an audio track's lane and a MIDI clip on a MIDI track's. `clip.id` must be a new ID the project has issued for it. It does not clear what the lane holds there. The clip is then edited by its ID with the `clip.*` commands, as a main-lane clip is.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lane` | [`TakeLaneId`](Command-reference-types#takelaneid) | yes | The take lane. |
+| `clip` | [`Clip`](Command-reference-types#clip) | yes | The clip, with a new ID. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `take_lane.delete`
+
+**Delete Take Lane(s)**. Permission: `destructive`. Contexts: `arrangement`.
+
+Deletes take lanes with their clips. The main lane is left as it was, and a deleted lane that was auditioned stops being. Undo restores them, but because it removes the person's work an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lanes` | array of [`TakeLaneId`](Command-reference-types#takelaneid) | yes | The take lanes. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `take_lane.delete_all`
+
+**Delete All Take Lanes**. Permission: `destructive`. Contexts: `arrangement`.
+
+Deletes every take lane of each of the audio or MIDI `tracks`, with their clips. The main lane is left as it was. Undo restores them, but because it removes the person's work an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array of [`TrackId`](Command-reference-types#trackid) | yes | The audio or MIDI tracks. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `take_lane.delete_unused`
+
+**Delete All Unused Take Lanes**. Permission: `destructive`. Contexts: `arrangement`.
+
+Deletes each of the audio or MIDI `tracks`' take lanes none of whose material the main lane uses: a main-lane clip uses a take-lane clip over the stretch where both lie when they play the same thing there (`take_lane.comp_sources` lists what is used). The main lane is left as it was. Undo restores them, but because it removes the person's work an agent asks first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `tracks` | array of [`TrackId`](Command-reference-types#trackid) | yes | The audio or MIDI tracks. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `take_lane.duplicate`
+
+**Duplicate Take Lane(s)**. Permission: `edit`. Contexts: `arrangement`.
+
+Puts a copy of each of the take `lanes` directly after it, with its name and a copy of each of its clips under a new ID, in one undo step. The result's `lanes` are the copies' IDs.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lanes` | array of [`TakeLaneId`](Command-reference-types#takelaneid) | yes | The take lanes to copy. |
+
+Result: [`LanesResult`](Command-reference-types#lanesresult).
+
+#### `take_lane.insert`
+
+**Insert Take Lane**. Permission: `edit`. Contexts: `arrangement`.
+
+Adds an empty take lane to each of the audio or MIDI `tracks` (left out, the selected tracks): directly after the take lane of that track listed in `after`, or after its last take lane. Each is named `Take N`, one more than the highest number of a lane of the track named `Take` and a number, `Take 1` on a track with none. All of them are one undo step. The result's `lanes` are the new lanes' IDs.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `after` | array of [`TakeLaneId`](Command-reference-types#takelaneid) | no | Take lanes to add the new ones directly after, for the tracks they belong to. A track with none of them gets its new lane after its last take lane. |
+| `tracks` | array or null | no | The audio or MIDI tracks to add a take lane to. Left out, the selected tracks. |
+
+Result: [`LanesResult`](Command-reference-types#lanesresult).
+
+#### `take_lane.move`
+
+**Move Take Lane(s)**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves take lanes, which must all be on one track, to a new place among that track's take lanes, keeping their order: `index` counts from 0, the lane nearest the main lane, among the lanes that are not moved. The main lane stays first.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lanes` | array of [`TakeLaneId`](Command-reference-types#takelaneid) | yes | The take lanes. |
+| `index` | integer, at least 0 | yes | The place they take among the track's other take lanes, counted from 0 for the lane nearest the main lane. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `take_lane.move_comp_edge`
+
+**Move Comp Edge**. Permission: `edit`. Contexts: `arrangement`.
+
+Moves the boundary between two adjacent main-lane clips that each play a take-lane clip (`take_lane.comp_sources`) from `from` to `to`: the earlier clip's right edge and the later clip's left edge move together, each playing on what its take-lane clip plays there. The boundary goes no further than the growing clip's take-lane clip reaches, and leaves each clip at least a tick long. It is one undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The audio or MIDI track. |
+| `from` | [`Position`](Command-reference-types#position) | yes | Where two adjacent main-lane clips meet now. |
+| `to` | [`Position`](Command-reference-types#position) | yes | Where they should meet. |
+
+Result: [`CompResult`](Command-reference-types#compresult).
+
+#### `take_lane.rename`
+
+**Rename Take Lane**. Permission: `edit`. Contexts: `arrangement`.
+
+Gives a take lane a new name. An empty name is refused.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lane` | [`TakeLaneId`](Command-reference-types#takelaneid) | yes | The take lane. |
+| `name` | string | yes | Its new name, which can't be empty. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `take_lane.replace_with_take`
+
+**Replace with Next or Previous Take**. Permission: `edit`. Contexts: `arrangement`.
+
+Replaces a track's main-lane material in `start`..`end` with the next take's (`direction` `next`, the take lane below) or the previous take's (`previous`, the one above), placed as `take_lane.copy_to_main_lane` places it, skipping take lanes with no clip in the range. With `lane` given, the selection is on that take lane and the next or previous take is counted from it; left out, the selection is on the main lane, and each main-lane clip's part of the range is counted from the take lane it uses (`take_lane.comp_sources`), a part that uses none from before the first take lane. A part with no take lane left in that direction is left as it was. It is one undo step, an edit, and destructive as well when it replaces or shortens a main-lane clip. A frozen track refuses it.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The audio or MIDI track whose main lane is changed. |
+| `start` | [`Position`](Command-reference-types#position) | yes | Where the range starts, in ticks or as `bar.beat.sixteenth` text. |
+| `end` | [`Position`](Command-reference-types#position) | yes | Where the range ends, after `start`. |
+| `direction` | [`TakeDirection`](Command-reference-types#takedirection) | yes | Whether to take the next or the previous take. |
+| `lane` | [`TakeLaneId`](Command-reference-types#takelaneid) or null | no | The take lane the selection is on, from which the next or previous take is counted. Left out, the selection is on the main lane, and each of its clips counts from the take lane it uses. |
+
+Result: [`CompResult`](Command-reference-types#compresult).
+
+#### `take_lane.set_audition`
+
+**Audition Take Lane**. Permission: `edit`. Contexts: `arrangement`.
+
+Switches the audition of a take lane on or off. While a take lane is auditioned, its track plays that lane's clips in place of its main lane's, from the next block; a track has at most one, so switching one on switches off the one auditioned before. Session clips are unaffected. It is saved with the set.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `lane` | [`TakeLaneId`](Command-reference-types#takelaneid) | yes | The take lane. |
+| `on` | boolean | yes | Whether it is auditioned. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+### Area `track`
+
+#### `track.add_take_lane`
+
+**Add Take Lane**. Permission: `edit`. Contexts: `arrangement`.
+
+Adds a take lane under an audio or MIDI track's main lane, after the lanes it has, or at `index` among them (0 is the lane nearest the main lane). `lane.name` names it and `lane.clips` are the clips it holds, each with a `name`, a `start` and `length` in ticks (705,600 to the quarter note), and `data`: audio as `clip.create` takes it, or tagged `audio` or `midi`. The lane and its clips are given IDs when `id` is left out. A lane holds clips of its track's kind. The track plays only its main lane, or the take lane that is auditioned in its place (`take_lane.set_audition`); recording adds a lane for every take and copies the latest to the main lane. Read the lanes back with the query tool's `track` `take_lanes`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `track` | [`TrackId`](Command-reference-types#trackid) | yes | The audio or MIDI track. |
+| `lane` | [`NewTakeLane`](Command-reference-types#newtakelane) | yes | The lane and its clips. |
+| `index` | integer or null | no | Where among the track's take lanes the new one goes, counted from 0 for the lane nearest the main lane. Left out, after the last. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -11635,6 +11859,7 @@ Arguments:
 |---|---|---|---|
 | `at` | [`Position`](Command-reference-types#position) or null | no | Where the audio goes in the Arrangement. Left out, the time selection's start, or the insert marker. |
 | `channels` | [`Channels`](Command-reference-types#channels) | no | How many channels the pasted file holds. |
+| `lane` | [`TakeLaneId`](Command-reference-types#takelaneid) or null | no | The take lane to paste onto, of an audio track. The first source's audio goes on it, and each later source's on the take lane at the same place among the take lanes of the track it lands on, a lane being added where the track has none there. Left out, the main lane. |
 | `scene` | [`SceneId`](Command-reference-types#sceneid) or null | no | The Session slot to paste into. Left out, the Arrangement. |
 | `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track to paste onto. Left out, the selected track. |
 

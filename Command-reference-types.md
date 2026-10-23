@@ -4913,6 +4913,83 @@ What `search.commands` returns.
 
 </details>
 
+### `CompResult`
+
+What the comp commands made on the main lane.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `created` | array of [`ClipId`](#clipid) | yes | The new main-lane clips. |
+| `undo_step` | boolean | yes | Whether the undo history gained a step. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What the comp commands made on the main lane.",
+  "properties": {
+    "created": {
+      "description": "The new main-lane clips.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    },
+    "undo_step": {
+      "description": "Whether the undo history gained a step.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "created",
+    "undo_step"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `CompSourcesResult`
+
+What `take_lane.comp_sources` reports.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `stretches` | array of [`UsedStretch`](#usedstretch) | yes | Each stretch of the main lane that plays take-lane material, in main-lane order. A stretch played by identical clips on several take lanes is listed once for each. |
+| `unused_lanes` | array of [`TakeLaneId`](#takelaneid) | yes | The take lanes none of whose material the main lane uses. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `take_lane.comp_sources` reports.",
+  "properties": {
+    "stretches": {
+      "description": "Each stretch of the main lane that plays take-lane material, in main-lane order. A stretch played by identical clips on several take lanes is listed once for each.",
+      "items": {
+        "$ref": "#/$defs/UsedStretch"
+      },
+      "type": "array"
+    },
+    "unused_lanes": {
+      "description": "The take lanes none of whose material the main lane uses.",
+      "items": {
+        "$ref": "#/$defs/TakeLaneId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "stretches",
+    "unused_lanes"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ComplexProSettings`
 
 Complex Pro's controls.
@@ -11902,6 +11979,37 @@ One of:
 
 </details>
 
+### `LanesResult`
+
+The take lanes `take_lane.insert` and `take_lane.duplicate` made.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `lanes` | array of [`TakeLaneId`](#takelaneid) | yes | The new take lanes, in the order of the tracks and lanes given. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The take lanes `take_lane.insert` and `take_lane.duplicate` made.",
+  "properties": {
+    "lanes": {
+      "description": "The new take lanes, in the order of the tracks and lanes given.",
+      "items": {
+        "$ref": "#/$defs/TakeLaneId"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "lanes"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `LaunchMode`
 
 How a Session clip's launch button behaves (the clip's Launch Mode, and the Default Launch Mode setting).
@@ -15202,6 +15310,55 @@ The device `device.add` adds.
   },
   "required": [
     "kind",
+    "name"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `NewTakeLane`
+
+A new take lane: its `name`, the `clips` it holds, and its `id`, issued when it's left out.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The lane's name, such as `Take 1`. |
+| `clips` | array of [`TakeClip`](#takeclip) | no | The clips on the lane. |
+| `id` | [`TakeLaneId`](#takelaneid) or null | no | The lane's ID. Left out, the editor issues one. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A new take lane: its `name`, the `clips` it holds, and its `id`, issued when it's left out.",
+  "properties": {
+    "clips": {
+      "default": [],
+      "description": "The clips on the lane.",
+      "items": {
+        "$ref": "#/$defs/TakeClip"
+      },
+      "type": "array"
+    },
+    "id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TakeLaneId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The lane's ID. Left out, the editor issues one."
+    },
+    "name": {
+      "description": "The lane's name, such as `Take 1`.",
+      "type": "string"
+    }
+  },
+  "required": [
     "name"
   ],
   "type": "object"
@@ -22299,36 +22456,48 @@ What `browser.tags` reports: the tag groups and their tags, and, for the items n
 
 ### `TakeClip`
 
-A recorded pass on a take lane: its `name`, `start` and `length` in ticks (705,600 to the quarter note), and the audio clip `data` it plays.
+A clip for a new take lane: its `name`, `start` and `length` in ticks (705,600 to the quarter note), and the `data` it plays, audio as `clip.create` takes it or tagged `audio` or `midi`. Its `id` is issued when it's left out.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `name` | string | yes | The pass's name, which may be empty. |
-| `start` | [`Ticks`](#ticks) | yes | Where the pass starts in the arrangement. Never negative. |
-| `length` | [`Ticks`](#ticks) | yes | How long the pass is. Always positive. |
-| `data` | [`AudioData`](#audiodata) | yes | The audio it plays. |
+| `name` | string | yes | The clip's name, which may be empty. |
+| `start` | [`Ticks`](#ticks) | yes | Where the clip starts in the arrangement. Never negative. |
+| `length` | [`Ticks`](#ticks) | yes | How long the clip is. Always positive. |
+| `data` | [`TakeClipData`](#takeclipdata) | yes | What it plays. |
+| `id` | [`ClipId`](#clipid) or null | no | The clip's ID. Left out, the editor issues one. |
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "A recorded pass on a take lane: its `name`, `start` and `length` in ticks (705,600 to the quarter note), and the audio clip `data` it plays.",
+  "description": "A clip for a new take lane: its `name`, `start` and `length` in ticks (705,600 to the quarter note), and the `data` it plays, audio as `clip.create` takes it or tagged `audio` or `midi`. Its `id` is issued when it's left out.",
   "properties": {
     "data": {
-      "$ref": "#/$defs/AudioData",
-      "description": "The audio it plays."
+      "$ref": "#/$defs/TakeClipData",
+      "description": "What it plays."
+    },
+    "id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClipId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The clip's ID. Left out, the editor issues one."
     },
     "length": {
       "$ref": "#/$defs/Ticks",
-      "description": "How long the pass is. Always positive."
+      "description": "How long the clip is. Always positive."
     },
     "name": {
-      "description": "The pass's name, which may be empty.",
+      "description": "The clip's name, which may be empty.",
       "type": "string"
     },
     "start": {
       "$ref": "#/$defs/Ticks",
-      "description": "Where the pass starts in the arrangement. Never negative."
+      "description": "Where the clip starts in the arrangement. Never negative."
     }
   },
   "required": [
@@ -22343,38 +22512,80 @@ A recorded pass on a take lane: its `name`, `start` and `length` in ticks (705,6
 
 </details>
 
-### `TakeLane`
+### `TakeClipData`
 
-A take lane under a track's main lane: its `name` and its `clips`.
+What a pass handed to `track.add_take_lane` plays: audio data as it was given before take lanes held clips (just the audio's fields), or a clip's data tagged `audio` or `midi`.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | string | yes | The lane's name, such as `Take 1`. |
-| `clips` | array of [`TakeClip`](#takeclip) | yes | The passes on the lane. |
+One of:
+
+- [`ClipData`](#clipdata): Audio or MIDI data, tagged as a clip's is.
+- [`AudioData`](#audiodata): Audio data without the tag.
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
-  "description": "A take lane under a track's main lane: its `name` and its `clips`.",
-  "properties": {
-    "clips": {
-      "description": "The passes on the lane.",
-      "items": {
-        "$ref": "#/$defs/TakeClip"
-      },
-      "type": "array"
+  "anyOf": [
+    {
+      "$ref": "#/$defs/ClipData",
+      "description": "Audio or MIDI data, tagged as a clip's is."
     },
-    "name": {
-      "description": "The lane's name, such as `Take 1`.",
+    {
+      "$ref": "#/$defs/AudioData",
+      "description": "Audio data without the tag."
+    }
+  ],
+  "description": "What a pass handed to `track.add_take_lane` plays: audio data as it was given before take lanes held clips (just the audio's fields), or a clip's data tagged `audio` or `midi`."
+}
+```
+
+</details>
+
+### `TakeDirection`
+
+Which way `take_lane.replace_with_take` goes.
+
+One of:
+
+- `"next"`: The next take, the one below.
+- `"previous"`: The previous take, the one above.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "Which way `take_lane.replace_with_take` goes.",
+  "oneOf": [
+    {
+      "const": "next",
+      "description": "The next take, the one below.",
+      "type": "string"
+    },
+    {
+      "const": "previous",
+      "description": "The previous take, the one above.",
       "type": "string"
     }
-  },
-  "required": [
-    "name",
-    "clips"
-  ],
-  "type": "object"
+  ]
+}
+```
+
+</details>
+
+### `TakeLaneId`
+
+The ID of a take lane: a positive integer, unique within the project and never reused.
+
+Type: integer, at least 1.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "The ID of a take lane: a positive integer, unique within the project and never reused.",
+  "format": "uint64",
+  "minimum": 1,
+  "type": "integer"
 }
 ```
 
@@ -24183,6 +24394,60 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `UsedStretch`
+
+A stretch of a main-lane clip that plays what a take-lane clip plays.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The main-lane clip. |
+| `lane` | [`TakeLaneId`](#takelaneid) | yes | The take lane of the clip it plays. |
+| `source` | [`ClipId`](#clipid) | yes | The take-lane clip. |
+| `start` | integer | yes | Where the stretch starts, in ticks. |
+| `end` | integer | yes | Where it ends, in ticks. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A stretch of a main-lane clip that plays what a take-lane clip plays.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The main-lane clip."
+    },
+    "end": {
+      "description": "Where it ends, in ticks.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "lane": {
+      "$ref": "#/$defs/TakeLaneId",
+      "description": "The take lane of the clip it plays."
+    },
+    "source": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The take-lane clip."
+    },
+    "start": {
+      "description": "Where the stretch starts, in ticks.",
+      "format": "int64",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "clip",
+    "lane",
+    "source",
+    "start",
+    "end"
+  ],
+  "type": "object"
 }
 ```
 
