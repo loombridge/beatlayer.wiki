@@ -4186,6 +4186,56 @@ One of:
 
 </details>
 
+### `ClipEdit`
+
+What an edit across several clips did in one of them.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The clip. |
+| `notes` | array of integer, at least 0 | yes | The notes the edit created or changed in it, by their place in its notes in order afterwards. |
+| `selected` | array of integer, at least 0 | yes | The notes selected in it afterwards. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What an edit across several clips did in one of them.",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The clip."
+    },
+    "notes": {
+      "description": "The notes the edit created or changed in it, by their place in its notes in order afterwards.",
+      "items": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "selected": {
+      "description": "The notes selected in it afterwards.",
+      "items": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "clip",
+    "notes",
+    "selected"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ClipEnvelope`
 
 An envelope a clip carries for a parameter of its track: the parameter it modulates, its breakpoints, and whether it follows the clip's timeline (`linked`, the default) or runs once from the clip's start (`false`).
@@ -4336,6 +4386,48 @@ A Session clip's own launch settings (the Clip View's Launch panel, WP-3.4). The
       "type": "number"
     }
   },
+  "type": "object"
+}
+```
+
+</details>
+
+### `ClipNotes`
+
+Notes of one clip among several shown (Spec: multi-clip-editing R18).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](#clipid) | yes | The MIDI clip. |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order. Left out, the clip's selected notes. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "Notes of one clip among several shown (Spec: multi-clip-editing R18).",
+  "properties": {
+    "clip": {
+      "$ref": "#/$defs/ClipId",
+      "description": "The MIDI clip."
+    },
+    "notes": {
+      "description": "The notes, by their place in the clip's notes in order. Left out, the clip's selected notes.",
+      "items": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "clip"
+  ],
   "type": "object"
 }
 ```
@@ -4577,8 +4669,12 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
 |---|---|---|---|
 | `visible` | boolean | yes | Whether the Clip View shows in the detail area. |
 | `draw_mode` | boolean | yes | Whether Draw Mode is on (B): clicking the note area adds a note, and clicking a note removes it. |
-| `clip` | [`ClipId`](#clipid) or null | yes | The clip the note editor shows; `null` when none does. |
-| `selected` | array of integer, at least 0 | yes | The selected notes, by their place in the clip's notes in order (by start, then pitch). |
+| `clip` | [`ClipId`](#clipid) or null | yes | The clip the note editor shows; `null` when none does. With several clips shown, the foreground clip. |
+| `clips` | array of [`ClipId`](#clipid) | yes | The clips the note editor shows, in the loop bars' order (Spec: multi-clip-editing R1, R2): none, one, or up to eight. |
+| `loop_bars` | array of [`ClipId`](#clipid) | yes | The loop bars selected, in the order of `clips`. |
+| `focus_mode` | boolean | yes | Whether Focus Mode is on (Spec: multi-clip-editing R13). |
+| `selected` | array of integer, at least 0 | yes | The selected notes of the foreground clip, by their place in its notes in order (by start, then pitch). |
+| `clip_selections` | array of [`ClipEdit`](#clipedit) | yes | The selected notes of every clip shown, by clip; the foreground clip's are `selected` too. |
 | `insert_marker` | [`Ticks`](#ticks) or null | yes | The insert marker, in ticks from the beginning of the clip's contents; `null` when there is none. |
 | `time_selection` | array or null | yes | The time selection's start and end, in ticks from the beginning of the clip's contents; `null` when there is none. |
 | `lane` | [`NoteField`](#notefield) | yes | The active lane: `velocity`, `chance` or `release_velocity`, whose controls the footer shows. |
@@ -4605,7 +4701,21 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
           "type": "null"
         }
       ],
-      "description": "The clip the note editor shows; `null` when none does."
+      "description": "The clip the note editor shows; `null` when none does. With several clips shown, the foreground clip."
+    },
+    "clip_selections": {
+      "description": "The selected notes of every clip shown, by clip; the foreground clip's are `selected` too.",
+      "items": {
+        "$ref": "#/$defs/ClipEdit"
+      },
+      "type": "array"
+    },
+    "clips": {
+      "description": "The clips the note editor shows, in the loop bars' order (Spec: multi-clip-editing R1, R2): none, one, or up to eight.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
     },
     "draw_mode": {
       "description": "Whether Draw Mode is on (B): clicking the note area adds a note, and clicking a note removes it.",
@@ -4621,6 +4731,10 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
         }
       ],
       "description": "The parameter whose envelope the Envelopes tab shows; `null` when it shows none."
+    },
+    "focus_mode": {
+      "description": "Whether Focus Mode is on (Spec: multi-clip-editing R13).",
+      "type": "boolean"
     },
     "folded": {
       "description": "Whether the note editor shows only the rows that hold notes (Fold, F).",
@@ -4652,6 +4766,13 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
       "description": "Whether the Show/Hide All Expression Editors switch has hidden every lane.",
       "type": "boolean"
     },
+    "loop_bars": {
+      "description": "The loop bars selected, in the order of `clips`.",
+      "items": {
+        "$ref": "#/$defs/ClipId"
+      },
+      "type": "array"
+    },
     "preview": {
       "description": "Whether the Preview switch is on (Spec: step-recording R1): one switch for every MIDI clip's editor, kept between launches.",
       "type": "boolean"
@@ -4661,7 +4782,7 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
       "description": "The Randomize amounts of the three lanes."
     },
     "selected": {
-      "description": "The selected notes, by their place in the clip's notes in order (by start, then pitch).",
+      "description": "The selected notes of the foreground clip, by their place in its notes in order (by start, then pitch).",
       "items": {
         "format": "uint32",
         "minimum": 0,
@@ -4699,7 +4820,11 @@ What the Clip View shows: which clip it is editing, the notes selected in it, it
     "visible",
     "draw_mode",
     "clip",
+    "clips",
+    "loop_bars",
+    "focus_mode",
     "selected",
+    "clip_selections",
     "insert_marker",
     "time_selection",
     "lane",
@@ -15665,6 +15790,7 @@ What a note edit did, and what's selected afterwards.
 | `notes` | array of integer, at least 0 | yes | The notes the edit created or changed, by their place in the clip's notes in order afterwards. |
 | `selected` | array of integer, at least 0 | yes | The notes selected afterwards. |
 | `undo_step` | boolean | yes | Whether the edit was recorded as an undo step: false when it changed nothing. |
+| `clips` | array of [`ClipEdit`](#clipedit) | no | Across several clips (Spec: multi-clip-editing R18): what the edit did in each clip. `notes` and `selected` above are the first clip's. |
 
 <details><summary>JSON Schema</summary>
 
@@ -15672,6 +15798,13 @@ What a note edit did, and what's selected afterwards.
 {
   "description": "What a note edit did, and what's selected afterwards.",
   "properties": {
+    "clips": {
+      "description": "Across several clips (Spec: multi-clip-editing R18): what the edit did in each clip. `notes` and `selected` above are the first clip's.",
+      "items": {
+        "$ref": "#/$defs/ClipEdit"
+      },
+      "type": "array"
+    },
     "notes": {
       "description": "The notes the edit created or changed, by their place in the clip's notes in order afterwards.",
       "items": {

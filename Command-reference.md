@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-745 commands in 45 areas.
+750 commands in 45 areas.
 
 ## Permission classes
 
@@ -196,6 +196,7 @@ Each command has:
 | [`clip.delete_envelope_breakpoint`](Command-reference-commands#clipdelete_envelope_breakpoint) | Delete Envelope Breakpoint | `edit` |  |  |
 | [`clip.delete_transients`](Command-reference-commands#clipdelete_transients) | Delete Transients | `edit` | `Cmd+Shift+Delete` | `Ctrl+Shift+Delete` |
 | [`clip.delete_warp_markers`](Command-reference-commands#clipdelete_warp_markers) | Delete Warp Markers | `edit` | `Delete` | `Delete` |
+| [`clip.duplicate_loop`](Command-reference-commands#clipduplicate_loop) | Duplicate Loop | `edit` | `Cmd+D` | `Ctrl+D` |
 | [`clip.edit_sample`](Command-reference-commands#clipedit_sample) | Edit Sample | `external` |  |  |
 | [`clip.insert_transient`](Command-reference-commands#clipinsert_transient) | Insert Transient | `edit` | `Cmd+Shift+I` | `Ctrl+Shift+I` |
 | [`clip.insert_warp_marker`](Command-reference-commands#clipinsert_warp_marker) | Insert Warp Marker | `edit` | `Cmd+I` | `Ctrl+I` |
@@ -240,6 +241,7 @@ Each command has:
 | [`clip.set_region`](Command-reference-commands#clipset_region) | Set Clip Start and End | `edit` |  |  |
 | [`clip.set_scale`](Command-reference-commands#clipset_scale) | Set Clip Scale | `edit` |  |  |
 | [`clip.set_segment_bpm`](Command-reference-commands#clipset_segment_bpm) | Set Warp Segment BPM | `edit` |  |  |
+| [`clip.set_signature`](Command-reference-commands#clipset_signature) | Set MIDI Clip Signature | `edit` |  |  |
 | [`clip.set_tempo_leader`](Command-reference-commands#clipset_tempo_leader) | Switch Lead/Follow | `edit` |  |  |
 | [`clip.set_velocity_amount`](Command-reference-commands#clipset_velocity_amount) | Set Clip Velocity Amount | `edit` |  |  |
 | [`clip.set_warp`](Command-reference-commands#clipset_warp) | Clip Warp On/Off | `edit` |  |  |
@@ -254,9 +256,12 @@ Each command has:
 | [`clip.warp_as_loop`](Command-reference-commands#clipwarp_as_loop) | Warp as Loop | `edit` |  |  |
 | [`clip.warp_from_here`](Command-reference-commands#clipwarp_from_here) | Warp From Here | `edit` |  |  |
 | [`clip.warp_selection_as_loop`](Command-reference-commands#clipwarp_selection_as_loop) | Warp Selection as Loop | `edit` |  |  |
+| [`clip_view.focus_mode`](Command-reference-commands#clip_viewfocus_mode) | Focus Mode | `read` | `N` | `N` |
+| [`clip_view.foreground`](Command-reference-commands#clip_viewforeground) | Foreground Clip | `read` |  |  |
 | [`clip_view.quantize_settings`](Command-reference-commands#clip_viewquantize_settings) | Quantize Settings | `read` | `Cmd+Shift+U` | `Ctrl+Shift+U` |
 | [`clip_view.sample_editor`](Command-reference-commands#clip_viewsample_editor) | Sample Editor State | `read` |  |  |
 | [`clip_view.sample_view`](Command-reference-commands#clip_viewsample_view) | Zoom Sample Editor | `read` | `Z`; `X`; `W`; `H` | `Z`; `X`; `W`; `H` |
+| [`clip_view.select_loop_bars`](Command-reference-commands#clip_viewselect_loop_bars) | Select Loop Bars | `read` |  |  |
 | [`clip_view.select_notes`](Command-reference-commands#clip_viewselect_notes) | Select Notes | `read` | `Cmd+A`; `Cmd+A` | `Ctrl+A`; `Ctrl+A` |
 | [`clip_view.select_time`](Command-reference-commands#clip_viewselect_time) | Select Time | `read` |  |  |
 | [`clip_view.select_transients`](Command-reference-commands#clip_viewselect_transients) | Select Transients | `read` |  |  |
@@ -868,6 +873,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.delete_envelope_breakpoint`](Command-reference-commands#clipdelete_envelope_breakpoint) | the query tool's `clip` | `envelopes` |
 | [`clip.delete_transients`](Command-reference-commands#clipdelete_transients) | `clip.transients` | `transients` |
 | [`clip.delete_warp_markers`](Command-reference-commands#clipdelete_warp_markers) | the query tool's `clip` | `data.audio.warp_markers` |
+| [`clip.duplicate_loop`](Command-reference-commands#clipduplicate_loop) | the query tool's `clip` | `data.midi.loop_end` |
 | [`clip.edit_sample`](Command-reference-commands#clipedit_sample) | the query tool's `clip` | `data.audio.media` |
 | [`clip.insert_transient`](Command-reference-commands#clipinsert_transient) | `clip.transients` | `transients` |
 | [`clip.insert_warp_marker`](Command-reference-commands#clipinsert_warp_marker) | the query tool's `clip` | `data.audio.warp_markers` |
@@ -910,6 +916,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`clip.set_region`](Command-reference-commands#clipset_region) | the query tool's `clip` | `data.audio.start` |
 | [`clip.set_scale`](Command-reference-commands#clipset_scale) | the query tool's `clip` | `scale` |
 | [`clip.set_segment_bpm`](Command-reference-commands#clipset_segment_bpm) | the query tool's `clip` | `data.audio.warp_markers` |
+| [`clip.set_signature`](Command-reference-commands#clipset_signature) | the query tool's `clip` | `data.midi.signature` |
 | [`clip.set_tempo_leader`](Command-reference-commands#clipset_tempo_leader) | the query tool's `clip` | `data.audio.tempo_leader` |
 | [`clip.set_velocity_amount`](Command-reference-commands#clipset_velocity_amount) | the query tool's `clip` | `launch.velocity_amount` |
 | [`clip.set_warp`](Command-reference-commands#clipset_warp) | the query tool's `clip` | `data.audio.warp` |

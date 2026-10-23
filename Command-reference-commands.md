@@ -3006,6 +3006,26 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `clip.duplicate_loop`
+
+**Duplicate Loop**. Permission: `edit`. Contexts: `loop-brace`.
+
+Doubles the loop brace of each MIDI clip (`clips`, or the clips of the selected loop bars, or the clip shown) and copies the notes inside it into the new half; notes after the loop's end move later with it, keeping their distance from the end. Cmd-D (Ctrl-D) with the loop brace or loop bars selected, and Duplicate in a loop bar's menu, run it. A clip whose loop would reach past the clip's end is refused. One undo step, named Duplicate Loop.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-LOOP-012 | `Cmd+D` | `Ctrl+D` | `loop-brace` | Duplicate Loop: double the loop and copy its notes into the new half | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array or null | no | The MIDI clips. Left out, the clips of the selected loop bars, or the clip shown. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
 #### `clip.edit_sample`
 
 **Edit Sample**. Permission: `external`. Contexts: `clip-view`.
@@ -3253,8 +3273,9 @@ Arguments:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
 | `name` | string | yes | The new name. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) | no | The clip. |
+| `clips` | array of integer, at least 1 or object | no | Clips to make the same change to, as one undo step, in place of `clip`. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -3667,8 +3688,9 @@ Arguments:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
 | `enabled` | boolean | yes | Whether the clip repeats its loop brace. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) | no | The clip. |
+| `clips` | array of integer, at least 1 or object | no | Clips to make the same change to, as one undo step, in place of `clip`. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -3684,8 +3706,9 @@ Arguments:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The MIDI clip. |
 | `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the brace starts, in ticks from the clip's beginning. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) | no | The MIDI clip. |
+| `clips` | array of integer, at least 1 or object | no | Clips to make the same change to, as one undo step, in place of `clip`. |
 | `end` | [`Ticks`](Command-reference-types#ticks) or null | no | Where it ends, in ticks, after `start`; `null` (or nothing) for the end of the clip. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
@@ -3724,8 +3747,9 @@ Arguments:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The clip. |
 | `mute` | boolean | yes | Whether it's muted. |
+| `clip` | [`ClipId`](Command-reference-types#clipid) | no | The clip. |
+| `clips` | array of integer, at least 1 or object | no | Clips to make the same change to, as one undo step, in place of `clip`. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -3817,6 +3841,24 @@ Arguments:
 | `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The warped audio clip. |
 | `bpm` | number | yes | The tempo in BPM: positive, and from 1 to 1,000 for the clip's. |
 | `marker` | integer or null | no | The marker whose segment to set, by its place in the map, the first being 0: `null` (or nothing) for the first segment's tempo, which scales every segment. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `clip.set_signature`
+
+**Set MIDI Clip Signature**. Permission: `edit`. Contexts: `clip-view`.
+
+Sets a MIDI clip's time signature, as the Clip View's Signature fields do; `signature` `null` makes the clip follow the song's signature at its position.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | no | The MIDI clip. |
+| `clips` | array of integer, at least 1 or object | no | Clips to make the same change to, as one undo step, in place of `clip`. |
+| `signature` | [`TimeSignature`](Command-reference-types#timesignature) or null | no | The clip's signature; `null` (or nothing) follows the song's at the clip's position. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
@@ -4080,6 +4122,42 @@ Result: [`ChangeSet`](Command-reference-types#changeset).
 
 ### Area `clip_view`
 
+#### `clip_view.focus_mode`
+
+**Focus Mode**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
+
+Switches Focus Mode (N, or the Focus button): a tap switches it, and holding N switches it while it's held. It acts while the note editor shows several clips: with it on, edits, drawing and the filters reach the foreground clip alone, and the others show grey. It is off when the app starts and isn't saved or an undo step. `on` says which way; left out, it switches. The result is the Clip View's state.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-040 | `N` | `N` | `note-editor` | Toggle Focus Mode for multi-clip editing (momentary while held) | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `on` | boolean or null | no | Whether Focus Mode ends up on; left out, it switches. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
+#### `clip_view.foreground`
+
+**Foreground Clip**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
+
+Makes one of the clips the note editor shows the foreground clip, as clicking its note or its loop bar does: the expression lanes and the footer edit its notes alone, and with Focus Mode on it is the active clip. Changes only the view: it isn't saved with the set and isn't an undo step. The result is the Clip View's state.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) | yes | The shown clip to make the foreground clip. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
 #### `clip_view.quantize_settings`
 
 **Quantize Settings**. Permission: `read`. Contexts: `note-editor`, `note-selection`, `sample-editor`.
@@ -4141,6 +4219,23 @@ Arguments:
 
 Result: [`SampleEditorState`](Command-reference-types#sampleeditorstate).
 
+#### `clip_view.select_loop_bars`
+
+**Select Loop Bars**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
+
+Selects the loop bars above the note editor of the given clips, in place of the selected ones, or with `toggle` adds each to the selection or takes it out, as Cmd-click does (Ctrl-click on Windows). The last clip given becomes the foreground clip. With Focus Mode on only one bar can be selected. Changes only the view: it isn't an undo step. The result is the Clip View's state.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | no | The clips whose loop bars to select; empty selects none. |
+| `toggle` | boolean | no | Add them to the selected bars, or take out those already selected, as Cmd-click does, instead of replacing the selection. |
+
+Result: [`ClipViewState`](Command-reference-types#clipviewstate).
+
 #### `clip_view.select_notes`
 
 **Select Notes**. Permission: `read`. Contexts: `note-editor`, `note-selection`.
@@ -4160,6 +4255,7 @@ Arguments:
 |---|---|---|---|
 | `add` | boolean | no | Add to the selection instead of replacing it, as Shift with the note-jump keys does. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `mode` | [`NoteSelectMode`](Command-reference-types#noteselectmode) | no | How to change the selection; `replace` if left out. |
 | `notes` | array of integer, at least 0 | no | The notes, by their place in the clip's notes in order (by start, then pitch). Empty with `replace` clears the selection, and empty with `select` chooses the notes `select` names. |
 | `select` | [`NoteSelection`](Command-reference-types#noteselection) or null | no | What to select when `notes` is empty: the notes the keyboard reaches (Option with the arrows), every note in the clip's span (Cmd-A), or the notes at a pitch (a key in the piano ruler). |
@@ -7770,6 +7866,7 @@ Arguments:
 | `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to change. |
 | `by` | number | yes | How much to add to each note's value; negative lowers it. Whole numbers for the whole-number fields; for `chance`, a fraction (0.1 is 10 %). |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
@@ -7811,6 +7908,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes, or with none selected the notes that start inside the time selection. |
 
 Result: [`NoteClipboardState`](Command-reference-types#noteclipboardstate).
@@ -7832,6 +7930,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes, or with none selected the notes that start inside the time selection. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
@@ -7854,6 +7953,7 @@ Arguments:
 |---|---|---|---|
 | `active` | boolean or null | no | Whether the notes end up active (`true`) or deactivated (`false`). Left out, they are deactivated, or activated when every one of them is deactivated already. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
@@ -7875,6 +7975,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
@@ -7896,6 +7997,7 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes, or with none selected the notes that start inside the time selection. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
@@ -7979,6 +8081,7 @@ Arguments:
 |---|---|---|---|
 | `by` | [`Ticks`](Command-reference-types#ticks) or null | no | How far to move them in time, in ticks; negative is earlier. Give `by` or `semitones`, or both. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `copy` | boolean or null | no | Copy them instead of moving them, as Option-dragging a note does: the copies land where the notes would have gone and the originals stay. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 | `semitones` | integer or null | no | How far to move them in pitch, in semitones; negative is lower. |
@@ -8043,6 +8146,7 @@ Arguments:
 |---|---|---|---|
 | `amount` | integer or null | no | How far each note moves toward its grid line, from 0 to 100 percent. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `grid` | [`Ticks`](Command-reference-types#ticks) or null | no | The grid line spacing in ticks, over the Quantize settings. Lines are laid out from each bar's start, as the editing grid's are; a spacing of whole bars counts bars from 1.1.1. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 | `target` | [`QuantizeTarget`](Command-reference-types#quantizetarget) or null | no | What to move toward the grid. |
@@ -8065,6 +8169,7 @@ Arguments:
 | `from` | number | yes | The value the first note takes. |
 | `to` | number | yes | The value the last note takes. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
@@ -8084,6 +8189,7 @@ Arguments:
 | `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to randomise: `velocity`, `release_velocity` or `chance`. |
 | `amount` | number | yes | How far from its value each note may move, in the field's own units: 0 to 127 for the velocities, 0 to 1 for `chance` (0.25 is 25 %). |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes, or with none selected every note in the clip's span. |
 | `seed` | integer or null | no | Seeds the draw: the same seed with the same notes gives the same values. Left out, each call draws afresh. |
 
@@ -8103,6 +8209,7 @@ Arguments:
 |---|---|---|---|
 | `by` | [`Ticks`](Command-reference-types#ticks) | yes | How far each note's end moves, in ticks; negative is shorter. A note keeps at least one tick of length. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
@@ -8121,6 +8228,7 @@ Arguments:
 |---|---|---|---|
 | `field` | [`NoteField`](Command-reference-types#notefield) | yes | Which value to set. |
 | `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `clips` | array or null | no | The clips, each with its notes, in place of `clip` and `notes` (Spec: multi-clip-editing R18). Left out with `clip` and `notes`, the selected notes of every clip shown, or of the active clip alone in Focus Mode. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
 | `value` | number or null | no | The value, within the field's range, for every one of the notes. Give this or `values`. |
 | `values` | array or null | no | One value for each of the notes, in the order they're named, each within the field's range: what drawing across a lane gives. Give this or `value`. |
