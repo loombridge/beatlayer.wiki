@@ -7922,6 +7922,28 @@ Arguments:
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 
+#### `note.group`
+
+**Group Notes**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Puts notes (`notes`, or the selected notes) in a new probability group of `kind`: `play_all` plays all of its notes or none, `play_one` plays one of them, chosen evenly. Left out, `kind` is the one made last in this session, `play_all` until one is chosen. Notes leave the group they were in, a group left with fewer than two notes ends, and the new group's chance is that of its first note in the clip's order, which every note of it takes. Naming every note of one group changes its kind. Refused with fewer than two notes. One undo step, named Group Notes, or Change Group when it changes one group's kind; the notes stay selected. Read the groups back from the clip's `data.midi.groups` and each note's `group`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-031 | `Cmd+G` | `Ctrl+G` | `note-selection` | Group the selected notes (play all) | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `kind` | [`GroupKind`](Command-reference-types#groupkind) or null | no | How the group plays. Left out, the kind made last in this session, `play_all` until one is chosen. |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
 #### `note.join`
 
 **Join Notes**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
@@ -8175,6 +8197,27 @@ Arguments:
 | `from` | [`TickRange`](Command-reference-types#tickrange) or null | no | The range being stretched. Left out, the time selection. |
 | `notes` | array or null | no | The notes, by their place in the clip's notes in order. Left out, the selected notes, or with none selected the notes that start inside `from`. |
 | `point` | [`StretchPoint`](Command-reference-types#stretchpoint) or null | no | A point inside `from` that goes somewhere else: what lies on either side of it is scaled to meet it there. |
+
+Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
+
+#### `note.ungroup`
+
+**Ungroup Notes**. Permission: `edit`. Contexts: `note-editor`, `note-selection`.
+
+Takes notes (`notes`, or the selected notes) out of their probability groups, each keeping its group's chance as its own; a group left with fewer than two notes ends, and naming every note of a group ends it. One undo step, named Ungroup Notes; the notes stay selected. Read the groups back from the clip's `data.midi.groups` and each note's `group`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-NOTE-032 | `Cmd+Shift+G` | `Ctrl+Shift+G` | `note-selection` | Ungroup the selected notes | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `clip` | [`ClipId`](Command-reference-types#clipid) or null | no | The MIDI clip. Left out, the one the Clip View shows (the Arrangement's selected clip). |
+| `notes` | array or null | no | The notes, by their place in the clip's notes in order (by start, then pitch). Left out, the selected notes. Naming every note of a group ends it. |
 
 Result: [`NoteEditResult`](Command-reference-types#noteeditresult).
 

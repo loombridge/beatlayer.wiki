@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-735 commands in 44 areas.
+737 commands in 44 areas.
 
 ## Permission classes
 
@@ -472,6 +472,7 @@ Each command has:
 | [`note.delete`](Command-reference-commands#notedelete) | Delete Notes | `destructive` | `Delete` | `Delete` |
 | [`note.duplicate`](Command-reference-commands#noteduplicate) | Duplicate Notes | `edit` | `Cmd+D` | `Ctrl+D` |
 | [`note.fit_to_time`](Command-reference-commands#notefit_to_time) | Fit to Time Range | `edit` | `Cmd+Option+J` | `Ctrl+Alt+J` |
+| [`note.group`](Command-reference-commands#notegroup) | Group Notes | `edit` | `Cmd+G` | `Ctrl+G` |
 | [`note.join`](Command-reference-commands#notejoin) | Join Notes | `edit` | `Cmd+J` | `Ctrl+J` |
 | [`note.move`](Command-reference-commands#notemove) | Move Notes | `edit` |  |  |
 | [`note.paste`](Command-reference-commands#notepaste) | Paste Notes | `edit` | `Cmd+V` | `Ctrl+V` |
@@ -485,6 +486,7 @@ Each command has:
 | [`note.split_clip`](Command-reference-commands#notesplit_clip) | Split Clip | `edit` | `Cmd+Shift+E` | `Ctrl+Shift+E` |
 | [`note.step_record`](Command-reference-commands#notestep_record) | Step Record | `edit` |  |  |
 | [`note.stretch`](Command-reference-commands#notestretch) | Stretch Notes | `edit` |  |  |
+| [`note.ungroup`](Command-reference-commands#noteungroup) | Ungroup Notes | `edit` | `Cmd+Shift+G` | `Ctrl+Shift+G` |
 | [`pad.delete`](Command-reference-commands#paddelete) | Delete Pad | `destructive` |  |  |
 | [`pad.drop`](Command-reference-commands#paddrop) | Drop on Pad | `edit` |  |  |
 | [`pad.hot_swap`](Command-reference-commands#padhot_swap) | Hot-Swap Pad | `read` |  |  |
@@ -1051,6 +1053,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`note.delete`](Command-reference-commands#notedelete) | the query tool's `clip` | `data.midi.notes` |
 | [`note.duplicate`](Command-reference-commands#noteduplicate) | the query tool's `clip` | `data.midi.notes` |
 | [`note.fit_to_time`](Command-reference-commands#notefit_to_time) | the query tool's `clip` | `data.midi.notes` |
+| [`note.group`](Command-reference-commands#notegroup) | the query tool's `clip` | `data.midi.groups` |
 | [`note.join`](Command-reference-commands#notejoin) | the query tool's `clip` | `data.midi.notes` |
 | [`note.move`](Command-reference-commands#notemove) | the query tool's `clip` | `data.midi.notes` |
 | [`note.paste`](Command-reference-commands#notepaste) | the query tool's `clip` | `data.midi.notes` |
@@ -1063,6 +1066,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`note.split_clip`](Command-reference-commands#notesplit_clip) | the query tool's `track` | `clips` |
 | [`note.step_record`](Command-reference-commands#notestep_record) | the query tool's `clip` | `data.midi.notes` |
 | [`note.stretch`](Command-reference-commands#notestretch) | the query tool's `clip` | `data.midi.notes` |
+| [`note.ungroup`](Command-reference-commands#noteungroup) | the query tool's `clip` | `data.midi.groups` |
 | [`pad.delete`](Command-reference-commands#paddelete) | the query tool's `device` | `chains` |
 | [`pad.drop`](Command-reference-commands#paddrop) | the query tool's `device` | `chains` |
 | [`pad.preview`](Command-reference-commands#padpreview) | `device_view.state` | `devices` |

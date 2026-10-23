@@ -10723,6 +10723,37 @@ What `groove.save` returns.
 
 </details>
 
+### `GroupKind`
+
+How a probability group plays: `play_all` plays all its notes or none, `play_one` plays one of them, chosen evenly.
+
+One of:
+
+- `"play_all"`: All the group's notes play, or none do.
+- `"play_one"`: One of the group's notes plays, each equally likely.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "How a probability group plays: `play_all` plays all its notes or none, `play_one` plays one of them, chosen evenly.",
+  "oneOf": [
+    {
+      "const": "play_all",
+      "description": "All the group's notes play, or none do.",
+      "type": "string"
+    },
+    {
+      "const": "play_one",
+      "description": "One of the group's notes plays, each equally likely.",
+      "type": "string"
+    }
+  ]
+}
+```
+
+</details>
+
 ### `Grouped`
 
 What `device.group` returns.
@@ -14228,6 +14259,7 @@ A MIDI clip's data: its notes, Start and End markers, and loop brace.
 |---|---|---|---|
 | `notes` | array of [`Note`](#note) | yes | The notes, in no particular order. |
 | `end` | [`Ticks`](#ticks) or null | no | The End marker: where a clip whose loop is off stops playing, after the Start marker; `null` (or nothing) for the end of the clip. |
+| `groups` | array of [`NoteGroup`](Command-reference-commands#notegroup) | no | The clip's probability groups and their kinds (Spec: note-editing R21): each note's `group` names one. A group holds two or more notes, all of one chance. |
 | `loop_end` | [`Ticks`](#ticks) or null | no | Where the loop brace ends, in ticks, after its start; `null` (or nothing) for the end of the clip. While the loop is on, the Start marker must be before it. |
 | `loop_start` | [`Ticks`](#ticks) | no | Where the loop brace starts, in ticks: 0 or more; 0 unless given. |
 | `looping` | boolean | no | The Loop switch: whether the clip repeats its loop brace. Off unless given. |
@@ -14250,6 +14282,13 @@ A MIDI clip's data: its notes, Start and End markers, and loop brace.
         }
       ],
       "description": "The End marker: where a clip whose loop is off stops playing, after the Start marker; `null` (or nothing) for the end of the clip."
+    },
+    "groups": {
+      "description": "The clip's probability groups and their kinds (Spec: note-editing R21): each note's `group` names one. A group holds two or more notes, all of one chance.",
+      "items": {
+        "$ref": "#/$defs/NoteGroup"
+      },
+      "type": "array"
     },
     "loop_end": {
       "anyOf": [
@@ -15455,6 +15494,7 @@ A note in a MIDI clip.
 | `velocity` | integer from 1 to 127 | yes | The velocity, from 1 to 127. |
 | `start` | [`Ticks`](#ticks) | yes | Where the note starts, counted from the beginning of the clip's contents: the clip's start less its offset. Never negative. |
 | `length` | [`Ticks`](#ticks) | yes | How long the note lasts. Always positive. |
+| `group` | integer or null | no | The probability group the note belongs to, an ID in the clip's `groups` (Spec: note-editing R21). |
 | `mute` | boolean | no | Whether the note is switched off, so it stays in place but doesn't play. |
 | `pressure` | array of [`PressurePoint`](#pressurepoint) | no | The note's own pressure, played as polyphonic pressure over its length: points in order of `at`, none at the same place. A note with none plays no pressure. |
 | `probability` | number from 0 to 1 | no | The chance the note will play, from 0 to 1: 1 (100 %) unless given. |
@@ -15467,6 +15507,15 @@ A note in a MIDI clip.
 {
   "description": "A note in a MIDI clip.",
   "properties": {
+    "group": {
+      "description": "The probability group the note belongs to, an ID in the clip's `groups` (Spec: note-editing R21).",
+      "format": "uint32",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "key": {
       "description": "The MIDI key, from 0 to 127. Middle C (C3 in Live) is 60.",
       "format": "uint8",
@@ -15695,6 +15744,42 @@ One of:
       "type": "string"
     }
   ]
+}
+```
+
+</details>
+
+### `NoteGroup`
+
+A probability group of a MIDI clip: its ID and kind. Its notes name it by `group` and hold its chance as their own.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer, at least 0 | yes | The ID the group's notes name, unique in the clip. |
+| `kind` | [`GroupKind`](#groupkind) | yes | How the group plays. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A probability group of a MIDI clip: its ID and kind. Its notes name it by `group` and hold its chance as their own.",
+  "properties": {
+    "id": {
+      "description": "The ID the group's notes name, unique in the clip.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "kind": {
+      "$ref": "#/$defs/GroupKind",
+      "description": "How the group plays."
+    }
+  },
+  "required": [
+    "id",
+    "kind"
+  ],
+  "type": "object"
 }
 ```
 
