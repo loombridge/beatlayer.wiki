@@ -30,6 +30,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Agent permissions](Agent-permissions) | Agent permissions per call: edits over other clips, the person's gestures, and agents' tokens |
 | [Alignment delay](Alignment-delay) | The alignment delay device |
 | [App shell](App-shell) | The app shell: start-up, sets, the Settings window's Audio page, and the CPU meter |
+| [ARA hosting](ARA-hosting) | ARA 2 hosting |
 | [Arpeggiator](Arpeggiator) | The arpeggiator MIDI effect |
 | [Arrangement editing](Arrangement-editing) | Arrangement editing: selecting, moving, resizing, splitting, and the clipboard |
 | [Arrangement view](Arrangement-view) | The Arrangement View: layout, navigation, Follow, and the editing grid |

@@ -22,13 +22,14 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 156 specs</summary>
+<summary>All 157 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
 - [Agent permissions](Agent-permissions)
 - [Alignment delay](Alignment-delay)
 - [App shell](App-shell)
+- [ARA hosting](ARA-hosting)
 - [Arpeggiator](Arpeggiator)
 - [Arrangement editing](Arrangement-editing)
 - [Arrangement view](Arrangement-view)
