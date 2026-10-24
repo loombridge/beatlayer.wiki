@@ -404,7 +404,7 @@ Result: [`ChangeSet`](Command-reference#changeset).
 
 **Move Clip**. Permission: `edit`. Contexts: `arrangement`.
 
-Moves a clip so it starts at `start`, on the same track or another track of the same kind (audio or MIDI). Its length and contents don't change. To move several clips together, use `clip.move_by`.
+Moves a clip so it starts at `start`, on the same track or another track of the same kind (audio or MIDI). Its length and contents don't change. To move several clips together, use `clip.move_by`. On a linked track it makes the same edit on every track linked with it, in the same undo step, and the result lists everything it changed; give `linked`: false to edit only what the arguments name.
 
 Default keys: none.
 
@@ -415,6 +415,7 @@ Arguments:
 | `clip` | [`ClipId`](Command-reference#clipid) | yes | The clip. |
 | `track` | [`TrackId`](Command-reference#trackid) | yes | The track it moves to. |
 | `start` | [`Ticks`](Command-reference#ticks) | yes | Its new start. |
+| `linked` | boolean | no | Whether the edit reaches the tracks linked with the ones it names (the same on each); true if left out. Give false to limit it to what it names. |
 
 Result: [`ChangeSet`](Command-reference#changeset).
 
@@ -828,7 +829,7 @@ Result: [`ChangeSet`](Command-reference#changeset).
 
 **Set Clip Fades**. Permission: `edit`. Contexts: `arrangement`.
 
-Sets the lengths, in seconds, of an audio clip's fade-in, from silence at the clip's start in the arrangement, and its fade-out, to silence at its end; 0 is no fade. `fade_in_curve` and `fade_out_curve`, from -1 to 1, shape each: 0, the default, is a straight line in amplitude, a positive curve bows the fade towards full level and a negative one towards silence; left out, a curve stays as it is. Short fades stop a clip that starts or ends mid-waveform from clicking: 0.004 (4 ms) is the length that Create Fades on Clip Edges gives new clips. Lengths must be finite, at least 0 and within the clip's limits: a fade-in ends no later than the fade-out begins, and a fade takes in no point where the clip goes round its loop brace. Where a crossfade begins or ends at the clip, this sets the crossfade's part inside the clip and its curve, and the clip it meets follows; if it can't (its file doesn't reach back that far), the crossfade ends and each clip keeps its own fade. Read the result back with the query tool's `clip` field `data` and the clip's `fade_in_before` and `fade_out_after`.
+Sets the lengths, in seconds, of an audio clip's fade-in, from silence at the clip's start in the arrangement, and its fade-out, to silence at its end; 0 is no fade. `fade_in_curve` and `fade_out_curve`, from -1 to 1, shape each: 0, the default, is a straight line in amplitude, a positive curve bows the fade towards full level and a negative one towards silence; left out, a curve stays as it is. Short fades stop a clip that starts or ends mid-waveform from clicking: 0.004 (4 ms) is the length that Create Fades on Clip Edges gives new clips. Lengths must be finite, at least 0 and within the clip's limits: a fade-in ends no later than the fade-out begins, and a fade takes in no point where the clip goes round its loop brace. Where a crossfade begins or ends at the clip, this sets the crossfade's part inside the clip and its curve, and the clip it meets follows; if it can't (its file doesn't reach back that far), the crossfade ends and each clip keeps its own fade. Read the result back with the query tool's `clip` field `data` and the clip's `fade_in_before` and `fade_out_after`. On a linked track it makes the same edit on every track linked with it, in the same undo step, and the result lists everything it changed; give `linked`: false to edit only what the arguments name.
 
 Default keys: none.
 
@@ -841,6 +842,7 @@ Arguments:
 | `fade_out` | number, at least 0 | yes | The fade-out's length in seconds up to the clip's end: 0 for none. Where a crossfade ends at the clip's end, this is how far before the end it begins. |
 | `fade_in_curve` | number or null | no | The fade-in's curve, from −1 to 1: 0 is a straight line, a positive curve bows towards full level and a negative one towards silence. Left out, the curve stays as it is. |
 | `fade_out_curve` | number or null | no | The fade-out's curve, from −1 to 1. Left out, the curve stays as it is. |
+| `linked` | boolean | no | Whether the edit reaches the tracks linked with the ones it names (the same on each); true if left out. Give false to limit it to what it names. |
 
 Result: [`ChangeSet`](Command-reference#changeset).
 
@@ -975,7 +977,7 @@ Result: [`ChangeSet`](Command-reference#changeset).
 
 **Resize Clip**. Permission: `edit`. Contexts: `arrangement`.
 
-Changes how long a clip is, in ticks, keeping its start and its contents. The length must be positive.
+Changes how long a clip is, in ticks, keeping its start and its contents. The length must be positive. On a linked track it makes the same edit on every track linked with it, in the same undo step, and the result lists everything it changed; give `linked`: false to edit only what the arguments name.
 
 Default keys: none.
 
@@ -985,6 +987,7 @@ Arguments:
 |---|---|---|---|
 | `clip` | [`ClipId`](Command-reference#clipid) | yes | The clip. |
 | `length` | [`Ticks`](Command-reference#ticks) | yes | The new length. |
+| `linked` | boolean | no | Whether the edit reaches the tracks linked with the ones it names (the same on each); true if left out. Give false to limit it to what it names. |
 
 Result: [`ChangeSet`](Command-reference#changeset).
 
