@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-792 commands in 46 areas.
+802 commands in 47 areas.
 
 ## Permission classes
 
@@ -294,6 +294,7 @@ Each command has:
 | [`clip_view.select_warp_markers`](Command-reference-commands#clip_viewselect_warp_markers) | Select Warp Markers | `read` |  |  |
 | [`clip_view.set_insert_marker`](Command-reference-commands#clip_viewset_insert_marker) | Set Insert Marker | `read` |  |  |
 | [`clip_view.set_preview`](Command-reference-commands#clip_viewset_preview) | MIDI Note Editor Preview | `edit` |  |  |
+| [`clip_view.show_panel`](Command-reference-commands#clip_viewshow_panel) | Show Clip View Panel | `read` |  |  |
 | [`clip_view.step_input_mode`](Command-reference-commands#clip_viewstep_input_mode) | Step Input Mode | `edit` | `Cmd+Shift+B` | `Ctrl+Shift+B` |
 | [`device.add`](Command-reference-commands#deviceadd) | Add Device | `edit` |  |  |
 | [`device.add_layers`](Command-reference-commands#deviceadd_layers) | Add Samples | `external` |  |  |
@@ -462,6 +463,15 @@ Each command has:
 | [`midi.ports`](Command-reference-commands#midiports) | MIDI Ports | `read` |  |  |
 | [`midi.set_port`](Command-reference-commands#midiset_port) | Set MIDI Port | `external` |  |  |
 | [`midi.toggle_computer_keyboard`](Command-reference-commands#miditoggle_computer_keyboard) | Computer MIDI Keyboard | `edit` | `M` | `M` |
+| [`midi_tool.apply`](Command-reference-commands#midi_toolapply) | Apply MIDI Tool | `edit` | `Cmd+Enter` | `Ctrl+Enter` |
+| [`midi_tool.choose`](Command-reference-commands#midi_toolchoose) | Choose MIDI Tool | `edit` |  |  |
+| [`midi_tool.close`](Command-reference-commands#midi_toolclose) | Close MIDI Tool Application | `read` |  |  |
+| [`midi_tool.list`](Command-reference-commands#midi_toollist) | List MIDI Tools | `read` |  |  |
+| [`midi_tool.reseed`](Command-reference-commands#midi_toolreseed) | Reseed MIDI Tool | `edit` |  |  |
+| [`midi_tool.reset`](Command-reference-commands#midi_toolreset) | Reset MIDI Tool | `edit` |  |  |
+| [`midi_tool.set`](Command-reference-commands#midi_toolset) | Set MIDI Tool Parameters | `edit` |  |  |
+| [`midi_tool.set_auto`](Command-reference-commands#midi_toolset_auto) | Set MIDI Tool Auto | `edit` |  |  |
+| [`midi_tool.state`](Command-reference-commands#midi_toolstate) | MIDI Tool State | `read` |  |  |
 | [`mixer.arm_exclusive`](Command-reference-commands#mixerarm_exclusive) | Arm Track Exclusively | `edit` |  |  |
 | [`mixer.set_arm`](Command-reference-commands#mixerset_arm) | Arm Track | `edit` | `C` | `C` |
 | [`mixer.set_crossfade_assign`](Command-reference-commands#mixerset_crossfade_assign) | Assign Crossfade | `edit` |  |  |
@@ -1090,6 +1100,12 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`midi.import_file`](Command-reference-commands#midiimport_file) | the query tool's `track` | `clips` |
 | [`midi.set_port`](Command-reference-commands#midiset_port) | `midi.ports` | `ports` |
 | [`midi.toggle_computer_keyboard`](Command-reference-commands#miditoggle_computer_keyboard) | `midi.ports` | `keyboard.on` |
+| [`midi_tool.apply`](Command-reference-commands#midi_toolapply) | the query tool's `clip` | `data.midi.notes` |
+| [`midi_tool.choose`](Command-reference-commands#midi_toolchoose) | `midi_tool.state` | `transformation` |
+| [`midi_tool.reseed`](Command-reference-commands#midi_toolreseed) | the query tool's `clip` | `data.midi.notes` |
+| [`midi_tool.reset`](Command-reference-commands#midi_toolreset) | `midi_tool.state` | `tools[].values` |
+| [`midi_tool.set`](Command-reference-commands#midi_toolset) | `midi_tool.state` | `tools[].values` |
+| [`midi_tool.set_auto`](Command-reference-commands#midi_toolset_auto) | `midi_tool.state` | `tools[].auto` |
 | [`mixer.arm_exclusive`](Command-reference-commands#mixerarm_exclusive) | the query tool's `track` | `mixer.arm` |
 | [`mixer.set_arm`](Command-reference-commands#mixerset_arm) | the query tool's `track` | `mixer.arm` |
 | [`mixer.set_crossfade_assign`](Command-reference-commands#mixerset_crossfade_assign) | the query tool's `track` | `mixer.crossfade` |
