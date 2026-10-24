@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-810 commands in 47 areas.
+811 commands in 47 areas.
 
 ## Permission classes
 
@@ -814,6 +814,7 @@ Each command has:
 | [`view.full_screen`](Command-reference-commands#viewfull_screen) | Full Screen | `read` | `Ctrl+Cmd+F` | `F11` |
 | [`view.lane`](Command-reference-commands#viewlane) | Note Editor Lane | `read` |  |  |
 | [`view.lanes`](Command-reference-commands#viewlanes) | Expression Lanes | `read` |  |  |
+| [`view.set_browser_width`](Command-reference-commands#viewset_browser_width) | Set Browser Width | `read` |  |  |
 | [`view.set_detail_height`](Command-reference-commands#viewset_detail_height) | Set Clip View Height | `read` |  |  |
 | [`view.set_plugin_list_only_missing`](Command-reference-commands#viewset_plugin_list_only_missing) | Show Only Missing Plug-Ins | `read` |  |  |
 | [`view.set_zoom`](Command-reference-commands#viewset_zoom) | Zoom | `edit` |  |  |

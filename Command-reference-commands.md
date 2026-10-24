@@ -13893,6 +13893,22 @@ Arguments:
 
 Result: [`ClipViewState`](Command-reference-types#clipviewstate).
 
+#### `view.set_browser_width`
+
+**Set Browser Width**. Permission: `read`. Contexts: `global`.
+
+Sets the browser's width to `points`, in points at 100% zoom, as dragging the browser's right edge does one frame at a time; a width outside 70 to 4000 points is brought within them, and a window too narrow for it shows the browser narrower, leaving the main view 160 points. Both windows' browsers take it, and it is kept for the next start. Read in `view.state`'s `window.browser_width`. Changes nothing in the set and isn't an undo step.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `points` | number | yes | The browser's width in points at 100%, from 70 to 4000. |
+
+Result: [`ViewResult`](Command-reference-types#viewresult).
+
 #### `view.set_detail_height`
 
 **Set Clip View Height**. Permission: `read`. Contexts: `global`.
