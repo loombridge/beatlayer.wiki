@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-802 commands in 47 areas.
+810 commands in 47 areas.
 
 ## Permission classes
 
@@ -43,17 +43,22 @@ Each command has:
 | [`arrangement.consolidate`](Command-reference-commands#arrangementconsolidate) | Consolidate | `destructive` | `Cmd+J` | `Ctrl+J` |
 | [`arrangement.consolidate_to_scene`](Command-reference-commands#arrangementconsolidate_to_scene) | Consolidate Time to New Scene | `edit` |  |  |
 | [`arrangement.copy`](Command-reference-commands#arrangementcopy) | Copy | `read` | `Cmd+C` | `Ctrl+C` |
+| [`arrangement.copy_time`](Command-reference-commands#arrangementcopy_time) | Copy Time | `read` | `Cmd+Shift+C` | `Ctrl+Shift+C` |
 | [`arrangement.create_fade`](Command-reference-commands#arrangementcreate_fade) | Create Fade | `edit` | `Cmd+Option+F` | `Ctrl+Alt+F` |
 | [`arrangement.cut`](Command-reference-commands#arrangementcut) | Cut | `destructive` | `Cmd+X` | `Ctrl+X` |
+| [`arrangement.cut_time`](Command-reference-commands#arrangementcut_time) | Cut Time | `destructive` | `Cmd+Shift+X` | `Ctrl+Shift+X` |
 | [`arrangement.delete`](Command-reference-commands#arrangementdelete) | Delete | `destructive` | `Delete` | `Delete` |
 | [`arrangement.delete_crossfade`](Command-reference-commands#arrangementdelete_crossfade) | Delete Crossfade | `edit` |  |  |
 | [`arrangement.delete_fades`](Command-reference-commands#arrangementdelete_fades) | Delete Fades | `edit` | `Cmd+Option+Delete` | `Ctrl+Alt+Backspace` |
+| [`arrangement.delete_time`](Command-reference-commands#arrangementdelete_time) | Delete Time | `destructive` | `Cmd+Shift+Delete` | `Ctrl+Shift+Delete` |
 | [`arrangement.duplicate`](Command-reference-commands#arrangementduplicate) | Duplicate | `edit` | `Cmd+D` | `Ctrl+D` |
+| [`arrangement.duplicate_time`](Command-reference-commands#arrangementduplicate_time) | Duplicate Time | `edit` | `Cmd+Shift+D` | `Ctrl+Shift+D` |
 | [`arrangement.fixed_grid`](Command-reference-commands#arrangementfixed_grid) | Fixed Grid | `read` | `Cmd+5` | `Ctrl+5` |
 | [`arrangement.focus_title_bar`](Command-reference-commands#arrangementfocus_title_bar) | Go to Track Title Bar | `read` | `Esc` | `Esc` |
 | [`arrangement.fold_groups`](Command-reference-commands#arrangementfold_groups) | Show Grouped Tracks | `read` | `Plus`; `Minus` | `Plus`; `Minus` |
 | [`arrangement.fold_tracks`](Command-reference-commands#arrangementfold_tracks) | Fold Track | `read` | `U` | `U` |
 | [`arrangement.follow`](Command-reference-commands#arrangementfollow) | Follow | `read` | `Option+Shift+F`; `Option+Shift+F`; `Option+Shift+F` | `Alt+Shift+F`; `Ctrl+Shift+F`; `Ctrl+Shift+F` |
+| [`arrangement.insert_silence`](Command-reference-commands#arrangementinsert_silence) | Insert Silence | `edit` | `Cmd+I` | `Ctrl+I` |
 | [`arrangement.loop_selection`](Command-reference-commands#arrangementloop_selection) | Loop Selection | `edit` | `Cmd+L` | `Ctrl+L` |
 | [`arrangement.move_clips`](Command-reference-commands#arrangementmove_clips) | Move Clips | `edit` |  |  |
 | [`arrangement.narrow_grid`](Command-reference-commands#arrangementnarrow_grid) | Narrow Grid | `read` | `Cmd+1` | `Ctrl+1` |
@@ -62,6 +67,7 @@ Each command has:
 | [`arrangement.optimize_width`](Command-reference-commands#arrangementoptimize_width) | Optimize Width | `read` | `W` | `W` |
 | [`arrangement.overview`](Command-reference-commands#arrangementoverview) | Overview | `read` | `Cmd+Option+O` | `Ctrl+Alt+O` |
 | [`arrangement.paste`](Command-reference-commands#arrangementpaste) | Paste | `edit` | `Cmd+V` | `Ctrl+V` |
+| [`arrangement.paste_time`](Command-reference-commands#arrangementpaste_time) | Paste Time | `edit` | `Cmd+Shift+V` | `Ctrl+Shift+V` |
 | [`arrangement.resize_clips`](Command-reference-commands#arrangementresize_clips) | Resize Clips | `edit` | `Enter then Left`, `Right` | `Enter then Left`, `Right` |
 | [`arrangement.reverse`](Command-reference-commands#arrangementreverse) | Reverse Clip(s) | `edit` | `R` | `R` |
 | [`arrangement.scroll`](Command-reference-commands#arrangementscroll) | Scroll Arrangement | `read` | `Shift+scroll`; `Cmd+Option+drag`; `Cmd+Option+drag` | `Shift+scroll`; `Ctrl+Alt+drag`; `Ctrl+Alt+drag` |
@@ -710,7 +716,9 @@ Each command has:
 | [`song.add_locator`](Command-reference-commands#songadd_locator) | Add Locator | `edit` |  |  |
 | [`song.delete_locator`](Command-reference-commands#songdelete_locator) | Delete Locator | `destructive` |  |  |
 | [`song.delete_tempo_breakpoint`](Command-reference-commands#songdelete_tempo_breakpoint) | Delete Tempo Breakpoint | `edit` |  |  |
+| [`song.delete_time`](Command-reference-commands#songdelete_time) | Delete Time | `destructive` |  |  |
 | [`song.delete_time_signature_change`](Command-reference-commands#songdelete_time_signature_change) | Delete Time Signature Change | `edit` |  |  |
+| [`song.insert_time`](Command-reference-commands#songinsert_time) | Insert Silence | `edit` |  |  |
 | [`song.loop_to_next_locator`](Command-reference-commands#songloop_to_next_locator) | Loop to Next Locator | `edit` |  |  |
 | [`song.move_locator`](Command-reference-commands#songmove_locator) | Move Locator | `edit` |  |  |
 | [`song.move_tempo_breakpoint`](Command-reference-commands#songmove_tempo_breakpoint) | Move Tempo Breakpoint | `edit` |  |  |
@@ -849,14 +857,19 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`arrangement.consolidate_to_scene`](Command-reference-commands#arrangementconsolidate_to_scene) | the query tool's `song` | `scenes` |
 | [`arrangement.create_fade`](Command-reference-commands#arrangementcreate_fade) | the query tool's `clip` | `data.audio.fade_in` |
 | [`arrangement.cut`](Command-reference-commands#arrangementcut) | the query tool's `track` | `clips` |
+| [`arrangement.cut_time`](Command-reference-commands#arrangementcut_time) | the query tool's `track` | `clips` |
 | [`arrangement.delete`](Command-reference-commands#arrangementdelete) | the query tool's `track` | `clips` |
 | [`arrangement.delete_crossfade`](Command-reference-commands#arrangementdelete_crossfade) | the query tool's `clip` | `data.audio.fade_in_before` |
 | [`arrangement.delete_fades`](Command-reference-commands#arrangementdelete_fades) | the query tool's `clip` | `data.audio.fade_in` |
+| [`arrangement.delete_time`](Command-reference-commands#arrangementdelete_time) | the query tool's `track` | `clips` |
 | [`arrangement.duplicate`](Command-reference-commands#arrangementduplicate) | the query tool's `track` | `clips` |
+| [`arrangement.duplicate_time`](Command-reference-commands#arrangementduplicate_time) | the query tool's `track` | `clips` |
+| [`arrangement.insert_silence`](Command-reference-commands#arrangementinsert_silence) | the query tool's `track` | `clips` |
 | [`arrangement.loop_selection`](Command-reference-commands#arrangementloop_selection) | `transport.state` | `loop_start` |
 | [`arrangement.move_clips`](Command-reference-commands#arrangementmove_clips) | the query tool's `track` | `clips` |
 | [`arrangement.nudge`](Command-reference-commands#arrangementnudge) | the query tool's `track` | `clips` |
 | [`arrangement.paste`](Command-reference-commands#arrangementpaste) | the query tool's `track` | `clips` |
+| [`arrangement.paste_time`](Command-reference-commands#arrangementpaste_time) | the query tool's `track` | `clips` |
 | [`arrangement.resize_clips`](Command-reference-commands#arrangementresize_clips) | the query tool's `track` | `clips` |
 | [`arrangement.reverse`](Command-reference-commands#arrangementreverse) | the query tool's `track` | `clips` |
 | [`arrangement.set_crossfade`](Command-reference-commands#arrangementset_crossfade) | the query tool's `clip` | `data.audio.fade_in_before` |
@@ -1264,7 +1277,9 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`song.add_locator`](Command-reference-commands#songadd_locator) | the query tool's `song` | `settings.locators` |
 | [`song.delete_locator`](Command-reference-commands#songdelete_locator) | the query tool's `song` | `settings.locators` |
 | [`song.delete_tempo_breakpoint`](Command-reference-commands#songdelete_tempo_breakpoint) | the query tool's `song` | `settings.tempo` |
+| [`song.delete_time`](Command-reference-commands#songdelete_time) | the query tool's `track` | `clips` |
 | [`song.delete_time_signature_change`](Command-reference-commands#songdelete_time_signature_change) | the query tool's `song` | `settings.time_signatures` |
+| [`song.insert_time`](Command-reference-commands#songinsert_time) | the query tool's `track` | `clips` |
 | [`song.loop_to_next_locator`](Command-reference-commands#songloop_to_next_locator) | the query tool's `song` | `settings.arrangement_loop` |
 | [`song.move_locator`](Command-reference-commands#songmove_locator) | the query tool's `song` | `settings.locators` |
 | [`song.move_tempo_breakpoint`](Command-reference-commands#songmove_tempo_breakpoint) | the query tool's `song` | `settings.tempo` |

@@ -267,6 +267,27 @@ Arguments:
 
 Result: [`ClipboardState`](Command-reference-types#clipboardstate).
 
+#### `arrangement.copy_time`
+
+**Copy Time**. Permission: `read`. Contexts: `arrangement`.
+
+Copies the time selection (or `start` to `end`) from every track, whichever tracks are selected, to the clipboard in place of what it held: each track's clips and parts of clips on its main lane and take lanes, each track's envelopes over the span, the tempo over it, the time-signature markers and locators inside it, and its length. Cmd-Shift-C (Ctrl-Shift-C) runs this, and so does Shift with Copy. The clipboard isn't part of the set, and copying changes nothing in it. The result says what the clipboard holds.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-016 | `Cmd+Shift+C` | `Ctrl+Shift+C` | `arrangement` | Copy time across all tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`TimeClipboardState`](Command-reference-types#timeclipboardstate).
+
 #### `arrangement.create_fade`
 
 **Create Fade**. Permission: `edit`. Contexts: `arrangement`.
@@ -312,6 +333,27 @@ Arguments:
 | `lanes` | array or null | no | The lanes a span of time covers, each a track's own lane or one of its take lanes (the comping spec, R27). Left out, the lanes of the time selection, or `tracks`' own lanes. |
 | `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
 | `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.cut_time`
+
+**Cut Time**. Permission: `destructive`. Contexts: `arrangement`.
+
+Copies the time selection (or `start` to `end`) from every track to the clipboard, as `arrangement.copy_time` does, then deletes it, as `arrangement.delete_time` does. One undo step, `Cut Time`. Cmd-Shift-X (Ctrl-Shift-X) runs this, and so does Shift with Cut. Because it removes the person's work, an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-015 | `Cmd+Shift+X` | `Ctrl+Shift+X` | `arrangement` | Cut time across all tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
 
 Result: [`EditResult`](Command-reference-types#editresult).
 
@@ -377,6 +419,27 @@ Arguments:
 
 Result: [`EditResult`](Command-reference-types#editresult).
 
+#### `arrangement.delete_time`
+
+**Delete Time**. Permission: `destructive`. Contexts: `arrangement`.
+
+Removes the time selection (or `start` to `end`) from every track, whichever tracks are selected, so what follows closes up: clips inside it are deleted, a clip across an edge is cut or split there, and everything after it moves earlier. An envelope keeps its shape up to the span's start and from there takes the shape it had from the span's end, stepping between the two values over one tick where they differ; the tempo steps at the span's start. Time-signature markers and locators inside the span are deleted. The insert marker goes to the span's start with no time selected. One undo step, `Delete Time`. Cmd-Shift-Delete (Ctrl-Shift-Delete) runs this, and so does Shift with Delete. Undo restores it, but because it removes the person's work an agent asks first.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-019 | `Cmd+Shift+Delete` | `Ctrl+Shift+Delete` | `arrangement` | Delete time across all tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
 #### `arrangement.duplicate`
 
 **Duplicate**. Permission: `edit`. Contexts: `arrangement`, `take-lanes`.
@@ -398,6 +461,27 @@ Arguments:
 | `lanes` | array or null | no | The lanes a span of time covers, each a track's own lane or one of its take lanes (the comping spec, R27). Left out, the lanes of the time selection, or `tracks`' own lanes. |
 | `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
 | `tracks` | array or null | no | The tracks a span of time covers. Left out, the selected tracks. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.duplicate_time`
+
+**Duplicate Time**. Permission: `edit`. Contexts: `arrangement`.
+
+Puts a copy of the time selection (or `start` to `end`) from every track straight after it, as `arrangement.copy_time` and `arrangement.paste_time` at its end would, leaving the clipboard as it was. The copy becomes the time selection, so running it again lays down another. One undo step, `Duplicate Time`. Cmd-Shift-D (Ctrl-Shift-D) runs this, and so does Shift with Duplicate.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-018 | `Cmd+Shift+D` | `Ctrl+Shift+D` | `arrangement` | Duplicate time across all tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
 
 Result: [`EditResult`](Command-reference-types#editresult).
 
@@ -501,6 +585,27 @@ Arguments:
 | `paused` | boolean or null | no | Pause following (true), as clicking the beat-time ruler does while the song plays, or resume it (false), as clicking the scrub area does, without switching Follow. |
 
 Result: [`ArrangementState`](#arrangementstate).
+
+#### `arrangement.insert_silence`
+
+**Insert Silence**. Permission: `edit`. Contexts: `arrangement`.
+
+Opens as much empty time as the time selection (or `start` to `end`) is long, at its start, on every track, whichever tracks are selected: a clip across that point is split there, and every clip (main lane and take lanes), automation breakpoint, tempo breakpoint, time-signature marker and locator at or after it moves later. Each envelope, the tempo and the signature hold across the new time the value they had at the point. The Session View's slots and the loop brace are left as they are. The new time becomes the time selection. One undo step, `Insert Silence`. Cmd-I (Ctrl-I) runs this with the Arrangement focused. To give the position and length in ticks, use `song.insert_time`.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-014 | `Cmd+I` | `Ctrl+I` | `arrangement` | Insert silence at the insert marker | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `end` | [`Position`](Command-reference-types#position) or null | no | Where the span ends, after `start`. Left out, the time selection's end. |
+| `start` | [`Position`](Command-reference-types#position) or null | no | Where the span starts. Left out, the time selection's start. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
 
 #### `arrangement.loop_selection`
 
@@ -657,6 +762,26 @@ Arguments:
 | `at` | [`Position`](Command-reference-types#position) or null | no | Where the material starts. Left out, the time selection's start, or the insert marker. |
 | `lane` | [`Lane`](Command-reference-types#lane) or null | no | The lane the clipboard's first lane goes to, a track's own lane or one of its take lanes (the comping spec, R27); its other lanes keep their distance from it, among the tracks and among a track's lanes. Left out, the first lane selected, or the first selected track's main lane. |
 | `track` | [`TrackId`](Command-reference-types#trackid) or null | no | The track the clipboard's first track goes to; its other tracks go to the tracks after it, keeping their spacing. Left out, the first selected track, or the track the material was copied from. |
+
+Result: [`EditResult`](Command-reference-types#editresult).
+
+#### `arrangement.paste_time`
+
+**Paste Time**. Permission: `edit`. Contexts: `arrangement`.
+
+Opens as much time as the clipboard holds at `at` (left out, the time selection's start or the insert marker) on every track, as `arrangement.insert_silence` does, and puts the clipboard's material in it. Material copied with `arrangement.copy_time` or `arrangement.cut_time` goes back on the tracks it came from (a track deleted since gets nothing), with its envelopes, the tempo, the time-signature markers and the locators; clips copied with `arrangement.copy` or `arrangement.cut` go where `arrangement.paste` puts them. The pasted time becomes the time selection. Refused, changing nothing, with nothing on the clipboard. One undo step, `Paste Time`. Cmd-Shift-V (Ctrl-Shift-V) runs this, and so does Shift with Paste.
+
+Default keys:
+
+| Shortcut | macOS | Windows | Context | Action in the reference | Binding |
+|---|---|---|---|---|---|
+| S-ARR-017 | `Cmd+Shift+V` | `Ctrl+Shift+V` | `arrangement` | Paste time across all tracks | runs it |
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Position`](Command-reference-types#position) or null | no | Where the time opens. Left out, the time selection's start, or the insert marker. |
 
 Result: [`EditResult`](Command-reference-types#editresult).
 
@@ -12080,6 +12205,24 @@ Arguments:
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 
+#### `song.delete_time`
+
+**Delete Time**. Permission: `destructive`. Contexts: `arrangement`.
+
+Removes the span from `start` to `end` on every track, whichever tracks are selected, so what follows closes up: clips inside it are deleted, a clip across an edge is cut or split there (leave out `clips` and the part after a split gets a new ID), and every Arrangement clip, take-lane clip, automation breakpoint, tempo breakpoint, time-signature marker and locator at or after `end` moves earlier by the span's length. Markers and locators inside the span are deleted. The Session View's slots and the loop brace are left as they are. One undo step, `Delete Time`. Undo restores it, but because it removes the person's work an agent asks first. To delete the time selected as a person does, use `arrangement.delete_time`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `start` | [`Ticks`](Command-reference-types#ticks) | yes | Where the span starts: 0 (1.1.1) or later. |
+| `end` | [`Ticks`](Command-reference-types#ticks) | yes | Where it ends, after `start`. |
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | no | One new ID for each clip the span lies inside, which the part after the split takes, in track order; left out, the editor issues them. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
 #### `song.delete_time_signature_change`
 
 **Delete Time Signature Change**. Permission: `edit`. Contexts: `global`, `arrangement`.
@@ -12093,6 +12236,24 @@ Arguments:
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the marker is. |
+
+Result: [`ChangeSet`](Command-reference-types#changeset).
+
+#### `song.insert_time`
+
+**Insert Silence**. Permission: `edit`. Contexts: `arrangement`.
+
+Opens `length` ticks of empty time at `at` on every track, whichever tracks are selected: a clip across `at` is split there (leave out `clips` and the part after the split gets a new ID), and every Arrangement clip, take-lane clip, automation breakpoint, tempo breakpoint, time-signature marker and locator at or after `at` moves later by `length`. Each envelope, the tempo and the signature hold across the new time the value they had at `at`. The Session View's slots and the loop brace are left as they are. One undo step, `Insert Silence`. To insert silence at the time selection as a person does, use `arrangement.insert_silence`.
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `at` | [`Ticks`](Command-reference-types#ticks) | yes | Where the time opens: 0 (1.1.1) or later. |
+| `length` | [`Ticks`](Command-reference-types#ticks) | yes | How much time opens; more than 0. |
+| `clips` | array of [`ClipId`](Command-reference-types#clipid) | no | One new ID for each clip the time opens inside, which the part after the split takes, in track order; left out, the editor issues them. |
 
 Result: [`ChangeSet`](Command-reference-types#changeset).
 

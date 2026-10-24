@@ -26029,6 +26029,82 @@ The Time filter's controls in `clip_view.note_filters`.
 
 </details>
 
+### `TimeClipboardState`
+
+What `arrangement.copy_time` put on the clipboard.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `clips` | integer, at least 0 | yes | How many clips it holds, on the main lanes and the take lanes. |
+| `tracks` | integer, at least 0 | yes | How many tracks it holds clips or envelopes of. |
+| `envelopes` | integer, at least 0 | yes | How many envelopes it holds, over every track. |
+| `tempo_breakpoints` | integer, at least 0 | yes | How many tempo breakpoints it holds. |
+| `time_signatures` | integer, at least 0 | yes | How many time-signature markers it holds. |
+| `locators` | integer, at least 0 | yes | How many locators it holds. |
+| `length` | [`Ticks`](#ticks) | yes | How long the span is. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `arrangement.copy_time` put on the clipboard.",
+  "properties": {
+    "clips": {
+      "description": "How many clips it holds, on the main lanes and the take lanes.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "envelopes": {
+      "description": "How many envelopes it holds, over every track.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "length": {
+      "$ref": "#/$defs/Ticks",
+      "description": "How long the span is."
+    },
+    "locators": {
+      "description": "How many locators it holds.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "tempo_breakpoints": {
+      "description": "How many tempo breakpoints it holds.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "time_signatures": {
+      "description": "How many time-signature markers it holds.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "tracks": {
+      "description": "How many tracks it holds clips or envelopes of.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "clips",
+    "tracks",
+    "envelopes",
+    "tempo_breakpoints",
+    "time_signatures",
+    "locators",
+    "length"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `TimeFilter`
 
 The Time filter, in beats of the clip's time signature.
