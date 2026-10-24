@@ -11226,6 +11226,22 @@ Arguments:
 
 Result: [`FileReport`](Command-reference-types#filereport).
 
+#### `set.restore`
+
+**Restore**. Permission: `destructive`. Contexts: `global`.
+
+Replaces the whole song with the one a row of `set.save_history` holds, as one undo step named `Restore Save Point` or `Restore Saved Version` that undo takes back. The set keeps its file and name, and the transport keeps playing. With Save Continuously on the restore is a new save point; every row stays listed. A row that can't be read changes nothing. Read the result back with the query tool's `song` (`undo.next_undo`).
+
+Default keys: none.
+
+Arguments:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | The row's `id`, as `set.save_history` gives it. |
+
+Result: [`Restored`](Command-reference-types#restored).
+
 #### `set.save`
 
 **Save Beatlayer Set**. Permission: `destructive`. Contexts: `global`.
@@ -11309,6 +11325,18 @@ Arguments:
 | `path` | string | yes | Where to save the copy, as a save dialog gives it: a folder and the set's name, such as `/Music/Tango.blset`. |
 
 Result: [`SavedCopy`](Command-reference-types#savedcopy).
+
+#### `set.save_history`
+
+**Save History**. Permission: `read`. Contexts: `global`.
+
+Lists the open set's save history, newest first: the save points Save Continuously kept since the last save (none while it is off), then the set as last saved, then its backups. Each row has an `id` for `set.restore`, its kind (`save_point`, `saved` or `backup`), its time in UTC and its label, which is the edit's name for a save point. A set never saved has no rows. Changes nothing.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SaveHistory`](Command-reference-types#savehistory).
 
 ### Area `settings`
 
@@ -13604,7 +13632,7 @@ Result: [`DetailState`](Command-reference-types#detailstate).
 
 **View State**. Permission: `read`. Contexts: `global`.
 
-Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the detail area under `detail`: which of the Clip View and the Device View show, the Clip View's height and where the focus is (`view.toggle_clip_view`, `view.toggle_device_view`, `view.show_detail_views`, `view.switch_detail_view`, `view.toggle_detail_area`, `view.expand_clip_view`, `view.set_detail_height`, `focus.clip_view`, `focus.device_view`), the assistant's panel, the Undo History (`view.toggle_undo_history`), whether plug-in windows are shown (`view.toggle_plug_in_windows`), the second window under `second_window`: whether it is open, its main view, browser, full-screen mode, zoom, frame and detail area (`view.toggle_second_window`, and the commands above with `window` set to `second`), and `focused_window`, `main` or `second`, the window the commands that act on one window act on without `window`. Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
+Reports what the view commands switch: the main view (Arrangement or Session), whether the browser and the Info View show, full-screen mode and the zoom (`view.toggle_session_arrangement`, `view.toggle_browser`, `view.toggle_info_view`, `view.full_screen`, `view.set_zoom`), the Clip View with Draw Mode, the lane, Fold and the selected notes (`view.toggle_clip_view`, `view.draw_mode`, `view.lane`, `view.fold_notes`), the detail area under `detail`: which of the Clip View and the Device View show, the Clip View's height and where the focus is (`view.toggle_clip_view`, `view.toggle_device_view`, `view.show_detail_views`, `view.switch_detail_view`, `view.toggle_detail_area`, `view.expand_clip_view`, `view.set_detail_height`, `focus.clip_view`, `focus.device_view`), the assistant's panel, the Undo History (`view.toggle_undo_history`), the Save History (`view.toggle_save_history`), whether plug-in windows are shown (`view.toggle_plug_in_windows`), the second window under `second_window`: whether it is open, its main view, browser, full-screen mode, zoom, frame and detail area (`view.toggle_second_window`, and the commands above with `window` set to `second`), and `focused_window`, `main` or `second`, the window the commands that act on one window act on without `window`. Changes nothing. The Arrangement's own view is in `arrangement.state`, the Mixer's in `mixer_view.state`, the Session View's in `session.state` and the Device View's in `device_view.state`.
 
 Default keys: none.
 
@@ -13802,6 +13830,18 @@ Default keys: none.
 Arguments: none (send `{}`).
 
 Result: [`PluginListState`](Command-reference-types#pluginliststate).
+
+#### `view.toggle_save_history`
+
+**Save History**. Permission: `read`. Contexts: `global`.
+
+Shows or hides the Save History panel at the right of the main window, where the Undo History opens (showing one hides the other). The panel lists the open set's save points, then its saved versions, newest first; `set.save_history` lists the same rows and `set.restore` restores one. Whether it shows is view state: it isn't saved with the set and isn't an undo step. Changes nothing in the set.
+
+Default keys: none.
+
+Arguments: none (send `{}`).
+
+Result: [`SaveHistoryState`](Command-reference-types#savehistorystate).
 
 #### `view.toggle_second_window`
 

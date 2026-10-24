@@ -13,7 +13,7 @@ Each command has:
 - **arguments** and a **result** as JSON Schemas generated from the Rust types. An agent sends the arguments as a JSON object. The types they use are under [Types](#types);
 - a **readback** for every command that isn't `read`: the read command or query that shows its effect, so an agent can check what it did ([Readback](#readback)).
 
-789 commands in 46 areas.
+792 commands in 46 areas.
 
 ## Permission classes
 
@@ -658,11 +658,13 @@ Each command has:
 | [`set.open_backup`](Command-reference-commands#setopen_backup) | Open Beatlayer Set Backup | `external` |  |  |
 | [`set.recover`](Command-reference-commands#setrecover) | Recover Set | `destructive` |  |  |
 | [`set.relink_missing`](Command-reference-commands#setrelink_missing) | Relink Missing Files | `external` |  |  |
+| [`set.restore`](Command-reference-commands#setrestore) | Restore | `destructive` |  |  |
 | [`set.save`](Command-reference-commands#setsave) | Save Beatlayer Set | `destructive` | `Cmd+S` | `Ctrl+S` |
 | [`set.save_as`](Command-reference-commands#setsave_as) | Save Beatlayer Set As... | `external` | `Cmd+Shift+S` | `Ctrl+Shift+S` |
 | [`set.save_as_default`](Command-reference-commands#setsave_as_default) | Save Beatlayer Set As Default Set... | `destructive` |  |  |
 | [`set.save_as_template`](Command-reference-commands#setsave_as_template) | Save Beatlayer Set As Template... | `destructive` |  |  |
 | [`set.save_copy`](Command-reference-commands#setsave_copy) | Save a Copy... | `external` |  |  |
+| [`set.save_history`](Command-reference-commands#setsave_history) | Save History | `read` |  |  |
 | [`settings.next_page`](Command-reference-commands#settingsnext_page) | Next Settings Page | `read` | `Option+Tab` | `Ctrl+Tab` |
 | [`settings.previous_page`](Command-reference-commands#settingsprevious_page) | Previous Settings Page | `read` | `Option+Shift+Tab` | `Ctrl+Shift+Tab` |
 | [`settings.set_appearance`](Command-reference-commands#settingsset_appearance) | Appearance | `edit` |  |  |
@@ -810,6 +812,7 @@ Each command has:
 | [`view.toggle_info_view`](Command-reference-commands#viewtoggle_info_view) | Info | `read` | `Shift+Slash` | `Shift+Slash` |
 | [`view.toggle_plug_in_windows`](Command-reference-commands#viewtoggle_plug_in_windows) | Plug-In Windows | `read` | `Cmd+Option+P` | `Ctrl+Alt+P` |
 | [`view.toggle_plugin_list`](Command-reference-commands#viewtoggle_plugin_list) | Plug-In List | `read` |  |  |
+| [`view.toggle_save_history`](Command-reference-commands#viewtoggle_save_history) | Save History | `read` |  |  |
 | [`view.toggle_second_window`](Command-reference-commands#viewtoggle_second_window) | Second Window | `read` | `Cmd+Shift+W` | `Ctrl+Shift+W` |
 | [`view.toggle_session_arrangement`](Command-reference-commands#viewtoggle_session_arrangement) | Toggle Arrangement/Session View | `read` | `Tab` | `Tab` |
 | [`view.toggle_undo_history`](Command-reference-commands#viewtoggle_undo_history) | Undo History | `read` | `Cmd+Option+Z` | `Ctrl+Alt+Z` |
@@ -1210,6 +1213,7 @@ Anything an agent can set, it can read back. Each command that isn't `read` name
 | [`set.open`](Command-reference-commands#setopen) | the query tool's `song` | `set.path` |
 | [`set.open_backup`](Command-reference-commands#setopen_backup) | the query tool's `song` | `set.unsaved_changes` |
 | [`set.recover`](Command-reference-commands#setrecover) | the query tool's `song` | `set.path` |
+| [`set.restore`](Command-reference-commands#setrestore) | the query tool's `song` | `undo.next_undo` |
 | [`set.save`](Command-reference-commands#setsave) | the query tool's `song` | `set.unsaved_changes` |
 | [`set.save_as`](Command-reference-commands#setsave_as) | the query tool's `song` | `set.path` |
 | [`settings.set_appearance`](Command-reference-commands#settingsset_appearance) | `settings.state` | `theme_colors.appearance` |

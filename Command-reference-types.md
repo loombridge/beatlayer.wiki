@@ -12016,6 +12016,52 @@ A key held on the track's MIDI input, with the velocity it was played at.
 
 </details>
 
+### `HistoryRow`
+
+A row, as `set.save_history` reports it.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | The ID `set.restore` takes. |
+| `kind` | [`Kind`](#kind) | yes | What the row is. |
+| `time` | string | yes | When it was journalled or saved, in UTC (RFC 3339). |
+| `label` | string | yes | A save point's edit, as the undo history names it; `Saved` for the others. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "A row, as `set.save_history` reports it.",
+  "properties": {
+    "id": {
+      "description": "The ID `set.restore` takes.",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind",
+      "description": "What the row is."
+    },
+    "label": {
+      "description": "A save point's edit, as the undo history names it; `Saved` for the others.",
+      "type": "string"
+    },
+    "time": {
+      "description": "When it was journalled or saved, in UTC (RFC 3339).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "time",
+    "label"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `HotSwap`
 
 Hot-swapping, while it lasts.
@@ -13029,6 +13075,43 @@ The keymap in use, as `keymap.state` reports it.
     "skipped"
   ],
   "type": "object"
+}
+```
+
+</details>
+
+### `Kind`
+
+What a row of the history is.
+
+One of:
+
+- `"save_point"`: A song Save Continuously kept after an edit.
+- `"saved"`: The set as its file last saved it.
+- `"backup"`: A version of the set that a save replaced, from the `Backup` folder.
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What a row of the history is.",
+  "oneOf": [
+    {
+      "const": "save_point",
+      "description": "A song Save Continuously kept after an edit.",
+      "type": "string"
+    },
+    {
+      "const": "saved",
+      "description": "The set as its file last saved it.",
+      "type": "string"
+    },
+    {
+      "const": "backup",
+      "description": "A version of the set that a save replaced, from the `Backup` folder.",
+      "type": "string"
+    }
+  ]
 }
 ```
 
@@ -20863,6 +20946,43 @@ What `clip.replace_sample` returns.
 
 </details>
 
+### `Restored`
+
+What `set.restore` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | The row that was restored. |
+| `undo_step` | string or null | yes | The undo step the restore is, or null when the song already was the row's, so nothing changed. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `set.restore` returns.",
+  "properties": {
+    "id": {
+      "description": "The row that was restored.",
+      "type": "string"
+    },
+    "undo_step": {
+      "description": "The undo step the restore is, or null when the song already was the row's, so nothing changed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "undo_step"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
 ### `ReturnChoice`
 
 An entry of a return chain's Audio To chooser.
@@ -21721,6 +21841,85 @@ What `clip.save_file` returns.
     "name",
     "kind",
     "copied"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `SaveHistory`
+
+What `set.save_history` returns.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `continuous` | boolean | yes | Whether Save Continuously is on. |
+| `rows` | array of [`HistoryRow`](#historyrow) | yes | The rows, newest first. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `set.save_history` returns.",
+  "properties": {
+    "continuous": {
+      "description": "Whether Save Continuously is on.",
+      "type": "boolean"
+    },
+    "rows": {
+      "description": "The rows, newest first.",
+      "items": {
+        "$ref": "#/$defs/HistoryRow"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "continuous",
+    "rows"
+  ],
+  "type": "object"
+}
+```
+
+</details>
+
+### `SaveHistoryState`
+
+What `view.toggle_save_history` returns: the Save History panel's state afterwards.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `open` | boolean | yes | Whether the panel shows. |
+| `rows` | integer, at least 0 | yes | How many rows the history lists (`set.save_history` lists them). |
+| `continuous` | boolean | yes | Whether Save Continuously is on. |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "What `view.toggle_save_history` returns: the Save History panel's state afterwards.",
+  "properties": {
+    "continuous": {
+      "description": "Whether Save Continuously is on.",
+      "type": "boolean"
+    },
+    "open": {
+      "description": "Whether the panel shows.",
+      "type": "boolean"
+    },
+    "rows": {
+      "description": "How many rows the history lists (`set.save_history` lists them).",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "open",
+    "rows",
+    "continuous"
   ],
   "type": "object"
 }
@@ -27465,6 +27664,7 @@ What `view.state` returns: what the view commands switch, without switching any 
 | `plugin_list` | [`PluginListState`](#pluginliststate) | yes | The list of the set's plug-ins: whether it shows, and whether Show Only Missing is on. |
 | `assistant` | [`AssistantPanelState`](#assistantpanelstate) | yes | The assistant's panel. |
 | `undo_history` | boolean | yes | Whether the Undo History panel shows. |
+| `save_history` | boolean | yes | Whether the Save History panel shows. |
 | `plug_in_windows` | boolean | yes | Whether floating devices' and plug-ins' windows are shown, as `view.toggle_plug_in_windows` sets it. |
 
 <details><summary>JSON Schema</summary>
@@ -27497,6 +27697,10 @@ What `view.state` returns: what the view commands switch, without switching any 
       "$ref": "#/$defs/PluginListState",
       "description": "The list of the set's plug-ins: whether it shows, and whether Show Only Missing is on."
     },
+    "save_history": {
+      "description": "Whether the Save History panel shows.",
+      "type": "boolean"
+    },
     "second_window": {
       "$ref": "#/$defs/SecondWindowState",
       "description": "The second window: whether it is open, the main view it shows, its browser, zoom, frame and detail area."
@@ -27519,6 +27723,7 @@ What `view.state` returns: what the view commands switch, without switching any 
     "plugin_list",
     "assistant",
     "undo_history",
+    "save_history",
     "plug_in_windows"
   ],
   "type": "object"
