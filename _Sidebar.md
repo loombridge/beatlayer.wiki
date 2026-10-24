@@ -22,7 +22,7 @@
 **[Behaviour specs](Behaviour-specs)**
 
 <details>
-<summary>All 157 specs</summary>
+<summary>All 158 specs</summary>
 
 - [Accessibility](Accessibility)
 - [Agent perception](Agent-perception)
@@ -98,6 +98,7 @@
 - [Linked clips](Linked-clips)
 - [Linked track editing](Linked-track-editing)
 - [Looper](Looper)
+- [LV2 hosting](LV2-hosting)
 - [Macros](Macros)
 - [Map modes](Map-modes)
 - [Metronome](Metronome)

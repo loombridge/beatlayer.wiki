@@ -99,6 +99,7 @@ These pages are a copy of the documents in the repository's [`docs/`](https://gi
 | [Linked clips](Linked-clips) | Linked clips |
 | [Linked track editing](Linked-track-editing) | Linked-track editing: linking tracks so one edit reaches them all |
 | [Looper](Looper) | Looper |
+| [LV2 hosting](LV2-hosting) | LV2 hosting |
 | [Macros](Macros) | Macros: macro controls, Map mode, Randomize, and variations |
 | [Map modes](Map-modes) | Map modes: MIDI Map Mode and Key Map Mode, the overlays, the Mapping Browser, and what can be mapped |
 | [Metronome](Metronome) | The metronome: switch, settings, click, and count-in |
