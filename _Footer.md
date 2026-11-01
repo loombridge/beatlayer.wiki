@@ -1,1 +1,1 @@
-Copied from [`docs/`](https://github.com/loombridge/beatlayer/tree/main/docs) at [`b64e3cd`](https://github.com/loombridge/beatlayer/commit/b64e3cda9566a8adc73c911c03dcbb181e41430e). Change a document by pull request in the repository: edits made here are overwritten.
+Copied from [`docs/`](https://github.com/loombridge/beatlayer/tree/main/docs) at [`37bd065`](https://github.com/loombridge/beatlayer/commit/37bd0658d8612bd9d92a2e954677370361cfee07). Change a document by pull request in the repository: edits made here are overwritten.
