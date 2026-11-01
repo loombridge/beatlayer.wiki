@@ -1023,7 +1023,7 @@ The 35 packages fall in eight epics: the plug-in sandbox and bridge (WP-10.1 to 
 | 8.41 | todo |  |  |
 | 8.42 | todo |  |  |
 | 8.43 | done | 1 November 2026 | [#670](https://github.com/loombridge/beatlayer/pull/670): Resonators is a native device with its input filter, five tuned comb resonators (I by note and fine, II to V by interval), Decay, Const, Color, Mode A and B, Width, Gain and Dry/Wet, following the current scale and the set's tuning |
-| 8.44 | todo |  |  |
+| 8.44 | done | 1 November 2026 | [#659](https://github.com/loombridge/beatlayer/pull/659): Corpus is a native device with its seven resonator types on the shared physical models, the LFO, the input filter, the global controls and Bleed, and its frequency set by notes from a MIDI sidechain (routing R39) |
 | 8.45 | todo |  |  |
 | 8.46 | todo |  |  |
 | 8.47 | todo |  |  |
@@ -1044,7 +1044,7 @@ The 35 packages fall in eight epics: the plug-in sandbox and bridge (WP-10.1 to 
 | 9.10 | todo |  |  |
 | 9.11 | todo |  |  |
 | 9.12 | done | 1 November 2026 | [#661](https://github.com/loombridge/beatlayer/pull/661): a real-time tempo tracker in `bl-analysis` copies incoming audio off the audio thread and estimates tempo and beat phase, measured on generated straight and swung drum loops from 80 to 180 BPM |
-| 9.13 | todo |  |  |
+| 9.13 | done | 1 November 2026 | [#672](https://github.com/loombridge/beatlayer/pull/672): Tempo Follower follows the tracker in the engine before Link, with Settings ▸ Tempo & MIDI's section, the Control Bar's Follow toggle, EXT and Tap off while it follows, Link peers taking the followed tempo, and the `tempo_follower.*` commands |
 | 9.14 | todo |  |  |
 | 9.15 | todo |  |  |
 | 9.16 | todo |  |  |
